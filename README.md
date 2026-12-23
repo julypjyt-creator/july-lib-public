@@ -52,7 +52,7 @@
 前置：Node.js 20+（无需数据库、无需对象存储即可跑通登录与浏览）。
 
 ```bash
-git clone https://github.com/julypjyt-creator/july-lib.git
+git clone https://github.com/julypjyt-creator/july-lib-public.git
 cd july-lib
 cp server/.env.example server/.env
 # 至少把 MAIL_PROVIDER 设为 console，验证码会打到 server/data/codes.log
@@ -67,6 +67,7 @@ python3 scripts/build-dist.py
 
 - 未配置 OSS 时，静态页面与登录可用；上传、下载签名会返回未配置提示，属预期行为。
 - 需要接对象存储、域名与 HTTPS 时，见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+- 自建站点时设置 `SITE_URL=https://你的域名` 再构建，页面内指向官方站点的品牌链接会统一替换成你的域名。
 - 环境变量全部在 `server/.env.example` 有注释，逐项按需填写。
 
 ## 目录结构

@@ -14,7 +14,8 @@
 
 ## 近期
 
-- [ ] catalog 自动生成脚本与 CI 一致性校验
+- [x] catalog 自动生成脚本（scripts/build-catalog.py，待素材补齐 sourceType 后生成正式目录）
+- [ ] catalog 的 CI 一致性校验
 - [ ] 后台增加按渠道统计（开源仓库来源的下载与注册）
 - [ ] 演示模式：无 OSS 时用占位图完整跑通浏览流程
 - [ ] 番剧/影视类壁纸多尺寸管理

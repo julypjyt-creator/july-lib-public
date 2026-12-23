@@ -35,4 +35,10 @@
 - D 档只登记档位，不提供下载入口；E 档不进入目录。
 - `downloadUrl` 一律指向站点页面，禁止写对象存储地址。
 
-生成脚本在完成二创来源标注后接入（见 Roadmap）。
+生成命令（数据补齐后执行）：
+
+```bash
+python3 scripts/build-catalog.py server/data/db.json
+```
+
+脚本会跳过未发布、来源为空、二创与 E 档条目并打印告警；当前仓库里的 `index.json` 为空数组，等素材补齐 `sourceType` 后生成。

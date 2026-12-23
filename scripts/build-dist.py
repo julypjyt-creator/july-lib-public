@@ -152,6 +152,9 @@ def rewrite(text: str) -> str:
     text = text.replace(OLD_BRAND, NEW_BRAND)
     text = text.replace(f'{NEW_BRAND} / July', NEW_BRAND)
     text = text.replace(f'July / {NEW_BRAND}', NEW_BRAND)
+    site_host = re.sub(r'^https?://', '', SITE).rstrip('/')
+    if site_host and site_host != 'julycreator.com':
+        text = text.replace('julycreator.com', site_host)
     return text
 
 
@@ -517,7 +520,10 @@ def build() -> int:
             if f.name.startswith('._') or f.name == '.DS_Store':
                 continue
             if f.is_file():
-                shutil.copy2(f, dst_dir / f.name)
+                if f.suffix.lower() in ('.html', '.css', '.js', '.txt', '.md'):
+                    (dst_dir / f.name).write_text(rewrite(f.read_text(encoding='utf-8')), encoding='utf-8')
+                else:
+                    shutil.copy2(f, dst_dir / f.name)
                 n += 1
         print(f'  {"":<26}    {rel + "/":<24} {n} 个文件')
     nv = version_assets()
