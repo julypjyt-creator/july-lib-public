@@ -29,6 +29,7 @@ cp server/.env.example server/.env
 | `PORT` | 否 | 监听端口，默认 `8790`，建议保持仅本机监听 |
 | `DATA_DIR` | 否 | 数据目录，默认 `server/data`，存 `db.json` |
 | `SITE_DIR` | 否 | 静态站点根目录，供动态注入页面使用 |
+| `SITE_URL` | 是 | 站点对外地址（如 `https://your-domain`），用于分享落地页与邮件里的后台链接 |
 | `SITE_NAME` | 否 | 站点名称 |
 | `ADMIN_EMAILS` | 是 | 超管邮箱，逗号分隔 |
 | `COOKIE_SECURE` | 生产必填 | `1` 表示仅在 HTTPS 下发送 Cookie |
@@ -47,6 +48,7 @@ cp server/.env.example server/.env
 | `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` | 是 | RAM 用户密钥 |
 | `OSS_PUBLIC_PREFIX` / `OSS_PRIVATE_PREFIX` | 否 | 默认 `public/web/`、`private/original/` |
 | `OSS_CDN_HOST` | 否 | CDN 域名 |
+| `IMG_PROXY_HOST` | 否 | 图片同源代理允许的域名，默认取 OSS 桶域名（或 CDN 域名） |
 
 > 安全提示：`.env` 已在 `.gitignore` 中，切勿提交。不要使用主账号 AccessKey。
 
@@ -83,8 +85,8 @@ WantedBy=multi-user.target
 
 构建产物是一组静态 HTML/CSS/JS 与图片，放到 `SITE_DIR`：
 
-- 开发时可在本地直接打开页面，或由后端的静态服务托管。
-- 上线时用 nginx 指向 `SITE_DIR`，把 `/api/` 反代到 `127.0.0.1:8790`。
+- 构建静态站：`python3 scripts/build-dist.py`，产物在 `dist/`（可用 `SITE_URL` 指定站点地址）。
+- 也可以直接手写静态页放到 `SITE_DIR`。上线时用 nginx 指向 `SITE_DIR`，把 `/api/` 反代到 `127.0.0.1:8790`。
 
 nginx 关键片段（按需补全证书与 `server_name`）：
 

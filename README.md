@@ -47,6 +47,8 @@
 
 ## 快速开始（本地运行）
 
+先跑后端 API（零依赖）与构建静态站：
+
 前置：Node.js 20+（无需数据库、无需对象存储即可跑通登录与浏览）。
 
 ```bash
@@ -56,6 +58,9 @@ cp server/.env.example server/.env
 # 至少把 MAIL_PROVIDER 设为 console，验证码会打到 server/data/codes.log
 node server/server.js
 # 打开 http://127.0.0.1:8790/api/health 确认服务已启动
+
+# 另开终端构建前端静态站（产物在 dist/）
+python3 scripts/build-dist.py
 ```
 
 说明：

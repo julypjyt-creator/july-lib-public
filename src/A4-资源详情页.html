@@ -1,0 +1,3504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script src="./theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>资源详情页 · YT LIB</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+/* hidden 属性自带的那点 display:none 优先级极低，一句 .cmt-form{display:flex}
+   就把它盖掉了 —— 评论框「登录才能发」全靠它切换，所以这里给条硬规则 */
+[hidden]{display:none!important}
+/* ===== 深色（默认）===== */
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;--surface3:#1E1E24;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;
+--num:var(--text3);
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;
+--accent-line:#FF5C2844;--accent-text:#FF8A5F;--accent-dim:#FF5C2866;
+--on-accent:#fff;
+--topbar-bg:rgba(10,10,12,.9);
+--ph-text:rgba(255,255,255,.7);--ph-shadow:0 1px 8px rgba(0,0,0,.55);
+--badge-bg:rgba(10,10,12,.75);--badge-text:rgba(255,255,255,.92);--badge-line:rgba(255,255,255,.1);
+--card-shadow:0 1px 2px rgba(0,0,0,.5);
+--radius:4px;
+}
+/* ===== 浅色 · 莫兰迪 ===== */
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;--surface3:#E8E4DD;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;
+--num:#6F889C;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;
+--accent-line:#5F7A9133;--accent-text:#49657C;--accent-dim:#5F7A9166;
+--on-accent:#fff;
+--topbar-bg:rgba(250,248,245,.92);
+--ph-text:rgba(58,52,46,.5);--ph-shadow:none;
+--badge-bg:rgba(255,255,255,.86);--badge-text:#4B4540;--badge-line:rgba(0,0,0,.07);
+--card-shadow:0 1px 3px rgba(80,70,60,.07);
+}
+html{-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:"Helvetica Neue","PingFang SC",-apple-system,system-ui,sans-serif;
+  font-size:14px;line-height:1.6;transition:background .25s,color .25s}
+
+/* ===================== 顶栏 ===================== */
+.topbar{position:sticky;top:0;z-index:300;background:var(--topbar-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:none;margin:0;padding:0 26px;height:60px;display:flex;align-items:center;gap:30px}
+.logo{font-size:15px;font-weight:500;letter-spacing:.14em;white-space:nowrap;color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+/* ---- Logo 词标 ---- */
+.logo.tw,.v-logo.tw{display:inline-block;text-decoration:none;white-space:nowrap;
+  color:var(--text);font-size:20px;font-weight:700;letter-spacing:-.012em;line-height:1.1}
+.logo.tw b,.v-logo.tw b{color:var(--accent);font-weight:inherit}
+.nav{display:flex;gap:2px;flex:1;min-width:0}
+.nav a{position:relative;color:var(--text2);text-decoration:none;font-size:13.5px;padding:7px 12px;border-radius:var(--radius);
+  transition:.16s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.nav a:hover{color:var(--text);background:var(--surface2)}
+.nav a.on{color:var(--text);background:var(--surface3)}
+.nav a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:1px;height:1.5px;background:var(--accent)}
+.nav .cnt{font-size:10px;color:var(--num);font-variant-numeric:tabular-nums}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+.uavwrap{position:relative;display:none;align-items:center}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:none;
+  font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.03em;cursor:pointer;
+  display:grid;place-items:center;position:relative;transition:.16s}
+.uav:hover{background:var(--accent-hover)}
+.uav-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;
+  background:#5DCAA5;border:2px solid var(--bg)}
+.umenu{position:absolute;top:calc(100% + 14px);right:0;width:208px;background:var(--surface);
+  border:1px solid var(--line2);border-radius:6px;padding:6px;z-index:420;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(-6px) scale(.98);
+  pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+html[data-theme="light"] .umenu{box-shadow:0 14px 36px rgba(90,78,66,.16)}
+.umenu.open{opacity:1;transform:none;pointer-events:auto}
+.um-head{padding:7px 9px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.um-head b{display:block;font-size:12.5px;font-weight:500}
+.um-head em{display:block;font-style:normal;font-size:10.5px;color:var(--text3);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu a,.umenu button{display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:none;border:none;color:var(--text2);font-family:inherit;font-size:12.5px;
+  padding:8px 9px;border-radius:4px;text-align:left;cursor:pointer;transition:.14s;text-decoration:none}
+.umenu a:hover,.umenu button:hover{background:var(--surface2);color:var(--text)}
+.um-admin{color:var(--accent-text)!important}
+.um-admin:hover{background:var(--accent-soft)!important;color:var(--accent-text)!important}
+.um-admin span{color:var(--accent-dim);font-size:11px}
+.um-sep{height:1px;background:var(--line);margin:5px 0}
+.iconbtn{position:relative;width:34px;height:34px;border:1px solid transparent;background:transparent;border-radius:var(--radius);
+  color:var(--text2);cursor:pointer;display:grid;place-items:center;transition:.16s;position:relative;font-family:inherit}
+
+.iconbtn:hover{background:var(--surface2);color:var(--text);border-color:var(--line)}
+/* 齿轮用 emoji 字形，和首页同一套写法：不指定字号时字形会小一圈 */
+.setbtn{font-size:13px;line-height:1;filter:grayscale(.25)}
+.setbtn:hover{filter:none}
+.btn-login{padding:7px 16px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);border:none;
+  font-size:13px;font-family:inherit;cursor:pointer;transition:.16s;font-weight:600}
+.btn-login:hover{background:var(--accent-hover)}
+.divider-v{width:1px;height:20px;background:var(--line);margin:0 4px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:none;
+  place-items:center;font-size:12px;font-weight:600;cursor:pointer}
+body.logged-in .uavwrap{display:flex}
+body.logged-in .btn-login{display:none}
+
+/* ===================== 面包屑 + 模块切换 ===================== */
+.wrap{max-width:none;margin:0;padding:20px 26px 90px}
+.crumb{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--text3);flex-wrap:wrap;margin-bottom:18px}
+.crumb a{color:var(--text2);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.crumb a:hover{color:var(--accent)}
+.crumb .sep{opacity:.4}
+.crumb .cur{color:var(--text)}
+.modtabs{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text3)}
+.modtabs .sw{display:flex;border:1px solid var(--line);border-radius:var(--radius);padding:2px;gap:2px}
+.modtabs button{background:transparent;border:none;color:var(--text2);font-family:inherit;font-size:11.5px;
+  padding:4px 9px;border-radius:3px;cursor:pointer;transition:.15s}
+.modtabs button:hover{color:var(--text);background:var(--surface2)}
+.modtabs button.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+
+
+/* ---- 资源不存在 ---- */
+.no-asset{display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:120px 20px;text-align:center}
+body.is-missing .no-asset{display:flex}
+body.is-missing .detail{display:none}
+body.is-missing .relate{display:none}
+body.is-missing .crumb{display:none}
+.no-asset .na-ic{width:48px;height:48px;border:1px solid var(--line2);border-radius:50%;
+  display:grid;place-items:center;color:var(--text3);margin-bottom:20px}
+.no-asset h2{font-size:15px;font-weight:500;color:var(--text2);margin:0 0 9px}
+.no-asset p{font-size:12.5px;line-height:1.85;color:var(--text3);margin:0 0 22px}
+.no-asset a{display:inline-flex;align-items:center;height:34px;padding:0 15px;
+  border:1px solid var(--accent-line);border-radius:var(--radius);color:var(--accent-text);
+  font-size:12.5px;text-decoration:none;transition:.16s}
+.no-asset a:hover{background:var(--accent-soft);transform:translateY(-1px)}
+
+/* ===================== 两栏 ===================== */
+.detail{display:flex;gap:28px;align-items:flex-start}
+
+/* ---- 左：舞台 ---- */
+.stage{flex:1 1 auto;min-width:0}
+.viewer{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.viewer .frame{position:relative;width:100%;display:grid;place-items:center;overflow:hidden}
+.viewer .art{position:absolute;inset:0;display:grid;place-items:center;color:var(--ph-text);text-shadow:var(--ph-shadow);transition:transform .5s cubic-bezier(.2,0,.2,1)}
+.viewer:hover .art{transform:scale(1.015)}
+.ph-tag{font-size:9.5px;letter-spacing:.22em;padding:3px 8px;border:1px solid currentColor;border-radius:2px;opacity:.6}
+.zoomtip{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:6px}
+.zoomtip button{width:30px;height:30px;border-radius:4px;background:var(--badge-bg);border:1px solid var(--badge-line);
+  color:var(--badge-text);cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px);transition:.15s}
+.zoomtip button:hover{color:var(--accent);border-color:var(--accent)}
+
+/* 看图器：放大 / 全屏共用同一个浮层。
+   默认按窗口装下整张图，点图切到原始像素（容器可滚动拖动），再点还原。 */
+.lbx{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;background:rgba(8,8,10,.94);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:28px 28px 54px;cursor:zoom-out}
+.lbx.on{display:block}
+.lbx img{display:block;margin:0 auto;max-width:calc(100vw - 56px);max-height:calc(100vh - 92px);
+  object-fit:contain;cursor:zoom-in;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lbx.zoom{cursor:grab}
+.lbx.zoom img{max-width:none;max-height:none;cursor:grab}
+.lbx-x{position:fixed;top:16px;right:18px;width:34px;height:34px;border-radius:50%;z-index:9001;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:.15s}
+.lbx-x:hover{background:rgba(255,255,255,.24)}
+.lbx-tip{position:fixed;left:0;right:0;bottom:14px;z-index:9001;text-align:center;color:rgba(255,255,255,.72);
+  font-size:11.5px;letter-spacing:.02em;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+
+/* 各模块主图比例 */
+.f-illust{aspect-ratio:4/5}
+.f-wall{aspect-ratio:16/9}
+.f-outfit{aspect-ratio:3/4}
+.f-oc{aspect-ratio:1/1}
+
+/* 四视图格 */
+.quad4{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:var(--line)}
+.quad4 div{background:var(--surface2);display:grid;place-items:center;font-size:12px;color:var(--ph-text);position:relative}
+.quad4 div span{font-size:10px;letter-spacing:.14em;padding:3px 8px;border:1px solid currentColor;border-radius:2px;opacity:.6}
+
+/* 壁纸尺寸条 */
+.sizes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sizes button{flex:1 1 auto;min-width:118px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:9px 11px;cursor:pointer;font-family:inherit;text-align:left;transition:.15s;color:var(--text2)}
+.sizes button:hover{border-color:var(--line2);color:var(--text)}
+.sizes button.on{border-color:var(--accent);background:var(--accent-soft)}
+.sizes button.on .sz{color:var(--accent-text)}
+.sizes .dev{font-size:11.5px;color:inherit;display:block;margin-bottom:2px}
+.sizes .sz{font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* 服设部件表 */
+.parts{margin-top:12px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.parts-h{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid var(--line);
+  font-size:11px;letter-spacing:.09em;color:var(--text3)}
+.parts-h .all{background:transparent;border:1px solid var(--line);color:var(--text2);font-family:inherit;font-size:11px;
+  padding:3px 9px;border-radius:3px;cursor:pointer;transition:.15s}
+.parts-h .all:hover{border-color:var(--accent);color:var(--accent)}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 13px;border-bottom:1px solid var(--line);transition:.15s}
+.prow:last-child{border-bottom:none}
+.prow:hover{background:var(--surface2)}
+.prow .pi{width:34px;height:34px;border-radius:3px;background:var(--surface3);display:grid;place-items:center;
+  font-size:9px;color:var(--text3);flex-shrink:0}
+.prow .pn{flex:1;min-width:0}
+.prow .pn b{display:block;font-size:12.5px;font-weight:500;color:var(--text)}
+.prow .pn small{font-size:10.5px;color:var(--text3)}
+.prow .pd{background:transparent;border:1px solid var(--line);color:var(--text2);cursor:pointer;
+  width:28px;height:28px;border-radius:3px;display:grid;place-items:center;transition:.15s;flex-shrink:0}
+.prow .pd:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---- 右：信息栏 ---- */
+.aside{width:372px;flex-shrink:0;position:sticky;top:80px}
+.aside::-webkit-scrollbar{width:0}
+
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+.tg{font-size:10px;letter-spacing:.05em;padding:3px 8px;border-radius:3px;border:1px solid var(--line);color:var(--text3)}
+.tg.mod{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+.tg.wall{color:#7FA8CC;border-color:#7FA8CC44}
+.tg.set{color:#5DCAA5;border-color:#5DCAA544}
+/* AI 辅助创作：用户自己勾的，中性色标注，不抢主色 */
+.tg.ai{color:#B08BE0;border-color:#B08BE044;background:#B08BE014}
+html[data-theme="light"] .tg.ai{color:#7C57B0;border-color:#7C57B033;background:#7C57B010}
+html[data-theme="light"] .tg.wall{color:#5C86B5;border-color:#5C86B540}
+html[data-theme="light"] .tg.set{color:#4E9187;border-color:#4E918740}
+
+h1{font-size:24px;font-weight:500;line-height:1.32;letter-spacing:-.012em;margin-bottom:8px}
+.sub{font-size:12.5px;color:var(--text2);line-height:1.7;margin-bottom:14px}
+
+/* ---- 简介：超管可在详情页直接改（很多图上传时压根没写简介） ---- */
+/* 入口和徽章同排靠右：位置就在简介正上方，一眼能看见但不抢视觉 */
+.sub-edit{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:100px;border:1px solid transparent;background:none;
+  color:var(--text3);font-family:inherit;font-size:10.5px;letter-spacing:0;line-height:1.6;
+  cursor:pointer;transition:.15s}
+.sub-edit:hover,.sub-edit:focus-visible{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.sub-edit.done{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+/* 没有简介时给个明确落点，别让超管猜哪里能点 */
+.sub.is-empty{padding:9px 11px;border:1px dashed var(--line2);border-radius:8px;background:var(--surface);color:var(--text3)}
+.sub.is-empty.can-edit{cursor:text}
+.sub.is-empty.can-edit:hover{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+/* 编辑态：正文换成输入框，底下一行字数 + 保存 */
+.sedit{margin-bottom:14px}
+.sedit textarea{display:block;width:100%;min-height:92px;max-height:340px;padding:10px 12px;
+  border-radius:8px;border:1px solid var(--line2);background:var(--surface2);color:var(--text);
+  font-family:inherit;font-size:13px;line-height:1.75;resize:vertical;outline:none;
+  transition:border-color .15s,background .15s}
+.sedit textarea:focus{border-color:var(--accent-line);background:var(--surface)}
+.sedit textarea::placeholder{color:var(--text3)}
+.sedit-f{display:flex;align-items:center;gap:8px;margin-top:7px}
+.sedit-n{font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.sedit-n.warn{color:var(--accent-text)}
+.sedit-msg{flex:1;min-width:0;font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sedit-msg.bad{color:var(--bad)}
+.sbtn{padding:4px 13px;border-radius:100px;border:1px solid var(--line2);background:none;
+  color:var(--text2);font-family:inherit;font-size:11.5px;cursor:pointer;transition:.15s;flex:0 0 auto}
+.sbtn:hover{color:var(--text);border-color:var(--text3)}
+.sbtn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sbtn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.sbtn:disabled{opacity:.55;cursor:default}
+
+.byline{display:flex;align-items:center;gap:9px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+/* 用 background-color 而不是 background 简写：
+   简写会把这个元素的 background-size 重置成 auto，
+   优先级又高于下面 .has-av 里的 cover，结果是头像按原图尺寸铺、只露出左上角一角。 */
+.byline .av{width:26px;height:26px;border-radius:50%;background-color:var(--surface3);display:grid;place-items:center;
+  font-size:11px;color:var(--text2);flex-shrink:0}
+/* 有真实头像时用它盖住首字母：不删文本节点，只把文字透明掉 */
+.has-av{color:transparent!important;background-size:cover;background-position:center}
+.byline .bn{font-size:12.5px;color:var(--text)}
+.byline .bd{font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums}
+
+.block{padding:14px 0;border-bottom:1px solid var(--line)}
+.block:last-of-type{border-bottom:none}
+.bh{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;letter-spacing:.1em;
+  color:var(--text3);margin-bottom:9px}
+.bh .act{background:none;border:none;color:var(--text3);font-family:inherit;font-size:10.5px;cursor:pointer;letter-spacing:0;transition:.15s}
+.bh .act:hover{color:var(--accent)}
+.bh-r{display:flex;align-items:center;gap:12px}
+/* 入口做成胶囊：和下面那排标签同一种形状，一眼能认出"这里能加标签" */
+.bh .act.add{color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);
+  border-radius:100px;padding:3px 9px;line-height:1.4}
+.bh .act.add:hover{color:var(--accent-hover);border-color:var(--accent)}
+
+/* ---- 标签编辑弹窗（仅超管可见的入口触发） ---- */
+.tgx{position:fixed;inset:0;z-index:8800;display:none;place-items:center;padding:24px;
+  background:rgba(10,10,14,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.tgx.on{display:grid}
+.tgx-box{width:min(560px,100%);max-width:100%;min-width:0;max-height:min(86vh,720px);display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--line2);border-radius:8px;overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.32)}
+.tgx-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.tgx-h b{font-size:13px;font-weight:500;letter-spacing:.02em}
+.tgx-h .sub{font-size:11px;color:var(--text3)}
+.tgx-x{margin-left:auto;width:26px;height:26px;border:none;border-radius:4px;background:none;cursor:pointer;
+  color:var(--text3);display:grid;place-items:center;transition:.15s}
+.tgx-x:hover{background:var(--surface2);color:var(--text)}
+.tgx-s{padding:12px 16px 0;flex:0 0 auto}
+.tgx-s input{width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line);
+  border-radius:5px;color:var(--text);font-family:inherit;font-size:12.5px;padding:8px 10px;outline:none}
+.tgx-s input:focus{border-color:var(--accent-line)}
+/* 新建标签：原地展开的一行小表单（只给超管，入口在弹窗底部） */
+.tgx-new{display:none;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px 0;flex:0 0 auto}
+.tgx-new.on{display:flex}
+.tgx-new input{flex:1 1 120px;min-width:0;background:var(--surface2);border:1px solid var(--line);
+  border-radius:5px;color:var(--text);font-family:inherit;font-size:12.5px;padding:7px 10px;outline:none}
+.tgx-new input:focus{border-color:var(--accent-line)}
+.tgx-new select{flex:0 0 auto;min-width:76px;background:var(--surface2);border:1px solid var(--line2);border-radius:5px;
+  color:var(--text);font-family:inherit;font-size:12px;padding:7px 8px;outline:none}
+.tgx-new select:focus{border-color:var(--accent-line)}
+.tgx-new select option{background:var(--surface);color:var(--text)}
+.tgx-new .tgx-btn{padding:7px 11px}
+.tgx-f .tgx-add{display:inline-flex;align-items:center;gap:3px;color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--accent-line);border-radius:100px;padding:5px 11px;margin-right:4px}
+.tgx-f .tgx-add:hover{color:var(--accent-hover);border-color:var(--accent)}
+.tgx-b{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px 16px}
+.tgx-g{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.tgx-gl{flex:0 0 42px;font-size:10.5px;color:var(--text3);letter-spacing:.06em;padding-top:5px}
+.tgx-gc{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.tgx-tag{font-family:inherit;font-size:11.5px;color:var(--text2);background:transparent;
+  border:1px solid var(--line);border-radius:100px;padding:3px 10px;cursor:pointer;transition:.15s}
+.tgx-tag:hover{border-color:var(--line2);color:var(--text)}
+.tgx-tag.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.tgx-tag.on::before{content:'✓ ';font-size:10px}
+.tgx-none{font-size:11.5px;color:var(--text3);padding:6px 0 2px}
+.tgx-f{display:flex;align-items:center;gap:8px;padding:11px 16px;border-top:1px solid var(--line);flex:0 0 auto}
+.tgx-f .msg{font-size:11px;color:var(--text3);margin-right:auto}
+.tgx-f .msg.bad{color:var(--bad)}
+.tgx-btn{font-family:inherit;font-size:12px;padding:7px 14px;border-radius:5px;cursor:pointer;transition:.15s;
+  background:var(--surface2);border:1px solid var(--line);color:var(--text2)}
+.tgx-btn:hover{border-color:var(--line2);color:var(--text)}
+.tgx-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tgx-btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.tgx-btn:disabled{opacity:.55;cursor:default}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{font-size:11.5px;color:var(--text2);text-decoration:none;border:1px solid var(--line);border-radius:100px;
+  padding:3px 10px;transition:.15s}
+.chips a:hover{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.chips a b{font-weight:400;color:var(--text3);margin-right:4px}
+
+/* 配色卡 */
+.palette{display:flex;gap:0;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.palette button{flex:1;height:52px;border:none;cursor:pointer;position:relative;transition:.15s;background:transparent;padding:0}
+.palette button i{position:absolute;inset:0}
+.palette button:hover i{opacity:.82}
+.palette button span{position:absolute;left:0;right:0;bottom:4px;font-size:8.5px;letter-spacing:.02em;text-align:center;
+  color:#fff;mix-blend-mode:difference;opacity:0;transition:.15s}
+.palette button:hover span{opacity:1}
+/* 取色中：色板压暗一点，表示这块正在重算 */
+.palette.is-loading{opacity:.5;filter:saturate(.5)}
+.palette.is-loading button{cursor:progress}
+/* 色板上的小徽标：重新取色的结果要看得见，光闪一下按钮太轻 */
+.pal-wrap{position:relative}
+.pal-flag{position:absolute;right:6px;top:6px;z-index:2;font-size:10px;line-height:1.5;padding:2px 8px;
+  border-radius:100px;background:rgba(18,18,22,.66);color:#fff;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  opacity:0;transform:translateY(-2px);transition:.2s;pointer-events:none;white-space:nowrap}
+.pal-flag.on{opacity:1;transform:none}
+.pal-flag.err{background:rgba(200,62,50,.92)}
+/* 管理员「重新取色」：放在配色标题行，只有超管看得见 */
+.bh .act.rc{display:inline-flex;align-items:center;gap:4px}
+.bh .act.rc svg{transition:transform .25s}
+.bh .act.rc.busy{color:var(--accent);pointer-events:none}
+.bh .act.rc.busy svg{animation:rc-spin .9s linear infinite}
+.bh .act.rc.ok{color:var(--accent)}
+.bh .act.rc.fail{color:#E0574A}
+@keyframes rc-spin{to{transform:rotate(360deg)}}
+
+/* 规格：只留分辨率，一行文字 */
+.spec1{font-size:14px;letter-spacing:.01em;color:var(--text);font-variant-numeric:tabular-nums}
+.spec1 span{color:var(--text)}
+
+/* 授权：三个开关做成小标签 */
+.lic-axes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.lic-axes span{font-size:10.5px;line-height:1;padding:4px 8px;border-radius:3px;border:1px solid var(--line);color:var(--text3)}
+.lic-axes span.ok{color:var(--ok,#3E8E72);border-color:var(--ok-soft,rgba(62,142,114,.18));background:var(--ok-soft,rgba(62,142,114,.13))}
+.lic-axes span.must{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+.lic-terms p{font-size:11.5px;line-height:1.85;color:var(--text2);margin:0 0 7px}
+.lic-terms p:last-child{margin-bottom:0}
+
+/* 授权 */
+details.lic{border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--surface)}
+details.lic summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);transition:.15s}
+details.lic summary::-webkit-details-marker{display:none}
+details.lic summary:hover{background:var(--surface2)}
+details.lic summary .arw{margin-left:auto;color:var(--text3);transition:transform .2s}
+details.lic[open] summary .arw{transform:rotate(90deg)}
+/* 商用授权申请 */
+.apbox{margin-top:12px;padding:11px 12px;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:4px}
+.apbox .t{font-size:11.5px;color:var(--accent-text);margin-bottom:3px}
+.apbox .d{font-size:10.5px;color:var(--text3);line-height:1.6;margin-bottom:9px}
+.apbtn{width:100%;background:var(--accent);border:1px solid var(--accent);color:var(--on-accent);font-family:inherit;
+  font-size:12px;padding:7px;border-radius:3px;cursor:pointer;transition:.15s}
+.apbtn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.apbtn:disabled{background:var(--surface2);border-color:var(--line2);color:var(--text3);cursor:default}
+
+.amask{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;pointer-events:none;transition:opacity .18s}
+html[data-theme="light"] .amask{background:rgba(48,44,40,.35)}
+.amask.open{opacity:1;pointer-events:auto}
+.amodal{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line2);border-radius:7px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);transform:translateY(8px) scale(.99);transition:transform .18s;overflow:hidden}
+.amask.open .amodal{transform:none}
+html[data-theme="light"] .amodal{box-shadow:0 20px 50px rgba(90,78,66,.22)}
+.am-h{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.am-x{background:none;border:none;color:var(--text3);font-size:17px;line-height:1;cursor:pointer;padding:0 2px}
+.am-x:hover{color:var(--accent-text)}
+.am-b{padding:15px 16px}
+.am-res{display:flex;gap:10px;align-items:center;padding:9px 10px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:4px;margin-bottom:14px}
+/* 真封面 cover 进来；没图时才退回主色/渐变，不再是写死的一条渐变 */
+.am-res .th{width:38px;height:38px;border-radius:4px;flex:0 0 38px;background:var(--surface3);
+  background-size:cover;background-position:center}
+.am-res .nm{font-size:12px;line-height:1.4}
+.am-res .ms{font-size:10.5px;color:var(--text3);margin-top:2px}
+.am-f{margin-bottom:12px}
+.am-f > label{display:block;font-size:11px;color:var(--text3);margin-bottom:5px}
+.am-f input,.am-f select,.am-f textarea{width:100%;background:var(--surface2);border:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-size:12.5px;padding:7px 9px;border-radius:3px;outline:none;transition:.15s}
+.am-f input:focus,.am-f select:focus,.am-f textarea:focus{border-color:var(--accent-line);background:var(--surface)}
+.am-f textarea{resize:vertical;min-height:66px;line-height:1.6}
+.am-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.am-ok{display:flex;gap:7px;align-items:flex-start;font-size:10.5px;color:var(--text3);line-height:1.6}
+.am-ok input{width:13px;height:13px;margin-top:2px;accent-color:var(--accent);flex:0 0 13px}
+.am-ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface2)}
+.am-ft button{font-family:inherit;font-size:12px;padding:7px 15px;border-radius:3px;cursor:pointer;transition:.15s;
+  background:transparent;border:1px solid var(--line2);color:var(--text2)}
+.am-ft button:hover{color:var(--text);border-color:var(--text3)}
+.am-ft button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.am-ft button.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+
+/* ---- 详情页「合集」区块 ---- */
+.coll-names{font-size:12px;color:var(--text3);line-height:1.7;margin-top:4px}
+.coll-names a{color:var(--accent-text);border-bottom:1px solid var(--accent-line)}
+.coll-names a:hover{color:var(--accent)}
+.coll-names .none{color:var(--text3)}
+
+/* 弹窗里的合集勾选列表 */
+.coll-list{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:4px;background:var(--surface2)}
+.coll-list::-webkit-scrollbar{width:4px}
+.coll-list::-webkit-scrollbar-thumb{background:var(--line2);border-radius:2px}
+.coll-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid var(--line);
+  font-size:12.5px;color:var(--text2);cursor:pointer;transition:.13s}
+.coll-row:last-child{border-bottom:none}
+.coll-row:hover{background:var(--surface3);color:var(--text)}
+.coll-row input{width:13px;height:13px;accent-color:var(--accent);flex:0 0 13px;cursor:pointer}
+.coll-row .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coll-row .cc{font-size:10.5px;color:var(--num);font-variant-numeric:tabular-nums}
+/* 已在合集中的行：说明「这张图已经在里面」，勾选框禁掉，避免重复加入 */
+.coll-row.has{opacity:.72;cursor:pointer}
+.coll-row.has:hover{background:var(--surface3);color:var(--text);opacity:1}
+.coll-row.has .cc{color:var(--accent-text)}
+/* 点了退出、还没保存：整行划掉，说明这一步只是草稿 */
+.coll-row.has.drop{opacity:.55}
+.coll-row.has.drop .cn{text-decoration:line-through;color:var(--text3)}
+.coll-row.has.drop .cc{color:var(--text3)}
+.coll-row.has.drop:hover .cn{color:var(--text2)}
+.coll-empty{padding:16px 12px;font-size:11.5px;color:var(--text3);text-align:center}
+.am-done{padding:26px 20px;text-align:center}
+.am-done .ic{width:40px;height:40px;border-radius:50%;background:var(--ok-bg,#5DCAA512);border:1px solid #5DCAA544;
+  display:grid;place-items:center;margin:0 auto 12px;color:#5DCAA5;font-size:18px}
+.am-done b{display:block;font-size:13.5px;font-weight:500;margin-bottom:5px}
+.am-done p{font-size:11.5px;color:var(--text3);line-height:1.7}
+
+details.lic .body{padding:0 12px 12px;font-size:11.5px;color:var(--text2);line-height:1.8;border-top:1px solid var(--line)}
+details.lic .body p{margin-top:9px}
+details.lic .yes,.lic .no{display:flex;gap:6px;align-items:flex-start;margin-top:5px}
+details.lic .yes::before{content:"✓";color:#5DCAA5;font-size:10px;flex-shrink:0}
+details.lic .no::before{content:"✕";color:#E24B4A;font-size:10px;flex-shrink:0}
+
+/* 上一张 / 下一张：信息栏最上方一行，切的是当前列表里的相邻一件 */
+.pager{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.pg{display:inline-flex;align-items:center;gap:3px;height:27px;padding:0 8px;border-radius:5px;
+  border:1px solid var(--line);background:transparent;color:var(--text3);font-family:inherit;
+  font-size:11.5px;line-height:1;cursor:pointer;transition:.15s}
+.pg svg{flex:0 0 auto}
+.pg:hover:not(:disabled){color:var(--text);border-color:var(--line2);background:var(--surface2)}
+.pg:disabled{opacity:.34;cursor:default}
+/* 序号严格居中：两个按钮宽度会随文案变，靠 space-between 居不准 */
+.pg-idx{position:absolute;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--text3);
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+
+/* 下载 / 收藏 / 分享：一行三个，位置固定在信息栏最上方 */
+.actbar{display:flex;gap:8px;margin:0 0 16px}
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;
+  border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--text2);
+  font-family:inherit;font-size:12.5px;line-height:1;cursor:pointer;transition:.15s;white-space:nowrap}
+.abtn svg{flex:0 0 auto}
+.abtn:hover{border-color:var(--line2);color:var(--text)}
+.abtn.pri{flex:1 1 auto;min-width:0;background:var(--accent);border-color:var(--accent);
+  color:var(--on-accent);font-weight:600}
+.abtn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent)}
+.abtn.pri .t1{overflow:hidden;text-overflow:ellipsis}
+.abtn.sec{flex:0 0 82px}
+/* 窄屏 4 个按钮（下载/收藏/分享/署名）一行放不下：下载独占一行，其余三个平分第二行 */
+@media (max-width:560px){.actbar{flex-wrap:wrap}.abtn.pri{flex:1 1 100%}.abtn.sec{flex:1 1 0;min-width:0}}
+.abtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.abtn.on svg{fill:currentColor}
+.abtn:disabled{opacity:.7;cursor:default}
+/* ---------- 竖版分享卡（1080×1440） ---------- */
+.sc-row{display:flex;align-items:center;gap:10px;margin:-6px 0 16px}
+.sc-gen{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:5px;
+  border:1px dashed var(--line2);background:transparent;color:var(--text2);font-family:inherit;
+  font-size:11.5px;cursor:pointer;transition:.15s}
+.sc-gen:hover{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+.sc-note{font-size:10.5px;color:var(--text3)}
+.scm{display:none;position:fixed;inset:0;z-index:8500;background:rgba(4,4,6,.84);align-items:center;justify-content:center;padding:18px}
+.scm.on{display:flex}
+.scm-box{width:min(430px,94vw);max-height:96vh;display:flex;flex-direction:column;gap:10px;
+  background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:14px 14px 12px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.scm-hd{display:flex;align-items:baseline;gap:8px}
+.scm-hd b{font-size:13px;font-weight:600;color:var(--text)}
+.scm-sub{font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums}
+.scm-x{margin-left:auto;appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--text3);font-size:14px;cursor:pointer;padding:2px 4px}
+.scm-x:hover{color:var(--text)}
+.scm-cv{display:flex;justify-content:center;min-height:0}
+.scm-cv canvas{width:auto;height:min(62vh,560px);max-width:100%;border-radius:8px;background:#0A0A0C;border:1px solid var(--line)}
+.scm-act{display:flex;gap:8px}
+.scm-btn{flex:1 1 0;height:34px;border-radius:5px;border:1px solid var(--line2);background:transparent;color:var(--text2);
+  font-family:inherit;font-size:12px;cursor:pointer;transition:.15s}
+.scm-btn:hover{color:var(--text)}
+.scm-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.scm-btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent)}
+.scm-tip{margin:0;text-align:center;font-size:10.5px;color:var(--text3)}
+@media (max-width:560px){.sc-row{margin-top:-8px}.scm-cv canvas{height:min(54vh,460px)}}
+.dlnote{font-size:10.5px;color:var(--text3);line-height:1.7;margin-top:14px;display:flex;gap:5px;align-items:flex-start}
+.dlnote::before{content:"i";width:13px;height:13px;border:1px solid var(--text3);border-radius:50%;display:grid;
+  place-items:center;font-size:8px;flex-shrink:0;margin-top:2px;font-style:normal}
+
+.stats{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--num);font-variant-numeric:tabular-nums}
+.stats span{display:flex;align-items:center;gap:4px}
+.stats b{font-weight:400;color:inherit}
+
+/* ===================== 相关推荐 ===================== */
+/* 图下数据条：下载 / 收藏的全站累计，接在主图与相似作品之间。
+   与右栏原来那行小字是同一份数据，挪出来放大了才看得见。 */
+.bstats{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin:20px 0 0;font-size:12.5px;color:var(--text3)}
+.bstats span{display:inline-flex;align-items:center;gap:5px}
+.bstats b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+/* 「你已下载过」标记：跟在下载 / 收藏数字前面（主图下方最左），只告知、不拦人，
+   下载按钮照常可用。低饱和的描边胶囊，不抢主图的戏，深 / 浅主题都走变量。 */
+.bstats .dlmark{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 8px;
+  border:1px solid var(--line2);border-radius:999px;background:var(--surface2);
+  font-size:12px;line-height:1;color:var(--text2);white-space:nowrap}
+.bstats .dlmark svg{flex:0 0 auto;color:#3FA98A}
+html[data-theme="light"] .bstats .dlmark svg{color:#2F8F72}
+
+/* 32 而不是 44：图下多了一条数据行，再留 44 会把那段空白拉得太散 */
+.relate{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.relate-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.relate h2{font-size:16px;font-weight:500;letter-spacing:-.01em}
+.relate .more{font-size:12px;color:var(--text2);text-decoration:none;transition:.15s}
+.relate .more:hover{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;align-items:start}
+/* 相似作品卡片：和前台列表一致，只有圆角图和一行文字，不带数据行 */
+.card{position:relative;display:flex;flex-direction:column;background:transparent;border:0;
+  border-radius:0;overflow:visible;text-decoration:none;color:inherit}
+.card:hover .thumb{box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.thumb{position:relative;width:100%;flex:0 0 auto;aspect-ratio:4/5;overflow:hidden;background:var(--surface2);
+  border-radius:10px;transition:box-shadow .2s}
+.thumb .art{position:absolute;inset:0;display:grid;place-items:center;color:var(--ph-text);font-size:10px}
+.thumb img.art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.viewer .art.hasimg{background-repeat:no-repeat;background-position:center;background-size:contain}
+/* 主图用真 <img> 而不是纯 CSS 背景：手机能长按存图、能渐进显示，
+   加载失败也有一条 onerror 可以降级（见 paintArt 的 mountPic）。 */
+.viewer .art .art-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  display:block;cursor:zoom-in;-webkit-touch-callout:default}
+.viewer .art.art-fail::after{content:"预览图加载失败 · 点「下载原图」可看完整图";position:absolute;left:0;right:0;bottom:8px;
+  text-align:center;font-size:11px;color:var(--text3);text-shadow:none;padding:0 10px}
+.card-why{font-size:9.5px;color:var(--text3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-why b{color:var(--accent-text);font-weight:400}
+.card-body{padding:9px 2px 0}
+.card-title{font-size:12.5px;line-height:1.45;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===================== 评论区 ===================== */
+/* 独立成段，接在相似作品下面：自己的上边框 + 间距，和主图/信息栏各自为政，
+   不叠在图片上，也不受右侧 sticky 信息栏影响（它到 .detail 结束就停）。 */
+.cmt{margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
+.cmt-h h2{font-size:16px;font-weight:500;letter-spacing:-.01em;margin:0}
+.cmt-h h2 span{font-size:13px;color:var(--text3);margin-left:6px;font-variant-numeric:tabular-nums}
+.cmt-form{display:flex;gap:10px;margin-top:16px;max-width:880px}
+.cmt-av{width:36px;height:36px;border-radius:50%;flex:0 0 36px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent-text);font-size:13px;font-weight:600;text-transform:uppercase}
+.cmt-in{flex:1;min-width:0}
+.cmt-in textarea{width:100%;min-height:74px;resize:vertical;background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.7;color:var(--text);outline:none;transition:border-color .15s}
+.cmt-in textarea:focus{border-color:var(--accent)}
+.cmt-in textarea::placeholder{color:var(--text3)}
+.cmt-act{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:8px}
+.cmt-cnt{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
+.cmt-send{height:32px;padding:0 18px;border-radius:5px;border:1px solid var(--accent);background:var(--accent);
+  color:var(--on-accent);font-family:inherit;font-size:12.5px;cursor:pointer;transition:.15s}
+.cmt-send:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.cmt-send:disabled{opacity:.45;cursor:default}
+.cmt-login{margin-top:16px;font-size:12.5px;color:var(--text3)}
+.cmt-login a{color:var(--accent-text);text-decoration:none;border-bottom:1px solid var(--accent-line)}
+.cmt-list{margin-top:22px;display:flex;flex-direction:column;gap:18px;max-width:880px}
+.cmt-item{display:flex;gap:10px}
+/* 从「我的消息」跳转过来时的高亮：整条评论的底色闪一下 */
+.cmt-item,.cmt-rep-item{border-radius:5px;transition:background .5s}
+.cmt-hit{background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-line)}
+.cmt-item .cmt-av{width:32px;height:32px;flex:0 0 32px;font-size:12px;background:var(--surface2);color:var(--text2)}
+.cmt-body{flex:1;min-width:0}
+.cmt-meta{display:flex;align-items:baseline;gap:8px;font-size:11.5px;color:var(--text3)}
+.cmt-meta b{font-weight:500;color:var(--text2);font-size:12.5px}
+.cmt-text{margin-top:5px;font-size:13.5px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.cmt-del{margin-left:auto;background:none;border:0;color:var(--text3);font-size:11.5px;font-family:inherit;
+  cursor:pointer;opacity:0;transition:.15s;padding:0}
+.cmt-item:hover .cmt-del{opacity:1}
+/* 触屏没有 hover，自己那条的删除键直接露出来 */
+@media(hover:none){.cmt-del{opacity:1}}
+.cmt-del:hover{color:#E24B4A}
+.cmt-empty{margin-top:20px;font-size:12.5px;color:var(--text3)}
+
+/* 楼内操作：回复常显（不然根本发现不了能回），删除仍靠 hover 收起 */
+.cmt-ops{margin-left:auto;display:flex;align-items:center;gap:12px}
+.cmt-ops .cmt-del{margin-left:0}
+.cmt-rep{background:none;border:0;color:var(--text3);font-size:11.5px;font-family:inherit;
+  cursor:pointer;padding:0;transition:.15s}
+.cmt-rep:hover{color:var(--accent)}
+/* 楼中楼：一条竖线表示从属关系，和顶层评论区分开 */
+.cmt-replies{margin-top:14px;padding-left:14px;border-left:1px solid var(--line);
+  display:flex;flex-direction:column;gap:12px}
+.cmt-rep-item{display:flex;gap:8px}
+.cmt-rep-item .cmt-av{width:26px;height:26px;flex:0 0 26px;font-size:10.5px;background:var(--surface2);color:var(--text2)}
+.cmt-rep-item .cmt-meta b{font-size:12px}
+.cmt-rep-item .cmt-text{font-size:13px;margin-top:3px}
+/* 点「回复」原地展开的输入框 */
+.cmt-repbox{margin-top:12px}
+.cmt-repbox textarea{width:100%;box-sizing:border-box;min-height:58px;resize:vertical;background:var(--surface);
+  border:1px solid var(--line);border-radius:6px;padding:9px 11px;font-family:inherit;font-size:12.5px;
+  line-height:1.7;color:var(--text);outline:none;transition:border-color .15s}
+.cmt-repbox textarea:focus{border-color:var(--accent)}
+.cmt-repbox textarea::placeholder{color:var(--text3)}
+.cmt-cancel{background:none;border:0;color:var(--text3);font-family:inherit;font-size:12px;cursor:pointer;
+  padding:0 2px;transition:.15s}
+.cmt-cancel:hover{color:var(--text)}
+
+/* ===================== 设置弹层 ===================== */
+.setpop{position:fixed;top:64px;right:26px;width:262px;z-index:400;background:var(--surface);border:1px solid var(--line2);
+  border-radius:8px;box-shadow:0 18px 44px rgba(0,0,0,.34);opacity:0;transform:translateY(-8px) scale(.98);
+  pointer-events:none;transition:opacity .16s,transform .16s;overflow:hidden}
+.setpop.open{opacity:1;transform:none;pointer-events:auto}
+.sp-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500}
+.sp-x{background:none;border:none;color:var(--text3);font-size:16px;line-height:1;cursor:pointer;padding:0 2px;font-family:inherit}
+.sp-body{padding:11px 10px 7px}
+.sp-label{font-size:10px;color:var(--text3);letter-spacing:.1em;padding:0 4px 8px}
+.sp-opt{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;
+  border-radius:6px;padding:9px;cursor:pointer;font-family:inherit;text-align:left;transition:.15s;margin-bottom:4px}
+.sp-opt:hover{background:var(--surface2);border-color:var(--line)}
+.sp-opt.on{border-color:var(--accent-line);background:var(--accent-soft)}
+.sp-txt{display:flex;flex-direction:column;gap:1px;flex:1}
+.sp-txt b{font-size:12.5px;font-weight:500;color:var(--text)}
+.sp-txt em{font-size:10.5px;font-style:normal;color:var(--text3)}
+.sp-tick{font-size:12px;color:var(--accent);opacity:0}
+.sp-opt.on .sp-tick{opacity:1}
+.sw2{width:38px;height:30px;border-radius:4px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+  gap:1px;overflow:hidden;border:1px solid var(--line2);flex-shrink:0}
+.sw2 i{display:block}
+.sw2.d i:nth-child(1){background:#0A0A0C}.sw2.d i:nth-child(2){background:#1E1E24}
+.sw2.d i:nth-child(3){background:#FF5C28}.sw2.d i:nth-child(4){background:#8E8D8F}
+.sw2.l i:nth-child(1){background:#FAF8F5}.sw2.l i:nth-child(2){background:#E8E4DD}
+.sw2.l i:nth-child(3){background:#5F7A91}.sw2.l i:nth-child(4){background:#C7D2B7}
+.sp-foot{border-top:1px solid var(--line);padding:9px 14px;font-size:10.5px;color:var(--text3)}
+
+/* ===================== 占位渐变 ===================== */
+.g1{background:linear-gradient(150deg,#2B2438,#4A3A55 45%,#8C6E7A)}
+.g2{background:linear-gradient(160deg,#101A2B,#1E3A5F 40%,#3D6E8C)}
+.g3{background:linear-gradient(155deg,#2A2C30,#43474F 50%,#6E747E)}
+.g4{background:linear-gradient(150deg,#3A2A22,#6B4E3D 45%,#B08B6E)}
+.g5{background:linear-gradient(160deg,#241E2E,#3E2F44 50%,#6A4C5C)}
+html[data-theme="light"] .g1{background:linear-gradient(150deg,#EBE3EA,#D3C4D0 48%,#B7A2B2)}
+html[data-theme="light"] .g2{background:linear-gradient(160deg,#DDE5EC,#B9CAD8 48%,#93AABB)}
+html[data-theme="light"] .g3{background:linear-gradient(150deg,#E6E5E2,#CBCAC5 48%,#ABAAA4)}
+html[data-theme="light"] .g4{background:linear-gradient(150deg,#EFE2D7,#D9C2AE 48%,#C0A488)}
+html[data-theme="light"] .g5{background:linear-gradient(160deg,#E9E0E5,#D0C1CA 48%,#B5A2AD)}
+
+/* ===================== 模块态切换 ===================== */
+.only{display:none}
+body[data-mod="illust"] .only-illust,
+body[data-mod="wall"] .only-wall,
+body[data-mod="outfit"] .only-outfit,
+body[data-mod="oc"] .only-oc{display:block}
+body[data-mod="wall"] .sizes.only-wall{display:flex}
+
+/* 演示说明 */
+.devnote{margin-top:34px;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:6px;padding:15px 19px}
+.devnote h3{font-size:12.5px;font-weight:500;margin-bottom:7px}
+.devnote h3 span{color:var(--accent);margin-right:8px}
+.devnote p{font-size:12px;color:var(--text2);line-height:1.85}
+.devnote kbd{font-family:inherit;font-size:10px;border:1px solid var(--line2);border-radius:3px;padding:0 4px;color:var(--text2)}
+
+@media(max-width:1080px){
+  /* align-items:stretch 是必须的：上面 .detail 写的是 flex-start（桌面两栏时
+     右栏不该被拉高），换成竖排后如果还留着 flex-start，左栏 .stage 就只按
+     「内容宽度」算 —— 而主图是 .art 里的绝对定位层，内容宽度是 0，
+     整块舞台会塌成 2px（手机上看就是详情页没有图）。 */
+  .detail{flex-direction:column;align-items:stretch}
+  .stage{width:100%}
+  .aside{width:100%;position:static}
+}
+@media(max-width:700px){
+  .wrap{padding:16px 14px 70px}
+  .topbar-in{gap:14px;padding:0 14px}
+  .nav{overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  h1{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="./nav-mobile.css">
+<link rel="stylesheet" href="./nav-more.css">
+<script src="./nav-mobile.js" defer></script>
+<link rel="stylesheet" href="./site-foot.css">
+</head>
+<body data-mod="illust">
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="logo tw" href="./A3-顶部导航+完整筛选框.html">July <b>LIB</b></a>
+    <nav class="nav">
+      <a href="./A1-首页-V3.html">首页</a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=outfit" data-nav="outfit">服设<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=oc" data-nav="oc">OC 资产<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=illust" data-nav="illust">插画<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=other" data-nav="other">其他<span class="cnt">0</span></a>
+      <a href="./A12-合集.html">合集</a>
+      <a href="./A10-交流区.html">交流区</a>
+      <a href="./A13-取色器.html">取色器</a>
+      <div class="nav-more">
+        <button class="nav-more-btn" type="button" aria-haspopup="true">更多</button>
+        <div class="nav-more-menu">
+          <a href="./A3-顶部导航+完整筛选框.html?m=wall" data-nav="wall">壁纸<span class="cnt">0</span></a>
+          <a href="./A3-顶部导航+完整筛选框.html?m=arch" data-nav="arch">建筑装修<span class="cnt">0</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="topbar-right">
+      <a class="iconbtn" href="./A9-搜索结果.html" aria-label="搜索" title="搜索"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+      <div class="divider-v"></div>
+      <a class="iconbtn" id="favTop" href="./A8-我的.html" aria-label="我的收藏" title="我的收藏">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg>
+      </a>
+      <button class="iconbtn setbtn" id="setbtn" aria-label="外观设置" title="外观设置" onclick="toggleSettings(event)">⚙️</button>
+      <button class="btn-login" onclick="toggleLogin()">登录</button>
+      <div class="uavwrap">
+        <button class="uav" id="uav" onclick="toggleUserMenu(event)" title="July · 管理员">JY<span class="uav-dot"></span></button>
+        <div class="umenu" id="umenu">
+          <div class="um-head"><b id="umName">—</b><em id="umMail">—</em></div>
+          <a href="./A11-我的消息.html" title="别人回复你的消息"><span>我的消息</span><span class="umi-count" data-inbox-count hidden>0</span></a>
+          <a href="./A8-我的.html?tab=profile">个人资料</a>
+          <a href="./A8-我的.html">我的收藏</a>
+          <a class="um-admin" href="./A5-管理后台.html">管理后台<span>→</span></a>
+          <div class="um-sep"></div>
+          <button onclick="doLogout()">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="setpop" id="setpop">
+  <div class="sp-head"><span>外观设置</span><button class="sp-x" onclick="closeSettings()" aria-label="关闭">×</button></div>
+  <div class="sp-body">
+    <div class="sp-label">配色方案</div>
+    <button class="sp-opt" data-theme-opt="dark" onclick="setTheme('dark',this)">
+      <span class="sw2 d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sp-txt"><b>深色</b><em>默认 · 暗底高对比</em></span><span class="sp-tick">✓</span>
+    </button>
+    <button class="sp-opt" data-theme-opt="light" onclick="setTheme('light',this)">
+      <span class="sw2 l" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sp-txt"><b>浅色 · 莫兰迪</b><em>白底 · 雾蓝主色</em></span><span class="sp-tick">✓</span>
+    </button>
+  </div>
+  <div class="sp-foot">偏好会记住，下次打开自动应用</div>
+</div>
+
+<div class="wrap">
+
+  <div class="crumb">
+    <a href="./A3-顶部导航+完整筛选框.html">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      返回图库
+    </a>
+    <span class="sep">/</span>
+    <span>插画</span>
+    <span class="sep">/</span>
+    <span class="cur">白发少女·银灰礼服设定草图</span>
+  </div>
+
+  <div class="no-asset" id="noAsset">
+    <div class="na-ic">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+    </div>
+    <h2>这件素材不存在</h2>
+    <p>可能是链接过期，或者它还没有被上传。</p>
+    <a href="./A3-顶部导航+完整筛选框.html">返回图库</a>
+  </div>
+
+  <div class="detail">
+
+    <!-- ============ 左：舞台 ============ -->
+    <div class="stage">
+
+      <!-- 插画 / OC 主图 -->
+      <div class="viewer only only-illust only-oc" style="margin:0">
+        <div class="frame f-illust" id="frameIllust">
+          <div class="art g1"><span class="ph-tag">预览图</span></div>
+        </div>
+        <div class="zoomtip">
+          <button onclick="openLightbox(false)" aria-label="放大" title="放大查看"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></button>
+          <button onclick="openLightbox(true)" aria-label="全屏" title="全屏查看（Esc 退出）"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg></button>
+        </div>
+      </div>
+
+      <!-- OC：四视图宫格 -->
+      <div class="viewer only only-oc" style="margin-top:10px">
+        <div class="frame f-oc" style="aspect-ratio:auto">
+          <div class="quad4" style="position:relative;aspect-ratio:1/1">
+            <div class="g1"><span>正面</span></div>
+            <div class="g2"><span>侧面</span></div>
+            <div class="g3"><span>背面</span></div>
+            <div class="g5"><span>45°</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 壁纸主图 -->
+      <div class="only only-wall">
+        <div class="viewer">
+          <div class="frame f-wall">
+            <div class="art g2"><span class="ph-tag">预览图 · 当前尺寸已按所选设备裁切</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 服设主图 -->
+      <div class="only only-outfit">
+        <div class="viewer">
+          <div class="frame f-outfit">
+            <div class="art g3"><span class="ph-tag">预览图</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 壁纸尺寸 -->
+      <div class="sizes only only-wall flexrow">
+        <button onclick="pickSize(this,'1170×2532')">
+          <span class="dev">手机</span><span class="sz">1170 × 2532</span>
+        </button>
+        <button onclick="pickSize(this,'2048×2732')">
+          <span class="dev">平板</span><span class="sz">2048 × 2732</span>
+        </button>
+        <button class="on" onclick="pickSize(this,'2560×1440')">
+          <span class="dev">桌面</span><span class="sz">2560 × 1440</span>
+        </button>
+        <button onclick="pickSize(this,'3440×1440')">
+          <span class="dev">超宽</span><span class="sz">3440 × 1440</span>
+        </button>
+      </div>
+
+      <!-- 服设套装部件 -->
+      <div class="parts only only-outfit">
+        <div class="parts-h">
+          <span>套装部件 · 共 4 件</span>
+          <button class="all" onclick="alert('演示：打包下载 4 个部件')">打包下载</button>
+        </div>
+        <div class="prow">
+          <div class="pi">01</div>
+          <div class="pn"><b>银灰装甲风衣</b><small>PNG · 1800×2400 · 3.2 MB</small></div>
+          <button class="pd" aria-label="下载风衣" onclick="alert('演示：下载风衣')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg></button>
+        </div>
+        <div class="prow">
+          <div class="pi">02</div>
+          <div class="pn"><b>战术长裤</b><small>PNG · 1800×2400 · 2.7 MB</small></div>
+          <button class="pd" aria-label="下载长裤" onclick="alert('演示：下载长裤')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg></button>
+        </div>
+        <div class="prow">
+          <div class="pi">03</div>
+          <div class="pn"><b>束带靴</b><small>PNG · 1200×1200 · 1.4 MB</small></div>
+          <button class="pd" aria-label="下载靴子" onclick="alert('演示：下载靴子')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg></button>
+        </div>
+        <div class="prow">
+          <div class="pi">04</div>
+          <div class="pn"><b>护目镜挂饰</b><small>PNG · 900×900 · 0.8 MB</small></div>
+          <button class="pd" aria-label="下载挂饰" onclick="alert('演示：下载挂饰')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg></button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============ 右：信息栏 ============ -->
+    <aside class="aside">
+
+      <!-- 上一张 / 下一张：按当前列表顺序切相邻一件（键盘 ← → 同效） -->
+      <div class="pager" id="pager">
+        <button class="pg" id="pgPrev" onclick="gotoSibling(-1)" title="上一张（←）">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>上一张
+        </button>
+        <span class="pg-idx" id="pgIdx">— / —</span>
+        <button class="pg" id="pgNext" onclick="gotoSibling(1)" title="下一张（→）">
+          下一张<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- 下载 / 收藏 / 分享：一行三个，固定在信息栏最上方 -->
+      <div class="actbar">
+        <button class="abtn pri" id="dlBtn" onclick="fakeDownload()" title="下载原图">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+          <span class="t1" id="dlTitle">下载原图</span>
+        </button>
+        <button class="abtn sec" id="favBtn" onclick="toggleFav(this)" title="收藏">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg>
+          <span id="favTxt">收藏</span>
+        </button>
+        <button class="abtn sec" id="shareBtn" onclick="shareAsset(this)" title="复制分享链接">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 13l6-3M9 11l6 3"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="18" cy="17" r="2.4"/></svg>
+          <span id="shareTxt">分享</span>
+        </button>
+        <button class="abtn sec" id="creditBtn" onclick="copyCredit(this)" title="复制署名说明（素材 / 作者 / 授权 / 链接），贴到二创作品简介里">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 9.5a4.2 4.2 0 100 5"/></svg>
+          <span id="creditTxt">署名</span>
+        </button>
+      </div>
+
+      <!-- 竖版分享卡：1080×1440，素材图 + 标题 + 标签 + 授权徽章 + /s/ 短链 -->
+      <div class="sc-row">
+        <button class="sc-gen" id="shareCardBtn" type="button" onclick="openShareCard()" title="生成 1080×1440 竖版分享卡">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-5-4-9 9"/></svg>
+          生成分享卡
+        </button>
+        <span class="sc-note">1080×1440 竖版 · 发社区 / 朋友圈</span>
+      </div>
+
+      <div class="badges">
+        <span class="tg mod">插画</span>
+        <span class="tg">单幅作品</span>
+        <span class="tg set">可商用（署名）</span>
+        <!-- 只有超管能看见：简介就在下一行，上传时没写的当场补 -->
+        <button class="sub-edit" id="subEditBtn" onclick="openDescEditor()" style="display:none" title="修改这件的简介">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+          <span id="subEditTxt">编辑简介</span>
+        </button>
+      </div>
+
+      <h1 id="aTitle">白发少女·银灰礼服设定草图</h1>
+      <p class="sub" id="aSub">银灰主调礼服的三视图草图，含正面/侧面/背面与局部细节。线稿分层已合并，适合作为角色服装参考或二次创作底稿。</p>
+
+      <!-- 超管的简介内联编辑框（默认隐藏，点「编辑简介」或空态提示才出现） -->
+      <div class="sedit" id="sedit" hidden>
+        <textarea id="seditTa" maxlength="400" oninput="countDesc();growDesc()" placeholder="一句话说清这画的是什么、怎么画、能怎么用。留空也能上线，但填了在列表和搜索里更容易被找到。"></textarea>
+        <div class="sedit-f">
+          <span class="sedit-n" id="seditN">0 / 400</span>
+          <span class="sedit-msg" id="seditMsg"></span>
+          <button class="sbtn" onclick="closeDescEditor()">取消</button>
+          <button class="sbtn pri" id="seditSave" onclick="saveDesc()">保存</button>
+        </div>
+      </div>
+
+      <div class="byline">
+        <div class="av" id="aAv">J</div>
+        <div style="flex:1;min-width:0">
+          <div class="bn" id="aAuthor">July</div>
+          <div class="bd" id="aDate">发布于 2026-11-20</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh"><span>标签</span><span class="bh-r">
+          <!-- 只有超管能看见：详情页直接补标签，不用绕到后台 -->
+          <button class="act add" id="tagAddBtn" onclick="openTagEditor()" style="display:none">＋ 新增标签</button>
+          <button class="act" onclick="gotoTagFilter()">按标签筛选 →</button>
+        </span></div>
+        <div class="chips" id="aTags">
+          <a href="./A9-搜索结果.html?tag=幻想"><b>题材</b>幻想</a>
+          <a href="./A9-搜索结果.html?tag=厚涂"><b>风格</b>厚涂</a>
+          <a href="./A9-搜索结果.html?tag=少女"><b>主体</b>少女</a>
+          <a href="./A9-搜索结果.html?tag=冷色调"><b>色彩</b>冷色调</a>
+          <a href="./A9-搜索结果.html?tag=立绘参考"><b>用途</b>立绘参考</a>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh"><span>配色</span><span class="bh-r">
+          <!-- 只有超管能看见：觉得自动取的色不对，就在详情页重取一次，不用回后台 -->
+          <button class="act rc" id="recolorBtn" onclick="recolorPalette(this)" style="display:none"
+                  title="从原图重新取一次配色">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 11-2.8-6.3"/><path d="M20.5 4.5v5.5H15"/></svg>重新取色
+          </button>
+          <button class="act" onclick="copyAllHex()">复制全部</button>
+        </span></div>
+        <div class="pal-wrap">
+          <div class="palette" id="aPalette"></div>
+          <span class="pal-flag" id="palFlag"></span>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh"><span>规格</span></div>
+        <div class="spec1"><span id="spSize">2400 × 3000</span></div>
+        <div class="spec1" id="spSubtypeRow" style="display:none;margin-top:5px;font-size:12.5px;color:var(--text3)">
+          <span id="spSubtype"></span>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh"><span>授权</span></div>
+        <details class="lic">
+          <summary>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/></svg>
+            <span id="aLic">CC BY-NC 4.0 署名—非商业</span>
+            <svg class="arw" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </summary>
+          <div class="body">
+            <div class="lic-axes" id="licAxes"></div>
+            <div class="lic-terms" id="licTerms"></div>
+
+            <div class="apbox">
+              <div class="t">需要商用？</div>
+              <div class="d">非商业授权不含商用。提交用途与规模，我通常 1–2 天内人工回复并出具授权书。</div>
+              <button class="apbtn" id="apBtn" onclick="openApply()">申请商用授权</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="block" id="collBlock" style="display:none">
+        <div class="bh">
+          <span>合集</span>
+          <button class="act add" onclick="openCollPick()">加入合集</button>
+        </div>
+        <div class="coll-names" id="collNames">未加入任何合集</div>
+      </div>
+
+      <div class="dlnote">浏览与预览不需要登录。下载原图需登录，用来统计真实下载量。</div>
+
+    </aside>
+  </div>
+
+  <!-- 下载 / 收藏：所有人的累计总量，放在主图与相似作品之间 -->
+  <div class="bstats" id="bstats">
+    <!-- 已下载标记：只对「登录且下载过这张图」的人显示。纯告知，不限制 —— 再下几次照常。
+         文案由 paintDlMark() 填：你已下载过这张原图（共 N 次） · 上次下载：X -->
+    <span class="dlmark" id="dlMark" hidden title="只是提醒你下载过这张图，不影响再次下载">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <span id="dlMarkTxt"></span>
+    </span>
+    <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>下载 <b id="statDl">0</b></span>
+    <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg>收藏 <b id="statLk">0</b></span>
+  </div>
+
+  <!-- ============ 相关推荐 ============ -->
+  <section class="relate">
+    <div class="relate-h">
+      <h2 id="relTitle">同系列作品</h2>
+      <a class="more" id="relMore" href="./A3-顶部导航+完整筛选框.html">查看全部 →</a>
+    </div>
+    <div class="grid" id="relGrid"></div>
+  </section>
+
+  <!-- ============ 评论区 ============ -->
+  <section class="cmt" id="cmtSec">
+    <div class="cmt-h">
+      <h2>评论 <span id="cmtN">0</span></h2>
+    </div>
+
+    <div class="cmt-form" id="cmtForm" hidden>
+      <div class="cmt-av" id="cmtMeAv">·</div>
+      <div class="cmt-in">
+        <textarea id="cmtText" maxlength="500" placeholder="发一条友善的评论…（⌘/Ctrl + Enter 发送）"></textarea>
+        <div class="cmt-act">
+          <span class="cmt-cnt" id="cmtCnt">0/500</span>
+          <button class="cmt-send" id="cmtSend" onclick="postComment()" disabled>发布</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 默认藏起来：登录态确认之前先不催登录，否则已登录的人会闪一下「去登录」 -->
+    <div class="cmt-login" id="cmtLogin" hidden>
+      登录后可以留言 · <a href="./login.html">去登录</a>
+    </div>
+
+    <div class="cmt-list" id="cmtList"></div>
+    <div class="cmt-empty" id="cmtEmpty">还没有评论，来说第一句。</div>
+  </section>
+
+</div>
+
+
+<!-- ============ 商用授权申请 ============ -->
+<div class="amask" id="amask" onclick="maskClick(event)">
+  <div class="amodal" role="dialog" aria-modal="true" aria-label="申请商用授权">
+    <div class="am-h"><span>申请商用授权</span><button class="am-x" onclick="closeApply()" aria-label="关闭">×</button></div>
+    <div id="amBody">
+      <div class="am-b">
+        <div class="am-res">
+          <div class="th" id="apTh"></div>
+          <div style="min-width:0"><div class="nm" id="apNm">—</div><div class="ms" id="apMs">—</div></div>
+        </div>
+        <div class="am-f">
+          <label>使用场景</label>
+          <select id="apUse">
+            <option>游戏 / 动画 角色参考</option>
+            <option>出版物插图</option>
+            <option>品牌 / 广告视觉</option>
+            <option>周边商品</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="am-two">
+          <div class="am-f"><label>项目规模</label>
+            <select id="apScale"><option>个人项目</option><option>小型团队（&lt;10 人）</option><option>企业项目</option></select>
+          </div>
+          <div class="am-f"><label>预算区间</label>
+            <select id="apBudget"><option>¥500 以下</option><option>¥500–2000</option><option>¥2000 以上</option><option>待议</option></select>
+          </div>
+        </div>
+        <div class="am-f"><label>称呼 / 公司（可选）</label><input id="apName" maxlength="40" placeholder="方便我在回复里称呼你"></div>
+        <div class="am-f"><label>联系邮箱</label><input type="email" id="apEmail" maxlength="120" placeholder="用于接收授权书"></div>
+        <div class="am-f"><label>补充说明</label><textarea id="apNote" maxlength="2000" placeholder="具体用途、发布渠道、是否需要独家…"></textarea></div>
+        <label class="am-ok"><input type="checkbox" id="apAgree"><span>我理解授权通过前不得商用，且授权范围以回复中的条款为准。</span></label>
+        <div id="apMsg" style="display:none;margin-top:10px;font-size:11.5px;line-height:1.6"></div>
+      </div>
+      <div class="am-ft">
+        <button onclick="closeApply()">取消</button>
+        <button class="pri" onclick="submitApply()">提交申请</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./search-data.js"></script>
+<!-- ============ 加入合集（仅超管） ============ -->
+<div class="amask" id="cmask" onclick="collMaskClick(event)">
+  <div class="amodal" role="dialog" aria-modal="true" aria-label="加入合集">
+    <div class="am-h"><span>加入合集</span><button class="am-x" onclick="closeCollPick()" aria-label="关闭">×</button></div>
+    <div class="am-b">
+      <div style="font-size:11.5px;color:var(--text3);line-height:1.7;margin-bottom:12px">
+        勾选要放进哪些合集；<b style="color:var(--text2);font-weight:500">已经加入的合集点一下就能退出</b>（点错了再点一次撤回），最后按保存生效。同一张图在一个合集里只会出现一次。
+      </div>
+      <div class="coll-list" id="collList"></div>
+      <div class="am-f" style="margin-top:14px;margin-bottom:0">
+        <label>新建合集并加入</label>
+        <input id="collNew" maxlength="40" placeholder="输入新合集名，保存时自动创建">
+      </div>
+      <div id="collMsg" style="display:none;margin-top:10px;font-size:11.5px;line-height:1.6"></div>
+    </div>
+    <div class="am-ft">
+      <button onclick="closeCollPick()">取消</button>
+      <button class="pri" id="collSaveBtn" onclick="submitCollPick()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="./asset-meta.js"></script>
+<script src="./recommend.js"></script>
+<script src="./license.js"></script>
+<script src="./color.js"></script>
+<script>
+/* ============================================================
+   原图规格：唯一来源是资源元数据（window.LibAsset）
+   —— 换图 / 换模块 / 换壁纸尺寸，这里三个地方永远同一个值
+   ============================================================ */
+var faved = false;
+function isLogged(){ return !!(window.LibAuth && LibAuth.isLoggedIn()); }
+var MOD_ASSET = { illust: 'il-01', wall: 'wa-01', outfit: 'ou-01', oc: 'oc-01' };
+var ASSET_ID = (function () {
+  try { return new URLSearchParams(location.search).get('id') || 'il-01'; }
+  catch (e) { return 'il-01'; }
+})();
+var curOverride = null;   /* 壁纸切换设备尺寸时覆盖宽高 */
+var SPEC = null;
+
+/* 从合集页点进来时带 ?col=合集名。
+   有它就把「上一张/下一张」限定在这个合集内，而不是跳同板块的相邻作品。
+   COLL_IDS 为 null 表示还没拉到成员表（此时先禁掉翻页，避免按板块顺序误跳）。 */
+var COLL_NAME = (function () {
+  try { return new URLSearchParams(location.search).get('col') || ''; }
+  catch (e) { return ''; }
+})();
+var COLL_IDS = COLL_NAME ? null : [];
+
+function specOf(id, override) {
+  var m = window.LibAsset
+    ? LibAsset.meta(id)
+    : { fmt: 'PNG', w: 0, h: 0, ratio: '—', resText: '—', sizeText: '—', size: 0, color: 'sRGB' };
+  if (override && override.w && override.h) {
+    m.w = override.w;
+    m.h = override.h;
+    m.resText = override.w + ' × ' + override.h;
+    m.ratio = LibAsset.ratio(override.w, override.h);
+    var bytes = LibAsset.bytesFor(override.w, override.h, m.fmt, id + '@' + override.w);
+    m.size = bytes;
+    m.sizeText = LibAsset.human(bytes);
+  }
+  return m;
+}
+
+function renderDlMeta() {
+  if (!SPEC) return;
+  /* 尺寸和体积不再塞进按钮（按钮现在只有一行高），挂成 tooltip，
+     真想知道细节的鼠标停一下就有。 */
+  var b = document.getElementById('dlBtn');
+  if (b) b.title = '下载原图 · ' + SPEC.w + ' × ' + SPEC.h + ' · ' + SPEC.sizeText;
+  var t1 = document.getElementById('dlTitle');
+  if (t1) t1.textContent = isLogged() ? '下载原图' : '登录后下载原图';
+}
+
+/* ---------- 同系列 / 相似作品 ---------- */
+var MOD_LABEL = { illust: '插画', wall: '壁纸', outfit: '服设', oc: 'OC 资产', arch: '建筑装修', other: '其他' };
+
+function relCard(it) {
+  var a = it.a;
+  var ar = (a.w && a.h) ? ' style="aspect-ratio:' + a.w + ' / ' + a.h + '"' : '';
+  var media = a.img
+    ? '<img class="art-img" src="' + escH(a.img) + '" alt="' + escH(a.t) + '" loading="lazy" decoding="async">'
+    : '<div class="art g' + a.g + '">预览图</div>';
+  return '<a class="card" href="./A4-资源详情页.html?id=' + a.id + '">' +
+    '<div class="thumb"' + ar + '>' + media + '</div>' +
+    '<div class="card-body">' +
+      '<div class="card-title">' + a.t.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) + '</div>' +
+      '<div class="card-why"><b>' + it.why + '</b>' +
+        (it.sharedTags && it.sharedTags.length ? ' · ' + it.sharedTags.slice(0, 2).join(' / ') : '') + '</div>' +
+    '</div></a>';
+}
+
+var REL_API = null;   /* /api/similar 返回后覆盖本地推荐（真相似：同系列 / 同标签 / 近似配色） */
+function renderRelated() {
+  var grid = document.getElementById('relGrid');
+  if (!grid) return;
+  var cur = window.LibAsset ? LibAsset.of(ASSET_ID) : null;
+  var items = REL_API;
+  if (!items) {
+    if (!window.LibRecommend) return;
+    items = LibRecommend.for(ASSET_ID, 4);
+  }
+
+  grid.innerHTML = items.map(relCard).join('');
+
+  var title = document.getElementById('relTitle');
+  var more = document.getElementById('relMore');
+  /* 只有整排都是同系列时才叫「同系列作品」；混了同标签/配色的叫「相似作品」 */
+  var allSeries = !!(cur && cur.s && items.length && items.every(function (it) { return it.why === '同系列'; }));
+  if (allSeries) {
+    title.textContent = '同系列作品 · ' + cur.s;
+    more.href = './A9-搜索结果.html?q=' + encodeURIComponent(cur.s);
+  } else {
+    title.textContent = '相似作品';
+    more.href = './A9-搜索结果.html?m=' + encodeURIComponent(cur ? cur.m : 'illust');
+  }
+}
+
+/* 真相似推荐：POST 改 GET，后端按 同系列 / 标签 / 配色 / 分区 打分并给出理由。
+   先用本地 LibRecommend 立即出图，接口回来再无缝替换；失败保留本地结果。 */
+function loadSimilar() {
+  if (!window.fetch) return;
+  fetch('/api/similar?id=' + encodeURIComponent(ASSET_ID), { headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.items || !d.items.length) return;
+      var list = d.items.map(function (it) {
+        var a = window.LibAsset ? LibAsset.of(it.id) : null;
+        return a ? { a: a, why: it.why, sharedTags: it.sharedTags || [] } : null;
+      }).filter(Boolean);
+      if (!list.length) return;
+      REL_API = list.slice(0, 4);
+      renderRelated();
+    })
+    .catch(function () {});
+}
+
+/* ---------- 文案：标题 / 描述 / 标签 全部跟随当前资源 ---------- */
+function escH(v){
+  return String(v).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+
+/* 授权五档：定义在 license.js，这里只负责渲染 */
+function renderLicense(a) {
+  var L = window.LibLicense;
+  var tier = L ? L.get(a.lic) : null;
+
+  var lc = document.getElementById('aLic');
+  if (lc) {
+    lc.textContent = tier
+      ? (tier.code + ' · ' + tier.name + '（' + tier.en + '）')
+      : (a.lic || '未标注授权');
+  }
+
+  var ax = document.getElementById('licAxes');
+  if (ax) {
+    var list = L ? L.axesText(a.lic) : null;
+    ax.innerHTML = list ? list.map(function (x) {
+      if (x.must) {
+        return '<span class="' + (x.ok ? 'ok' : '') + '">' + (x.ok ? '需' : '免') + x.k + '</span>';
+      }
+      return '<span class="' + (x.ok ? 'ok' : '') + '">' + (x.ok ? '可' : '禁') + x.k + '</span>';
+    }).join('') : '';
+  }
+
+  var tm = document.getElementById('licTerms');
+  if (tm) {
+    tm.innerHTML = tier
+      ? tier.terms.map(function (p) { return '<p>' + p + '</p>'; }).join('')
+      : '<p>这张图还没有标注授权档位，默认按「个人欣赏」对待：仅可个人浏览，商用、二创与 AI 训练均需另行取得许可。</p>';
+  }
+}
+
+/* 主图：手机端把图挂成真 <img> 叠在 .art 上，桌面端维持原来的纯 CSS 背景。
+   ① 先用 600px 缩略图当底（.art 的 background-image），大图没下来前也有东西看；
+   ② 大图直连 OSS 失败（手机弱网 / Safari 跨域 / 运营商拦截）时自动退到
+      同源 /api/img?u= 代理再试一次；
+   ③ 两次都失败才标 art-fail，给出「点下载可看完整图」的提示，而不是一片黑。 */
+var ART_IMG_MQ = window.matchMedia ? window.matchMedia('(max-width:1080px)') : null;
+function artUsesImg() { return !!(ART_IMG_MQ && ART_IMG_MQ.matches); }
+
+function mountPic(el, url, viaProxy) {
+  var old = el.querySelector('img.art-pic');
+  if (old) old.remove();
+  var img = document.createElement('img');
+  img.className = 'art-pic';
+  img.alt = '';
+  img.decoding = 'async';
+  img.src = viaProxy ? ('/api/img?u=' + encodeURIComponent(url)) : url;
+  img.onerror = function () {
+    if (!viaProxy) return mountPic(el, url, true);
+    el.classList.add('art-fail');
+  };
+  img.onload = function () { el.classList.remove('art-fail'); };
+  img.onclick = function () { if (typeof openLightbox === 'function') openLightbox(false); };
+  el.appendChild(img);
+}
+
+function paintArt(a) {
+  var url = a.img || '';
+  if (!url) return;
+
+  var useImg = artUsesImg();
+  document.querySelectorAll('.viewer .art').forEach(function (el) {
+    el.classList.add('hasimg');
+    el.classList.remove('art-fail');
+    if (!useImg) {
+      /* 桌面：和改动前完全一致 —— 只用 CSS 背景铺大图 */
+      var stale = el.querySelector('img.art-pic');
+      if (stale) stale.remove();
+      el.style.backgroundImage = 'url("' + url + '")';
+    } else {
+      /* 手机：缩略图（几十 KB）先铺底，大图随后盖上来 */
+      var tiny = (a.imgT && a.imgT !== url) ? a.imgT : '';
+      el.style.backgroundImage = tiny ? 'url("' + tiny + '")' : 'none';
+      mountPic(el, url, false);
+    }
+    var ph = el.querySelector('.ph-tag');
+    if (ph) ph.style.display = 'none';
+  });
+
+  /* 舞台跟随图片真实比例，横竖图都不会被硬框裁掉 */
+  document.querySelectorAll('.viewer .frame').forEach(function (f) {
+    if (a.w && a.h && !f.classList.contains('f-oc')) f.style.aspectRatio = a.w + ' / ' + a.h;
+    f.style.maxHeight = 'min(76vh, 900px)';
+  });
+
+  /* 跨过断点（电脑窗口被拖窄 / 手机转横屏）时换一套画法，免得留着上一种残影 */
+  if (ART_IMG_MQ && !ART_IMG_MQ.__hooked) {
+    ART_IMG_MQ.__hooked = true;
+    var onChange = function () {
+      if (typeof renderAsset === 'function') renderAsset();
+    };
+    if (ART_IMG_MQ.addEventListener) ART_IMG_MQ.addEventListener('change', onChange);
+    else if (ART_IMG_MQ.addListener) ART_IMG_MQ.addListener(onChange);
+  }
+
+  /* OC 四视图：只有一张图时，四个格子都用它，总比留空块好 */
+  document.querySelectorAll('.quad4 > div').forEach(function (c) {
+    c.style.backgroundImage = 'url("' + url + '")';
+    c.style.backgroundSize = 'cover';
+    c.style.backgroundPosition = 'center';
+    var sp = c.querySelector('span');
+    if (sp) sp.style.color = 'transparent';
+  });
+}
+
+/* 下载 / 收藏数：上千要千分位，但「下载成功 +1」不能再拿显示值去 parseInt
+   （"1,204"+1 会变 2），所以真值挂在 data-n 上，显示统一走 toLocaleString。 */
+function setCount(id, n){
+  var el = document.getElementById(id);
+  if (!el) return;
+  n = Number(n) || 0;
+  el.setAttribute('data-n', n);
+  el.textContent = n.toLocaleString('zh-CN');
+}
+function bumpCount(id, d){
+  var el = document.getElementById(id);
+  if (!el) return;
+  setCount(id, (parseInt(el.getAttribute('data-n') || '0', 10) || 0) + (d || 1));
+}
+
+/* ---------- 图下「你已下载过」标记 ----------
+   只对「已登录 + 下载过这张图」的人显示。纯告知，不做任何限制：
+   下载按钮照常可用，再下几次都行（每次都会照常计数、照常进履历）。
+   数据来自 LibDownloads（localStorage 缓存；auth.js 拉到 /api/me 后按账号对齐，
+   换设备登录也能看到之前下过的）；每次下载成功 mark() 会派发 lib-downloads，
+   所以在本页下完第一张，标记当场就会出现。 */
+function fmtDlWhen(ts){
+  if (!ts) return '';
+  var d = new Date(ts), n = new Date();
+  var d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+  var days = Math.round((n0 - d0) / 86400000);
+  if (days <= 0) return '今天';
+  if (days === 1) return '昨天';
+  var md = (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  return d.getFullYear() === n.getFullYear() ? md : (d.getFullYear() + '年' + md);
+}
+function paintDlMark(){
+  var box = document.getElementById('dlMark');
+  if (!box) return;
+  var info = (isLogged() && window.LibDownloads && LibDownloads.info) ? LibDownloads.info(ASSET_ID) : null;
+  var t = document.getElementById('dlMarkTxt');
+  if (!info) {
+    box.hidden = true;
+    if (t) t.textContent = '';
+    return;
+  }
+  var txt = '你已下载过这张原图';
+  if (info.n > 1) txt += '（共 ' + info.n + ' 次）';
+  var when = fmtDlWhen(info.at);
+  if (when) txt += ' · 上次下载：' + when;
+  if (t) t.textContent = txt;
+  box.hidden = false;
+}
+/* 下载履历一变（本页刚下载 / /api/me 对齐完成 / 其他标签页删改）就重画 */
+document.addEventListener('lib-downloads', paintDlMark);
+/* 登录、退出、同步完登录态也重画：未登录不显示，登录后才按账号显示 */
+document.addEventListener('lib-auth', paintDlMark);
+
+function renderAsset() {
+  if (!window.LibAsset) return;
+  var a = LibAsset.of(ASSET_ID);
+  if (!a) return;
+  var mn = (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[a.m]) || a.m;
+
+  var cm = document.querySelector('.crumb > span:not(.sep):not(.cur)');
+  if (cm) cm.textContent = mn;
+  var cu = document.querySelector('.crumb .cur');
+  if (cu) cu.textContent = a.t;
+
+  var bm = document.querySelector('.badges .tg.mod');
+  if (bm) bm.textContent = mn;
+  var bs = document.querySelector('.badges .tg.set');
+  if (bs) bs.textContent = (window.LibLicense ? LibLicense.label(a.lic) : (a.lic || '未标注'));
+
+  /* AI 辅助创作：勾了才出现这个徽章 */
+  var bbox = document.querySelector('.badges');
+  if (bbox) {
+    var bai = bbox.querySelector('.tg.ai');
+    if (a.ai) {
+      if (!bai) {
+        bai = document.createElement('span');
+        bai.className = 'tg ai';
+        bai.textContent = 'AI 辅助创作';
+        bbox.appendChild(bai);
+      }
+    } else if (bai) {
+      bai.remove();
+    }
+  }
+
+  var h1 = document.getElementById('aTitle');
+  if (h1) h1.textContent = a.t;
+  var sub = document.getElementById('aSub');
+  /* 简介的文案与「能不能点」都由 paintSubState 统一管：
+     超管看到空态提示可以点进去补，普通访客只看到「暂无简介」 */
+  if (typeof paintSubState === 'function') paintSubState();
+  else if (sub) sub.textContent = a.d || '暂无简介';
+  var dt = document.getElementById('aDate');
+  if (dt) dt.textContent = '发布于 ' + (a.date || '—') + (a.s ? ' · ' + a.s : '');
+
+  /* 作者：名字与头像都跟上传者走，不再写死「July / J」 */
+  var au = a.author || {};
+  var an = document.getElementById('aAuthor');
+  if (an) an.textContent = au.name || 'July';
+  var aav = document.getElementById('aAv');
+  if (aav) {
+    var ini = String(au.name || 'J').trim().charAt(0).toUpperCase() || 'J';
+    aav.textContent = ini;
+    aav.classList.remove('has-av');
+    aav.style.backgroundImage = '';
+    if (au.avh) aav.setAttribute('data-avh', au.avh);
+    else aav.removeAttribute('data-avh');
+  }
+  if (typeof paintAvatars === 'function') paintAvatars(document);
+
+  var box = document.getElementById('aTags');
+  if (box) {
+    box.innerHTML = (a.tags || []).map(function (t) {
+      return '<a href="/tag/' + encodeURIComponent(t) + '">' + escH(t) + '</a>';
+    }).join('');
+  }
+
+  renderLicense(a);
+  /* 翻上一张 / 下一张时这段也要跟着换，否则会显示上一张的合集归属 */
+  if (typeof refreshCollBlock === 'function') refreshCollBlock();
+  paintArt(a);
+  renderPalette(a);
+
+  /* 下载 / 收藏：以前这里是写死的 128 / 46，现在跟服务端返回的计数走 */
+  /* 下载 / 收藏：服务端给的全站累计数，图下那条数据条显示的就是它 */
+  setCount('statDl', a.dl || 0);
+  setCount('statLk', a.lk || 0);
+  /* 图下的「你已下载过」标记：跟着当前这张的下载履历重画 */
+  if (typeof paintDlMark === 'function') paintDlMark();
+
+  document.querySelectorAll('.nav a[data-nav]').forEach(function (n) {
+    n.classList.toggle('on', n.getAttribute('data-nav') === a.m);
+  });
+
+  document.title = a.t + ' · July LIB';
+
+  /* 列表顺序要等接口回来才定，所以每次重画详情都顺手刷一遍上一张/下一张 */
+  if (typeof paintPager === 'function') paintPager();
+}
+
+/* ---------------- 上一张 / 下一张 ----------------
+   范围限定在「当前这件所属的分区」里（服设只在服设里翻，OC 只在 OC 里翻）。
+   顺序按 LIB_ASSETS 的先后，即服务端给的 = 后台列表顺序。
+   切换走整页跳转而不是就地重绘：评论、相似作品、灯箱、下载计数、收藏状态
+   各带各的状态，就地重绘要逐个复位，容易留下上一条的残影；图片有缓存，
+   跳一下是瞬时的，浏览器后退也能正常回退。 */
+
+/* 当前这件所属分区的相邻列表。找不到当前 id（草稿对访客不可见等）时返回空。 */
+function pagerPos(){
+  var all = window.LIB_ASSETS || [];
+  var cur = null;
+  for (var i = 0; i < all.length; i++) if (all[i].id === ASSET_ID) { cur = all[i]; break; }
+  if (!cur) return { list: [], i: -1, mod: '' };
+
+  /* 从某个合集点进来：翻页范围就是那个合集。
+     合集成员按它自己的 ids 顺序排（合集页也是这个顺序），
+     所以「下一张」跟你在合集页里看到的下一张是同一张。 */
+  if (COLL_NAME) {
+    if (COLL_IDS === null) return { list: [], i: -1, mod: cur.m || '', loading: true };
+    var byId = {};
+    all.forEach(function (x) { byId[x.id] = x; });
+    var inColl = COLL_IDS.map(function (id) { return byId[id]; }).filter(Boolean);
+    var cj = -1;
+    for (var c = 0; c < inColl.length; c++) if (inColl[c].id === ASSET_ID) { cj = c; break; }
+    return { list: inColl, i: cj, mod: cur.m || '',
+             label: '合集「' + COLL_NAME + '」' };
+  }
+
+  var mod = cur.m || '';
+  var list = all.filter(function (x) { return (x.m || '') === mod; });
+  /* 分区名给按钮的 tooltip 用：一眼看出「只在这个分区里切」 */
+  var label = (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[mod]) || mod;
+
+  var j = -1;
+  for (var k = 0; k < list.length; k++) if (list[k].id === ASSET_ID) { j = k; break; }
+  return { list: list, i: j, mod: mod, label: label };
+}
+
+function paintPager(){
+  var prev = document.getElementById('pgPrev');
+  var next = document.getElementById('pgNext');
+  var idx  = document.getElementById('pgIdx');
+  if (!prev || !next) return;
+  var p = pagerPos();
+  if (p.i < 0) {                       /* 当前这件不在列表里（草稿对访客不可见等） */
+    prev.disabled = true;
+    next.disabled = true;
+    if (idx) idx.textContent = p.loading ? '读取合集…' : '— / —';
+    return;
+  }
+  prev.disabled = p.i <= 0;
+  next.disabled = p.i >= p.list.length - 1;
+  /* 序号是「分区内第几张 / 该分区共几张」，不是全库序号 */
+  if (idx) idx.textContent = (p.i + 1) + ' / ' + p.list.length;
+
+  var scope = (p.label || '当前分区');
+  prev.title = p.i > 0
+    ? '上一张（' + scope + ' · ' + p.i + '/' + p.list.length + '）（←）'
+    : '已经是' + scope + '的第一张';
+  next.title = p.i < p.list.length - 1
+    ? '下一张（' + scope + ' · ' + (p.i + 2) + '/' + p.list.length + '）（→）'
+    : '已经是' + scope + '的最后一张';
+}
+
+function gotoSibling(step){
+  var p = pagerPos();
+  var j = p.i + step;
+  if (p.i < 0 || j < 0 || j >= p.list.length) return;
+  var a = p.list[j];
+  /* 先把下面这张的缩略图丢进缓存，跳过去时少等一会儿 */
+  if (a.imgT) { var im = new Image(); im.src = a.imgT; }
+  /* 用原型文件名，build-dist 会统一换成 work.html（和别处 A9 链接一个套路）
+     合集上下文要跟着带过去，否则翻一张就退回「按板块翻」了 */
+  var url = './A4-资源详情页.html?id=' + encodeURIComponent(a.id)
+    + (COLL_NAME ? '&col=' + encodeURIComponent(COLL_NAME) : '');
+  location.href = url;
+}
+
+/* 拉一次合集成员表。
+   合集名可能被改名或删掉，取不到就退回「按板块翻」——
+   留着 COLL_NAME 会让翻页按钮永远禁着，比退回更糟。 */
+(function loadCollMembers(){
+  if (!COLL_NAME) return;
+  fetch('/api/collections', { credentials: 'same-origin', cache: 'no-store',
+    headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var hit = ((d && d.collections) || []).filter(function (c) { return c.name === COLL_NAME; })[0];
+      if (!hit) { COLL_NAME = ''; COLL_IDS = []; }
+      else COLL_IDS = (hit.ids || []).slice();
+      if (typeof paintPager === 'function') paintPager();
+    })
+    .catch(function () {
+      COLL_NAME = ''; COLL_IDS = [];      /* 接口不可用：退回板块翻页，别卡死 */
+      if (typeof paintPager === 'function') paintPager();
+    });
+})();
+
+/* 键盘 ← → 切图；输入框里、弹窗或灯箱开着时让给它们 */document.addEventListener('keydown', function(e){
+  if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  var t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (document.querySelector('.amask.open, .tgx.on, .lbx.on')) return;
+  gotoSibling(e.key === 'ArrowLeft' ? -1 : 1);
+});
+
+function paintSpec() {
+  var cur0 = window.LibAsset ? LibAsset.of(ASSET_ID) : null;
+  if (!cur0) {
+    document.body.classList.add('is-missing');
+    document.title = '资源不存在 · July LIB';
+    return;
+  }
+  document.body.classList.remove('is-missing');
+  SPEC = specOf(ASSET_ID, curOverride);
+  /* 规格只展示分辨率：格式 / 体积 / 色彩空间都不再显示 */
+  document.getElementById('spSize').textContent = SPEC.resText;
+
+  /* 子类型：没设就整行不显示，不留一个空标题 */
+  var stRow = document.getElementById('spSubtypeRow');
+  var stTxt = document.getElementById('spSubtype');
+  if (stRow && stTxt) {
+    if (cur0.st) { stTxt.textContent = cur0.st; stRow.style.display = ''; }
+    else { stTxt.textContent = ''; stRow.style.display = 'none'; }
+  }
+
+  /* 壁纸：每个设备尺寸的体积也按同一套规则算，不再写死 */
+  if (window.LibAsset) {
+    document.querySelectorAll('.sizes button').forEach(function (b) {
+      var d = LibAsset.parseRes(b.textContent);
+      var sz = b.querySelector('.sz');
+      if (d.w && sz) {
+        var by = LibAsset.bytesFor(d.w, d.h, SPEC.fmt, ASSET_ID + '@' + d.w);
+        sz.textContent = d.w + ' × ' + d.h + ' · ' + LibAsset.human(by);
+      }
+    });
+  }
+  renderDlMeta();
+  renderAsset();
+  renderRelated();
+}
+
+function updateDlMeta() { renderDlMeta(); }
+
+/* ---------- 模块切换 ---------- */
+function setMod(m, btn) {
+  document.body.setAttribute('data-mod', m);
+  document.querySelectorAll('.modtabs button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+  ASSET_ID = MOD_ASSET[m] || ASSET_ID;
+  curOverride = null;
+  /* 壁纸模块默认跟随已选设备尺寸 */
+  if (m === 'wall') {
+    var on = document.querySelector('.sizes button.on');
+    if (on) {
+      var d = LibAsset.parseRes(on.textContent);
+      if (d.w) curOverride = { w: d.w, h: d.h };
+    }
+  }
+  paintSpec();
+}
+
+/* ---------- 壁纸：切设备尺寸，体积按像素量重算 ---------- */
+function pickSize(btn, size) {
+  document.querySelectorAll('.sizes button').forEach(function (b) { b.classList.remove('on'); });
+  btn.classList.add('on');
+  var d = window.LibAsset ? LibAsset.parseRes(size) : { w: 0, h: 0 };
+  curOverride = d.w ? { w: d.w, h: d.h } : null;
+  paintSpec();
+}
+
+/* ---- 用户菜单 ---- */
+var umenu=document.getElementById('umenu');
+var uav=document.getElementById('uav');
+
+function toggleUserMenu(e){
+  if(e) e.stopPropagation();
+  if(!uav||uav.style.display==='none') return;
+  umenu.classList.toggle('open');
+}
+function closeUserMenu(){ if(umenu) umenu.classList.remove('open'); }
+function doLogout(){ closeUserMenu(); if(window.LibAuth) LibAuth.logout(); }
+
+document.addEventListener('click',function(e){
+  if(!umenu||!umenu.classList.contains('open')) return;
+  if(umenu.contains(e.target)||uav.contains(e.target)) return;
+  closeUserMenu();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&umenu&&umenu.classList.contains('open')) closeUserMenu();
+});
+
+/* ---- 商用授权申请 ---- */
+function openApply(){
+  var m=document.getElementById('amask');
+  m.classList.add('open');
+  document.body.style.overflow='hidden';
+  fillApplyRes();
+}
+
+/* 申请弹窗顶部那块资源信息：标题 / 分类 · 授权 / 封面图都取当前作品，
+   以前这三样都是写死的，换一件作品申请还显示同一条。 */
+function fillApplyRes(){
+  var a = window.LibAsset && LibAsset.of(ASSET_ID);
+  if (!a) return;
+
+  var nm = document.getElementById('apNm');
+  if (nm) nm.textContent = a.t;
+
+  var ms = document.getElementById('apMs');
+  if (ms) {
+    var mod = (typeof MOD_LABEL !== 'undefined' && MOD_LABEL[a.m]) || a.m || '';
+    var lic = window.LibLicense ? LibLicense.label(a.lic) : (a.lic || '未标注授权');
+    ms.textContent = mod + ' · ' + lic;
+  }
+
+  var th = document.getElementById('apTh');
+  if (th) {
+    /* background 是简写，会把 background-image 一起清掉，所以先清后设 */
+    th.style.background = '';
+    if (a.img) {
+      th.style.backgroundImage = 'url("' + a.img + '")';
+      th.style.backgroundSize = 'cover';
+      th.style.backgroundPosition = 'center';
+    } else if (a.color) {
+      th.style.background = a.color;
+    }
+    th.title = a.t || '';
+  }
+}
+function closeApply(){
+  var m=document.getElementById('amask');
+  m.classList.remove('open');
+  document.body.style.overflow='';
+}
+function maskClick(e){ if(e.target.id==='amask') closeApply(); }
+function apMsg(t, bad){
+  var el = document.getElementById('apMsg');
+  if(!el) return;
+  el.style.display = t ? 'block' : 'none';
+  el.style.color = bad ? '#E24B4A' : 'var(--text3)';
+  el.textContent = t || '';
+}
+
+function submitApply(){
+  var agree=document.getElementById('apAgree');
+  if(!agree.checked){ agree.focus(); agree.parentNode.style.color='var(--accent-text)'; return; }
+
+  var email = (document.getElementById('apEmail').value || '').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    apMsg('邮箱填一下，授权书要发到这个地址', true);
+    document.getElementById('apEmail').focus();
+    return;
+  }
+
+  var btn = document.querySelector('.am-ft .pri');
+  var oldTxt = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = '提交中…'; }
+  apMsg('');
+
+  /* 以前这里是纯前端假动作：只把弹窗换成「已提交」，站点主永远收不到。
+     现在真发给服务端，落库 + 给他发邮件。 */
+  LibAuth.API('/applies', {
+    assetId: ASSET_ID,
+    name: (document.getElementById('apName').value || '').trim(),
+    email: email,
+    use: document.getElementById('apUse').value,
+    scale: document.getElementById('apScale').value,
+    budget: document.getElementById('apBudget').value,
+    note: (document.getElementById('apNote').value || '').trim()
+  }).then(function(){
+    document.getElementById('amBody').innerHTML =
+      '<div class="am-done">'+
+        '<div class="ic">✓</div>'+
+        '<b>申请已提交</b>'+
+        '<p>已记录你的用途与联系方式。<br>我会在 1–2 天内回复到 '+ email.replace(/</g,'&lt;')+'，通过后附授权书 PDF。</p>'+
+        '<div style="margin-top:16px"><button class="apbtn" style="width:auto;padding:7px 18px" onclick="closeApply()">知道了</button></div>'+
+      '</div>';
+    var b=document.getElementById('apBtn');
+    if(b){ b.disabled=true; b.textContent='已提交，等待回复'; }
+  }).catch(function(e){
+    if(btn){ btn.disabled = false; btn.textContent = oldTxt; }
+    apMsg(e.code === 'too_soon' ? '刚提交过一份，' + (e.data && e.data.retryAfter || 30) + ' 秒后再试'
+      : e.code === 'bad_email' ? '邮箱格式看起来不对'
+      : e.code === 'no_asset' ? '这条资源已经不在了'
+      : '提交失败，稍后再试或直接发邮件', true);
+  });
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&document.getElementById('amask').classList.contains('open')) closeApply();
+});
+
+function toggleLogin(){
+  if(!isLogged()){ location.href = './A6-登录.html'; return; }
+  if(window.LibAuth){ LibAuth.logout(); }
+  location.reload();
+}
+function fakeDownload(){
+  if(!isLogged()){
+    if(window.requireLogin) requireLogin('登录后可以下载原图');
+    return;
+  }
+  var b=document.getElementById('dlBtn');
+  var t1 = b && b.querySelector('.t1');
+  var old = t1 ? t1.textContent : '';
+  if(t1) t1.textContent = '准备中…';
+  if(b) b.disabled = true;
+
+  LibAuth.API('/download', { id: ASSET_ID })
+    .then(function(d){
+      var a=document.createElement('a');
+      a.href=d.url; a.download=d.filename||''; a.rel='noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      if(window.LibDownloads) LibDownloads.mark(ASSET_ID);
+      if(t1) t1.textContent = '已开始下载';
+      /* 服务端已经把 downloads +1，这里同步把页面上的数字抬一格 */
+      bumpCount('statDl', 1);
+      /* 顺手把今日剩余额度挂到按钮提示上，免得用户点不动了才知道有上限 */
+      if(d.quota && b) b.title = '下载原图 · 今日还剩 ' + d.quota.left + ' 张（每天 ' + d.quota.limit + ' 张）';
+      setTimeout(function(){ if(t1) t1.textContent = old; },1500);
+    })
+    .catch(function(err){
+      var d = err.data || {};
+      var why = err.code === 'storage_not_ready' ? '存储还没配置'
+              : err.code === 'quota_exceeded'     ? (d.scope === 'ip'
+                    ? '当前网络今天下载次数过多，明天 0 点恢复'
+                    : ('今日额度已用完（' + (d.limit || 100) + ' 张/天，明天 0 点恢复）'))
+              : err.code === 'no_original'        ? '这条没有原图'
+              : err.code === 'no_asset'           ? '资源已下架'
+              : '稍后再试';
+      if(t1) t1.textContent = '下载失败：' + why;
+      setTimeout(function(){ if(t1) t1.textContent = old; },3500);
+    })
+    .then(function(){ if(b) b.disabled = false; });
+}
+/* 收藏：与首页 / 搜索结果 / 我的 共用同一份状态（likes.js） */
+function paintFav(btn){
+  if(!btn) return;
+  faved = window.LibLikes ? LibLikes.has(ASSET_ID) : faved;
+  btn.classList.toggle('on',faved);
+  var t = document.getElementById('favTxt');
+  if(t) t.textContent = faved ? '已收藏' : '收藏';
+  var top=document.getElementById('favTop');
+  if(top && window.LibLikes){
+    var c=LibLikes.count();
+    top.title = c ? ('我的收藏（' + c + '）') : '我的收藏';
+  }
+}
+function toggleFav(btn){
+  if(window.requireLogin && !requireLogin('登录后可以收藏')) return;
+  if(!window.LibLikes) return;
+
+  var want = LibLikes.toggle(ASSET_ID);
+  paintFav(btn);
+
+  if(window.LibAuth && LibAuth.isLoggedIn()){
+    /* 传明确意图（liked），不用 toggle：换设备后本地缓存可能为空，
+       toggle 会在服务端反向取消，用户看到「点收藏反而取消」。 */
+    LibAuth.API('/like', { id: ASSET_ID, liked: want })
+      .then(function(d){
+        var truth = !!d.liked;
+        if(truth !== LibLikes.has(ASSET_ID)){
+          var v = LibLikes.list(), i = v.indexOf(ASSET_ID);
+          if(truth && i < 0) v.unshift(ASSET_ID);
+          if(!truth && i >= 0) v.splice(i, 1);
+          LibLikes.set(v);
+          paintFav(btn);
+        }
+        /* 图下那条「收藏 N」跟着服务端真实总数走 */
+        if(typeof d.likes === 'number') setCount('statLk', d.likes);
+      })
+      .catch(function(){
+        /* 服务端没存上就回滚，别让界面骗人 */
+        LibLikes.toggle(ASSET_ID);
+        paintFav(btn);
+      });
+  }
+}
+document.addEventListener('lib-likes', function(){
+  paintFav(document.getElementById('favBtn'));
+});
+
+/* 分享：复制分享落地页 /s/<id>（服务端写好了 title/og:image，微信/飞书能抓到标题与封面） */
+function shareAsset(btn){
+  var url = 'https://julycreator.com/s/' + encodeURIComponent(ASSET_ID);
+  var label = document.getElementById('shareTxt');
+  var old = label ? label.textContent : '';
+  function done(ok){
+    if(!label) return;
+    label.textContent = ok ? '已复制' : '复制失败';
+    setTimeout(function(){ label.textContent = old; }, 1200);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(false); });
+  }else{
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove(); done(ok);
+    }catch(e){ done(false); }
+  }
+}
+/* 署名：B / C 档要求署名。把一段可直接贴到二创作品简介里的出处说明复制走；
+   链接用 /s/<id> 短链（服务端有 og 卡，群里能出缩略图），不用地址栏长链接 */
+function copyCredit(btn){
+  var a = (window.LibAsset && LibAsset.of(ASSET_ID)) || null;
+  var label = document.getElementById('creditTxt');
+  var old = label ? label.textContent : '';
+  function done(ok){
+    if(!label) return;
+    label.textContent = ok ? '已复制' : '复制失败';
+    setTimeout(function(){ label.textContent = old; }, 1200);
+  }
+  if(!a){ done(false); return; }
+  var author = (a.author && a.author.name) || 'July';
+  var lic = (window.LibLicense && LibLicense.label) ? LibLicense.label(a.lic) : (a.lic || '见原页面');
+  var credit = '素材：《' + a.t + '》｜作者：' + author + '（July LIB）｜授权：' + lic
+             + '｜来源：https://julycreator.com/s/' + encodeURIComponent(ASSET_ID);
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = credit; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove(); done(ok);
+    }catch(e){ done(false); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(credit).then(function(){ done(true); }, fallback);
+  }else{ fallback(); }
+}
+/* ---------- 竖版分享卡（1080×1440） ----------
+   画布现画：素材图（cover 裁切）+ 标题 + 标签 + 授权徽章 + /s/ 短链。
+   图从 OSS 拉（OSS 的 CORS 白名单含 juli creator.com，crossOrigin 取图不污染画布）。 */
+function _scFont(px, weight) {
+  return (weight || 400) + ' ' + px + 'px "PingFang SC","Helvetica Neue",-apple-system,"Microsoft YaHei",sans-serif';
+}
+function _scFit(g, text, maxW) {
+  if (g.measureText(text).width <= maxW) return text;
+  var t = text;
+  while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t + '…';
+}
+function _scRoundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function drawShareCard(a, img) {
+  var W = 1080, H = 1440;
+  var c = document.getElementById('scCanvas');
+  if (!c) return null;
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+  g.fillStyle = '#0A0A0C'; g.fillRect(0, 0, W, H);
+
+  /* 右上角橙色光斑（与首页 hero 同一气质） */
+  var rg = g.createRadialGradient(W - 60, -80, 30, W - 60, -80, 760);
+  rg.addColorStop(0, 'rgba(255,92,40,.42)'); rg.addColorStop(1, 'rgba(255,92,40,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, 900);
+
+  /* 顶栏：July LIB（右：域名） */
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.font = _scFont(36, 700); g.fillStyle = '#EDECEA';
+  g.fillText('July', 56, 76);
+  var jw = g.measureText('July ').width;
+  g.fillStyle = '#FF5C28'; g.fillText('LIB', 56 + jw, 76);
+  g.font = _scFont(23, 600); g.fillStyle = '#8E8D8F'; g.textAlign = 'right';
+  g.fillText('julycreator.com', W - 56, 76);
+  g.textAlign = 'left';
+
+  /* 素材图：1080×1000 框内 cover 裁切 */
+  var bx = 0, by = 112, bw = W, bh = 1000;
+  if (img && img.naturalWidth) {
+    var s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+    var dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    g.save(); g.beginPath(); g.rect(bx, by, bw, bh); g.clip();
+    g.drawImage(img, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+    g.restore();
+  }
+  /* 下缘渐隐进底色，标题接得顺 */
+  var lg = g.createLinearGradient(0, by + bh - 230, 0, by + bh);
+  lg.addColorStop(0, 'rgba(10,10,12,0)'); lg.addColorStop(1, '#0A0A0C');
+  g.fillStyle = lg; g.fillRect(bx, by + bh - 230, bw, 230);
+
+  /* 标题 */
+  g.font = _scFont(50, 700); g.fillStyle = '#EDECEA';
+  g.fillText(_scFit(g, (a.t || '素材'), 968), 56, 1200);
+
+  /* 标签 */
+  var tags = (a.tags || []).slice(0, 4);
+  if (tags.length) {
+    g.font = _scFont(30, 400); g.fillStyle = '#8E8D8F';
+    g.fillText(_scFit(g, tags.map(function (t) { return '#' + t; }).join('  '), 968), 56, 1262);
+  }
+
+  /* 授权徽章 + 「可下载原图」 */
+  var lic = (window.LibLicense && LibLicense.label) ? LibLicense.label(a.lic) : (a.lic || '');
+  if (lic) {
+    g.font = _scFont(28, 600);
+    var tw = g.measureText(lic).width, px = 56, py = 1296, ph = 58;
+    _scRoundRect(g, px, py, tw + 48, ph, 29);
+    g.fillStyle = 'rgba(255,92,40,.13)'; g.fill();
+    g.strokeStyle = 'rgba(255,92,40,.48)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#FF8A5F'; g.textBaseline = 'middle';
+    g.fillText(lic, px + 24, py + ph / 2 + 1);
+    g.font = _scFont(25, 400); g.fillStyle = '#8E8D8F';
+    g.fillText('可下载原图 · 分级授权', px + tw + 48 + 20, py + ph / 2 + 1);
+    g.textBaseline = 'alphabetic';
+  }
+
+  /* 底栏：/s/ 短链（右：说明） */
+  g.font = _scFont(27, 600); g.fillStyle = '#FF8A5F';
+  g.fillText(_scFit(g, 'julycreator.com/s/' + ASSET_ID, 640), 56, 1388);
+  g.font = _scFont(21, 400); g.fillStyle = '#5C5B5E'; g.textAlign = 'right';
+  g.fillText('视觉物料档案 · AIGC 素材库', W - 56, 1388);
+  g.textAlign = 'left';
+  return c;
+}
+function openShareCard() {
+  var a = (window.LibAsset && LibAsset.of(ASSET_ID)) || null;
+  var modal = document.getElementById('scModal');
+  var c = document.getElementById('scCanvas');
+  if (!a || !modal || !c) return;
+  modal.classList.add('on'); modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  /* 先画个「生成中」占位 */
+  c.width = 1080; c.height = 1440;
+  var g = c.getContext('2d');
+  g.fillStyle = '#0A0A0C'; g.fillRect(0, 0, 1080, 1440);
+  g.fillStyle = '#5C5B5E'; g.font = _scFont(32, 400); g.textAlign = 'center';
+  g.fillText('生成中…', 540, 720); g.textAlign = 'left';
+
+  var base = a.img || '';
+  if (!base) { drawShareCard(a, null); return; }
+  var url = base + (base.indexOf('?') >= 0 ? '&' : '?')
+    + 'x-oss-process=image/resize,m_lfit,w_1080/format,jpg/quality,q_85';
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function () { drawShareCard(a, img); };
+  img.onerror = function () {
+    var c2 = document.getElementById('scCanvas'); if (!c2) return;
+    var g2 = c2.getContext('2d'); g2.fillStyle = '#0A0A0C'; g2.fillRect(0, 0, 1080, 1440);
+    g2.fillStyle = '#FF8A5F'; g2.font = _scFont(30, 500); g2.textAlign = 'center';
+    g2.fillText('分享卡生成失败：素材图加载受限', 540, 720); g2.textAlign = 'left';
+  };
+  img.src = url;
+}
+function closeShareCard() {
+  var modal = document.getElementById('scModal');
+  if (!modal) return;
+  modal.classList.remove('on'); modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+function saveShareCard(btn) {
+  var c = document.getElementById('scCanvas');
+  if (!c || !c.toBlob) return;
+  var old = btn ? btn.textContent : '';
+  c.toBlob(function (blob) {
+    if (!blob) { if (btn) { btn.textContent = '保存失败'; setTimeout(function () { btn.textContent = old; }, 1200); } return; }
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = 'JulyLIB-' + ASSET_ID + '.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    if (btn) { btn.textContent = '已保存'; setTimeout(function () { btn.textContent = old; }, 1200); }
+  }, 'image/jpeg', 0.92);
+}
+function copyShareCardText(btn) {
+  var a = (window.LibAsset && LibAsset.of(ASSET_ID)) || null;
+  if (!a) return;
+  var lic = (window.LibLicense && LibLicense.label) ? LibLicense.label(a.lic) : (a.lic || '见原页面');
+  var txt = '《' + a.t + '》｜July LIB 素材库｜授权：' + lic + '｜julycreator.com/s/' + ASSET_ID;
+  var old = btn ? btn.textContent : '';
+  function done(ok) { if (btn) { btn.textContent = ok ? '已复制' : '复制失败'; setTimeout(function () { btn.textContent = old; }, 1200); } }
+  function fallback() {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy'); ta.remove(); done(ok);
+    } catch (e) { done(false); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done(true); }, fallback);
+  else fallback();
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  var m = document.getElementById('scModal');
+  if (m && m.classList.contains('on')) closeShareCard();
+});
+function copyHex(hex,btn){
+  if(navigator.clipboard) navigator.clipboard.writeText(hex).catch(function(){});
+  var s=btn.querySelector('span'); if(!s) return;
+  var old=s.textContent; s.textContent='已复制';
+  setTimeout(function(){ s.textContent=old; },900);
+}
+
+/* 配色来自图上真实取色（color.js，与后台上传时的算法同一套）；
+   取不到像素时退回主色推的明暗，至少和这张图是同一个色系。 */
+/* 重新取色的三档口径：同一张图、同一套参数取两次结果一模一样，看不出「重新」过，
+   所以按轮换换口径 —— 跳白门槛、饱和度权重、裁剪比例各不相同。
+   第一档就是「最像人眼预期」的那版（剔掉米白底），因为浅底排版图
+   （服设拼图、色卡拼版）按面积算永远先给一块白，那才是"点了没反应"的观感来源：
+     ① 剔浅底：把米白/浅灰背景压下去，让裙子、头发这些有颜色的块浮上来
+     ② 强饱和 + 中心裁：最偏「画面里的彩色」那一档
+     ③ 原图口径：面积为主，浅底会回来（想回到旧观感时按到这一档）
+   点几次就有几组肉眼能分辨的色板，挑一组存。 */
+var PAL_VARIANTS = [
+  { skipLum: 226, skipSat: 0.08, base: 0.35, satK: 3.2, N: 80 },
+  { skipLum: 210, skipSat: 0.12, base: 0.20, satK: 4.0, satPow: 1.4, N: 96, cut: 0.12, minDist: 38 },
+  {}
+];
+
+var _palAsset = null;   /* 当前这件作品：重新取色要用它的图 */
+var _palPass  = 0;      /* 重取次数，用来换口径（见 PAL_VARIANTS） */
+var _palBusy  = false;
+
+function paintPalette(list){
+  var box = document.getElementById('aPalette');
+  if(!box) return;
+  if(!list || !list.length){ box.innerHTML = ''; return; }
+  box.innerHTML = list.slice(0, 5).map(function(c){
+    return '<button onclick="copyHex(\'' + c + '\',this)" title="复制 ' + c + '">'
+      + '<i style="background:' + c + '"></i><span>' + c + '</span></button>';
+  }).join('');
+}
+
+function renderPalette(a){
+  _palAsset = a;
+  _palPass  = 0;
+  var box = document.getElementById('aPalette');
+  if(!box) return;
+
+  /* 库里存过色板就直接用：管理员确认过的配色，不该每次打开都重算一遍 */
+  if(a.palette && a.palette.length){ paintPalette(a.palette); return; }
+
+  function fallback(){
+    paintPalette(window.LibColor ? LibColor.shades(a.color || '#8A8F98', 5) : []);
+  }
+
+  if(window.LibColor && a.img && LibColor.fromUrl){
+    /* 首取用第一档口径（剔浅底）：老数据没存色板，按面积算只会给一块白，
+       打开一看「配色不准」，其实是用错了口径。 */
+    LibColor.fromUrl(a.img, function(r, err){
+      if(err || !r || !r.palette || !r.palette.length) fallback();
+      else paintPalette(r.palette);
+    }, PAL_VARIANTS[0]);
+  } else fallback();
+}
+
+/* 色板上的小徽标：光闪一下按钮太轻，管理员会以为没反应 */
+function palFlag(text, kind){
+  var f = document.getElementById('palFlag');
+  if(!f) return;
+  clearTimeout(palFlag._t);
+  f.textContent = text;
+  f.className = 'pal-flag on' + (kind ? ' ' + kind : '');
+  palFlag._t = setTimeout(function(){ f.className = 'pal-flag'; }, 2000);
+}
+
+/* 重取的结果写回资源库，下次打开直接用这组，不必再算。
+   内存里先改（页面内立刻一致），接口失败就只在本次浏览生效，别把界面回滚
+   成旧色 —— 那样管理员会以为根本没取到。 */
+function savePalette(list, cb){
+  var a = _palAsset;
+  var ids = list.slice(0, 5);
+  if(a) a.palette = ids;
+  if(!a || !a.id || !window.LibAuth || !LibAuth.isLoggedIn()){ cb(false); return; }
+  LibAuth.API('/assets/update', { id: a.id, palette: ids })
+    .then(function(){ cb(true); }, function(){ cb(false); });
+}
+
+function recolorPalette(btn){
+  var a = _palAsset;
+  if(_palBusy) return;
+  if(!window.LibColor || !a || !a.img){
+    /* 没有图可采（或算法脚本没加载）：明确告诉管理员，别点了没反应 */
+    btn.classList.add('fail');
+    btn.title = '这张素材没有可用的图片，无法取色';
+    palFlag('这张素材没有可用的图片', 'err');
+    setTimeout(function(){
+      btn.classList.remove('fail');
+      btn.title = '从原图重新取一次配色';
+    }, 1600);
+    return;
+  }
+  _palBusy = true;
+  _palPass++;
+
+  var box = document.getElementById('aPalette');
+  btn.classList.remove('ok', 'fail');
+  btn.classList.add('busy');
+  btn.setAttribute('aria-busy', 'true');
+  if(box) box.classList.add('is-loading');
+
+  function reset(){
+    _palBusy = false;
+    btn.classList.remove('busy');
+    btn.removeAttribute('aria-busy');
+    if(box) box.classList.remove('is-loading');
+    setTimeout(function(){
+      btn.classList.remove('ok', 'fail');
+      btn.title = '从原图重新取一次配色';
+    }, 1800);
+  }
+
+  function finish(list, err){
+    if(err || !list || !list.length){
+      /* 取不到像素时不动现有色板，别装作成功。原因写进 title，徽标只给一句人话 */
+      var why = (err && err.message) || '';
+      var human = /proxy/.test(why) ? '取色失败：服务端也拿不到这张图'
+                : /decode/.test(why) ? '取色失败：图片解码不了'
+                : '取色失败：读不到这张图的像素';
+      btn.classList.add('fail');
+      btn.title = human + (why ? '（' + why + '）' : '');
+      palFlag(human, 'err');
+      reset();
+      return;
+    }
+    paintPalette(list);
+    if(box) box.classList.remove('is-loading');
+    savePalette(list, function(ok){
+      btn.classList.add(ok ? 'ok' : 'fail');
+      btn.title = ok
+        ? '已存进资源库，下次打开直接用这组配色'
+        : '配色已更新，但没存进库（未登录或网络问题）';
+      palFlag(ok ? '已保存到资源库' : '已更新 · 未保存', ok ? '' : 'err');
+      reset();
+    });
+  }
+
+  /* 取像素走 color.js 的 fetch→blob 通道：直接用 new Image()+crossOrigin
+     在 Safari 会复用详情大图那条非 CORS 缓存，canvas 被判定污染，
+     getImageData 抛错 —— 那就是「点了完全没反应」的真凶。 */
+  /* 首取已经用了第 0 档，所以第一次点必须从第 1 档开始 ——
+     否则点下去跟打开时一模一样，"没反应"的观感就在这里。 */
+  var variant = PAL_VARIANTS[_palPass % PAL_VARIANTS.length];
+  LibColor.fromUrl(a.img, function(r, err){
+    if(err || !r || !r.palette || !r.palette.length){
+      finish(null, err || new Error('no_pixels'));
+      return;
+    }
+    finish(r.palette, null);
+  }, variant);
+}
+
+function copyAllHex(){
+  var box = document.getElementById('aPalette');
+  if(!box) return;
+  var list = [].map.call(box.querySelectorAll('button'), function(b){
+    var s = b.querySelector('span');
+    return s ? s.textContent : '';
+  }).filter(Boolean);
+  if(!list.length) return;
+  if(navigator.clipboard) navigator.clipboard.writeText(list.join(', ')).catch(function(){});
+}
+
+/* ---------- 主题 ---------- */
+var setpop=document.getElementById('setpop'), setbtn=document.getElementById('setbtn');
+function toggleSettings(e){ if(e) e.stopPropagation(); setpop.classList.toggle('open'); }
+function closeSettings(){ setpop.classList.remove('open'); }
+/* 主题统一交给 theme.js（LibTheme）：全站同一个键 + 跨页实时同步 */
+function setTheme(t,btn){ LibTheme.set(t); }
+LibTheme.onChange(function(t){
+  document.querySelectorAll('.sp-opt').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-theme-opt')===t);
+  });
+});
+document.addEventListener('click',function(e){
+  if(!setpop.classList.contains('open')) return;
+  if(setpop.contains(e.target)||setbtn.contains(e.target)) return;
+  closeSettings();
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSettings(); });
+
+updateDlMeta();
+</script>
+<script src="./search-data.js"></script>
+<script src="./assets-api.js"></script>
+<script src="./likes.js"></script>
+<script src="./downloads.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){paintFav(document.getElementById("favBtn"));});</script>
+<script>
+/* 初始化：地址栏带 ?id=xxx 时，自动切到该资源所属模块并渲染它的真实规格 */
+(function(){
+  var order = ['illust','wall','outfit','oc'];
+  var a = window.LibAsset && LibAsset.of(ASSET_ID);
+  if(a && order.indexOf(a.m) >= 0){
+    document.body.setAttribute('data-mod', a.m);
+    var btns = document.querySelectorAll('.modtabs button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].classList.toggle('on', i === order.indexOf(a.m));
+    }
+    if(a.m === 'wall'){
+      var on = document.querySelector('.sizes button.on');
+      var d = on && LibAsset.parseRes(on.textContent);
+      if(d && d.w) curOverride = { w:d.w, h:d.h };
+    }
+  } else {
+    /* 建筑装修 / 其他 没有对应的演示模块，清掉默认高亮，避免误标成插画 */
+    document.querySelectorAll('.modtabs button').forEach(function(b){ b.classList.remove('on'); });
+  }
+  paintSpec();
+})();
+</script>
+<script src="./auth.js"></script>
+<script src="./inbox.js"></script>
+<script>
+/* 从服务端拉资源库后重画详情：静态索引里没有这条时也能显示 */
+document.addEventListener('DOMContentLoaded', function(){
+  if(!window.LibAssets) return;
+  /* 带 ?id= 进来（多半是从后台点缩略图/预览）时把草稿也一并取：
+     服务端只对已有上传权限的人放行，访客带 scope=all 仍只拿到已发布的。 */
+  var withId = !!(new URLSearchParams(location.search).get('id'));
+  LibAssets.load(withId ? { scope: 'all' } : null).then(function(){
+    if(typeof renderAsset === 'function') renderAsset();
+    if(typeof paintSpec === 'function') paintSpec();
+    /* 相似作品用的是刚拉回来的数据；之前只在首次渲染时算过一次，
+       那时 LIB_ASSETS 还是空的，所以下面永远是空网格 */
+    if(typeof renderRelated === 'function') renderRelated();
+    if(typeof loadSimilar === 'function') loadSimilar();
+    if(window.LibLikes){
+      var f = document.getElementById('favBtn');
+      if(f && typeof paintFav === 'function') paintFav(f);
+    }
+  });
+});
+</script>
+
+<script>
+/* ============================================================
+   合集：仅超管可见的「加入合集」
+   ------------------------------------------------------------
+   权限：服务端要求 collection.assign（只有 ADMIN 有）。
+        前端这里只是「按钮显不显示」，真正的拦截在接口。
+   去重：一个合集里同一张图只能出现一次，判定用素材编号（asset.id）。
+        服务端写入时用 Array/Set 去重，界面上把「已在其中」的合集
+        勾选框禁掉 —— 两道保险，谁也绕不过去。
+   ============================================================ */
+var COLL_ALL = [];       /* 全部合集（带 has / viaSeries） */
+var COLL_SORTED = [];    /* 弹窗里排好序的副本，勾选框按序号回查 */
+var COLL_PICKED = {};    /* 弹窗里新勾上的合集名 → true */
+var COLL_DROP = {};      /* 弹窗里点了退出的合集名 → true（保存时一并提交） */
+
+function collOk(){
+  return !!(window.LibAuth && LibAuth.can && LibAuth.can('collection.assign'));
+}
+
+/* 授权区块下方那块：显示这张图已属于哪些合集 */
+function refreshCollBlock(){
+  var block = document.getElementById('collBlock');
+  if (!block) return;
+
+  /* 权限还没同步回来时先不显示，避免「一闪而过又消失」 */
+  if (!collOk()) { block.style.display = 'none'; return; }
+  block.style.display = 'block';
+
+  var box = document.getElementById('collNames');
+  fetch('/api/collections?asset=' + encodeURIComponent(ASSET_ID),
+        { credentials:'same-origin', cache:'no-store', headers:{ 'Accept':'application/json' } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      COLL_ALL = (d && d.collections) || [];
+      var names = COLL_ALL.filter(function(c){ return c.has; }).map(function(c){ return c.name; });
+      if (!box) return;
+      box.innerHTML = names.length
+        ? names.map(function(n){
+            return '<a href="./A12-合集.html?name=' + encodeURIComponent(n) + '">' + escH(n) + '</a>';
+          }).join('<span style="opacity:.4"> · </span>')
+        : '<span class="none">未加入任何合集</span>';
+    })
+    .catch(function(){ if (box) box.innerHTML = '<span class="none">合集信息读取失败</span>'; });
+}
+
+function openCollPick(){
+  COLL_PICKED = {};
+  COLL_DROP = {};
+  var mask = document.getElementById('cmask');
+  var list = document.getElementById('collList');
+  var msg = document.getElementById('collMsg');
+  if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
+  var nw = document.getElementById('collNew');
+  if (nw) nw.value = '';
+
+  if (list) list.innerHTML = '<div class="coll-empty">读取中…</div>';
+  if (mask) mask.classList.add('open');
+
+  fetch('/api/collections?asset=' + encodeURIComponent(ASSET_ID),
+        { credentials:'same-origin', cache:'no-store', headers:{ 'Accept':'application/json' } })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      COLL_ALL = (d && d.collections) || [];
+      paintCollList();
+    })
+    .catch(function(){
+      if (list) list.innerHTML = '<div class="coll-empty">读取失败，稍后重试</div>';
+    });
+}
+
+function paintCollList(){
+  var list = document.getElementById('collList');
+  if (!list) return;
+  if (!COLL_ALL.length){
+    list.innerHTML = '<div class="coll-empty">还没有合集。在下面输入一个名字，保存时会自动建。</div>';
+    return;
+  }
+  /* 已在里面的排前面（让人一眼看到现状），其余按件数从多到少。
+     勾选框只带序号，名称存在 COLL_SORTED 里 ——
+     合集名可能含 & < "，直接塞进 data- 属性会被转义，取回来就对不上了。 */
+  COLL_SORTED = COLL_ALL.slice().sort(function(a, b){
+    if (a.has !== b.has) return a.has ? -1 : 1;
+    return (b.count || 0) - (a.count || 0);
+  });
+  list.innerHTML = COLL_SORTED.map(function(c, i){
+    if (c.has){
+      /* 已在里面：点一下就是退出。勾选框仍保留勾着的视觉，
+         但换成普通 span —— disabled 的 input 不触发点击，会吃掉这一下。 */
+      return '<label class="coll-row has" data-i="' + i + '" onclick="toggleCollRemove(' + i + ')"'
+        + ' title="点一下从「' + escH(c.name) + '」里退出">'
+        + '<input type="checkbox" checked disabled>'
+        + '<span class="cn">' + escH(c.name) + '</span>'
+        + '<span class="cc">已加入 · 点此退出</span></label>';
+    }
+    return '<label class="coll-row">'
+      + '<input type="checkbox" data-i="' + i + '" onchange="toggleCollPick(this)">'
+      + '<span class="cn">' + escH(c.name) + '</span>'
+      + '<span class="cc">' + (c.count || 0) + ' 件</span></label>';
+  }).join('');
+}
+
+/* 点「已加入」那一行 = 申请退出这个合集，再点一次撤回。
+   不是立刻调接口：跟勾选一样先记在 COLL_DROP 里，按保存统一提交，
+   这样「加了又退」不会产生两次请求，也不会出现半截状态。 */
+function toggleCollRemove(i){
+  var c = COLL_SORTED[i];
+  if (!c || !c.has) return;
+  var dropping = !COLL_DROP[c.name];
+  if (dropping) COLL_DROP[c.name] = true; else delete COLL_DROP[c.name];
+
+  var rows = document.querySelectorAll('#collList .coll-row.has');
+  for (var k = 0; k < rows.length; k++){
+    if (Number(rows[k].getAttribute('data-i')) !== i) continue;
+    rows[k].classList.toggle('drop', dropping);
+    var lab = rows[k].querySelector('.cc');
+    if (lab) lab.textContent = dropping ? '保存后退出 · 点此撤回' : '已加入 · 点此退出';
+    var inp = rows[k].querySelector('input');
+    if (inp) inp.checked = !dropping;
+    break;
+  }
+}
+
+function toggleCollPick(inp){
+  var c = COLL_SORTED[Number(inp.getAttribute('data-i'))];
+  if (!c) return;
+  if (inp.checked) COLL_PICKED[c.name] = true; else delete COLL_PICKED[c.name];
+}
+
+function closeCollPick(){
+  var mask = document.getElementById('cmask');
+  if (mask) mask.classList.remove('open');
+}
+
+function collMaskClick(e){
+  if (e.target && e.target.id === 'cmask') closeCollPick();
+}
+
+function collMsg(text, bad){
+  var el = document.getElementById('collMsg');
+  if (!el) return;
+  el.style.display = 'block';
+  el.style.color = bad ? '#E0574A' : 'var(--text2)';
+  el.textContent = text;
+}
+
+function submitCollPick(){
+  /* 参与本次保存的名字 = 新勾选的 + 已在里面的（has）− 点了退出的
+     接口是「覆盖式设成这个名单」，所以退出就是「不放进名单里」。 */
+  var names = Object.keys(COLL_PICKED);
+  var dropped = Object.keys(COLL_DROP);
+  COLL_ALL.forEach(function(c){
+    if (!c.has) return;
+    if (dropped.indexOf(c.name) >= 0) return;
+    if (names.indexOf(c.name) < 0) names.push(c.name);
+  });
+
+  var nw = document.getElementById('collNew');
+  var extra = nw ? String(nw.value || '').trim() : '';
+  if (extra && names.indexOf(extra) < 0) names.push(extra);
+
+  /* 只有「退出」时名单可能是空的 —— 那是合法操作（全部退出），不要拦。
+     真正需要拦的是：什么都没选、也没填新名、也没退出。 */
+  if (!names.length && !dropped.length){
+    collMsg('至少选一个合集，或在下面填一个新合集名。', true);
+    return;
+  }
+
+  var btn = document.getElementById('collSaveBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+
+  /* 退出一个「靠 series 字段挂着」的合集，服务端会清掉资源上的 series，
+     连带影响详情页「同系列作品」。这个副作用在提交前先让人知道。 */
+  var legacyDrops = COLL_ALL.filter(function(c){
+    return c.has && c.viaSeries && dropped.indexOf(c.name) >= 0;
+  }).map(function(c){ return c.name; });
+  if (legacyDrops.length){
+    var ok = confirm('「' + legacyDrops.join('」「') + '」是通过资源上的系列字段挂上的。\n'
+      + '退出会清掉这个字段，详情页的「同系列作品」也会少掉这一组。\n\n确定继续？');
+    if (!ok){
+      if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+      return;
+    }
+  }
+
+  LibAuth.API('/collections/assign', { assetId: ASSET_ID, names: names })
+    .then(function(d){
+      var left = ((d && d.collections) || []).length;
+      collMsg('已保存：当前在 ' + left + ' 个合集里'
+        + (dropped.length ? '（退出 ' + dropped.length + ' 个）' : '') + '。');
+      refreshCollBlock();
+      /* 停一下让人看到结果，再关窗 */
+      setTimeout(function(){
+        closeCollPick();
+        if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+      }, 700);
+    })
+    .catch(function(e){
+      var m = e && e.code === 'forbidden' ? '当前账号没有加入合集的权限' : (e && e.message) || '保存失败';
+      collMsg(m, true);
+      if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+    });
+}
+
+/* 权限确认之后才决定显不显示这块 */
+(function(){
+  function boot(){
+    refreshCollBlock();
+  }
+  if (window.LibAuth && LibAuth.ready && LibAuth.ready.then){
+    LibAuth.ready.then(boot, boot);
+  } else {
+    document.addEventListener('DOMContentLoaded', boot);
+  }
+})();
+</script>
+
+<script>
+/* ============================================================
+   评论区
+   ------------------------------------------------------------
+   读接口公开（谁都能看），写接口要求登录 + asset.comment。
+   列表结构照 B 站：头像 / 昵称 / 时间 / 正文，自己发的能删。
+   ============================================================ */
+var CMT_LIST = [];        /* 顶层评论，每条带 replies[] */
+var CMT_TOTAL = 0;        /* 含回复的总条数 */
+var CMT_REPLY = null;     /* 正在回复的楼：{ rootId, name } */
+var CMT_SENDING = false;
+
+/* ---------------- 头像 ----------------
+   服务端只给 hash，这里按 hash 取一次并缓存，避免评论列表里塞 base64。
+   顺带复用给作者区：任何带 data-avh 的元素都会被填上。 */
+var AV_CACHE = {};
+var AV_WAIT = {};      /* 同一个 hash 并发出现多次时只发一次请求 */
+
+function paintAvatars(root){
+  var nodes = (root || document).querySelectorAll('[data-avh]');
+  for (var i = 0; i < nodes.length; i++) {
+    (function (el) {
+      var h = el.getAttribute('data-avh');
+      if (!h) return;
+      if (AV_CACHE[h] !== undefined) {
+        if (AV_CACHE[h]) applyAv(el, AV_CACHE[h]);
+        return;
+      }
+      if (AV_WAIT[h]) { AV_WAIT[h].push(el); return; }
+      AV_WAIT[h] = [el];
+
+      fetch('/api/avatar?h=' + encodeURIComponent(h), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          AV_CACHE[h] = (d && d.avatar) || '';
+          (AV_WAIT[h] || []).forEach(function (e) { if (AV_CACHE[h]) applyAv(e, AV_CACHE[h]); });
+          delete AV_WAIT[h];
+        })
+        .catch(function () { AV_CACHE[h] = ''; delete AV_WAIT[h]; });
+    })(nodes[i]);
+  }
+}
+
+function applyAv(el, url){
+  if (!url) return;
+  el.style.backgroundImage = 'url("' + url + '")';
+  el.style.backgroundSize = 'cover';
+  el.style.backgroundPosition = 'center';
+  el.classList.add('has-av');
+}
+
+function cmtPad(n){ return n < 10 ? '0' + n : '' + n; }
+
+function cmtTime(ts){
+  var t = ts || 0;
+  var d = new Date(t);
+  var diff = Date.now() - t;
+  if (diff < 60e3) return '刚刚';
+  if (diff < 3600e3) return Math.floor(diff / 60e3) + ' 分钟前';
+  if (diff < 86400e3) return Math.floor(diff / 3600e3) + ' 小时前';
+  if (diff < 7 * 86400e3) return Math.floor(diff / 86400e3) + ' 天前';
+  return d.getFullYear() + '-' + cmtPad(d.getMonth() + 1) + '-' + cmtPad(d.getDate());
+}
+
+function cmtInitial(name){
+  var s = String(name || '?').trim();
+  return s ? s.charAt(0).toUpperCase() : '?';
+}
+
+function cmtFind(id){
+  for (var i = 0; i < CMT_LIST.length; i++) {
+    if (CMT_LIST[i].id === id) return CMT_LIST[i];
+    var rs = CMT_LIST[i].replies || [];
+    for (var j = 0; j < rs.length; j++) {
+      if (rs[j].id === id) return rs[j];
+    }
+  }
+  return null;
+}
+
+function cmtAvHTML(c, cls){
+  var ini = cmtInitial(c.name);
+  return '<div class="' + cls + '"' + (c.avh ? ' data-avh="' + escH(c.avh) + '"' : '') + '>'
+    + escH(ini) + '</div>';
+}
+
+/* 昵称 / 时间 / 回复 / 删除。删除权由服务端下发（canDelete），前端不自己判断 */
+function cmtMetaHTML(c){
+  var ops = '';
+  if (window.LibAuth && LibAuth.isLoggedIn()) {
+    ops += '<button class="cmt-rep" onclick="openReply(\'' + escH(c.parentId || c.id) + '\',\'' + escH(c.id) + '\')">回复</button>';
+  }
+  if (c.canDelete) {
+    ops += '<button class="cmt-del" onclick="delComment(\'' + escH(c.id) + '\',' + (c.replyCount || 0) + ')">删除</button>';
+  }
+  return '<div class="cmt-meta"><b>' + escH(c.name) + '</b><span>' + cmtTime(c.at) + '</span>'
+    + (ops ? '<span class="cmt-ops">' + ops + '</span>' : '') + '</div>';
+}
+
+function cmtReplyFormHTML(toName){
+  return '<div class="cmt-repbox">'
+    + '<textarea id="cmtReplyText" maxlength="500" placeholder="回复 @' + escH(toName || '') + '…（⌘/Ctrl + Enter 发送）"></textarea>'
+    + '<div class="cmt-act"><span class="cmt-cnt" id="cmtReplyCnt">0/500</span>'
+    + '<button class="cmt-cancel" onclick="closeReply()">取消</button>'
+    + '<button class="cmt-send" id="cmtReplySend" onclick="postReply()" disabled>回复</button></div>'
+    + '</div>';
+}
+
+function cmtReplyHTML(r){
+  return '<div class="cmt-rep-item" id="c-' + escH(r.id) + '">'
+    + cmtAvHTML(r, 'cmt-av')
+    + '<div class="cmt-body">' + cmtMetaHTML(r)
+    + '<div class="cmt-text">' + escH(r.text) + '</div></div></div>';
+}
+
+function cmtTopHTML(c){
+  var reps = c.replies || [];
+  var h = '<div class="cmt-item' + (c.id === (CMT_REPLY && CMT_REPLY.rootId) ? ' replying' : '') + '" id="c-' + escH(c.id) + '">'
+    + cmtAvHTML(c, 'cmt-av')
+    + '<div class="cmt-body">' + cmtMetaHTML(c)
+    + '<div class="cmt-text">' + escH(c.text) + '</div>';
+
+  /* 回复框就开在这层楼里、回复列表上方，位置跟着楼走 */
+  if (CMT_REPLY && CMT_REPLY.rootId === c.id) h += cmtReplyFormHTML(CMT_REPLY.name);
+
+  if (reps.length) h += '<div class="cmt-replies">' + reps.map(cmtReplyHTML).join('') + '</div>';
+  h += '</div></div>';
+  return h;
+}
+
+function renderComments(){
+  var list = document.getElementById('cmtList');
+  var empty = document.getElementById('cmtEmpty');
+  var n = document.getElementById('cmtN');
+  if (!list) return;
+
+  if (n) n.textContent = CMT_TOTAL;
+
+  list.innerHTML = CMT_LIST.map(cmtTopHTML).join('');
+
+  if (empty) empty.style.display = CMT_LIST.length ? 'none' : 'block';
+
+  paintAvatars(list);
+
+  /* 回复框是刚插进来的，这里补上计数与快捷键 */
+  var ta = document.getElementById('cmtReplyText');
+  if (ta) {
+    var btn = document.getElementById('cmtReplySend');
+    var cnt = document.getElementById('cmtReplyCnt');
+    ta.addEventListener('input', function () {
+      if (cnt) cnt.textContent = ta.value.length + '/500';
+      if (btn) btn.disabled = !ta.value.trim();
+    });
+    ta.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); postReply(); }
+    });
+    ta.focus();
+  }
+}
+
+function loadComments(){
+  if (!ASSET_ID) return;
+  fetch('/api/comments?assetId=' + encodeURIComponent(ASSET_ID), {
+    credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' }
+  })
+    .then(function (r) {
+      var ct = r.headers.get('content-type') || '';
+      if (!r.ok || ct.indexOf('json') < 0) throw new Error('bad');
+      return r.json();
+    })
+    .then(function (d) {
+      CMT_LIST = (d && d.comments) || [];
+      CMT_TOTAL = (d && typeof d.total === 'number') ? d.total : CMT_LIST.length;
+      renderComments();
+      focusFromHash();
+    })
+    .catch(function () {
+      CMT_LIST = [];
+      CMT_TOTAL = 0;
+      renderComments();
+    });
+}
+
+/* 从「我的消息」点过来时 URL 带 #c-<评论id>。
+   评论是异步渲染的，浏览器自己滚不到那个锚点，所以渲染完手动定位。
+   加一次高亮闪一下，否则一屏十几条评论，跳过来也找不到是哪条。 */
+function focusFromHash(){
+  var id = String(location.hash || '').replace(/^#c-/, '');
+  if (!id || location.hash.indexOf('#c-') !== 0) return;
+  var el = document.getElementById('c-' + id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('cmt-hit');
+  setTimeout(function () { el.classList.remove('cmt-hit'); }, 2400);
+}
+
+/* 登录状态决定显示「输入框」还是「去登录」
+   ------------------------------------------------------------
+   两个坑都踩过：
+   1) 首屏 syncMe 成功走的是「静默写缓存」，不派发 lib-auth 事件 →
+      顶栏已经显示头像了，评论区还挂着「登录后可以留言」。所以底部
+      另外等 LibAuth.ready 再画一次（见 bootComments）。
+   2) 还没跟服务端对过账（checked=false）时本地缓存可能是空的，这时
+      先别催登录：两个都藏起来，等 ready 回来再定，避免闪一下「去登录」。 */
+function paintCommentForm(){
+  var LA = window.LibAuth;
+  var me = LA && LA.current ? LA.current() : null;
+  var form = document.getElementById('cmtForm');
+  var login = document.getElementById('cmtLogin');
+  if (!form || !login) return;
+  if (me) {
+    form.hidden = false;
+    login.hidden = true;
+    var av = document.getElementById('cmtMeAv');
+    if (av) {
+      av.textContent = cmtInitial(me.name || me.email);
+      /* 自己发评论时也用真头像，不然输入框旁边永远是首字母 */
+      if (me.avatar) {
+        av.style.backgroundImage = 'url("' + me.avatar + '")';
+        av.classList.add('has-av');
+      } else {
+        av.style.backgroundImage = '';
+        av.classList.remove('has-av');
+      }
+    }
+  } else {
+    var pending = !!(LA && LA.checked && !LA.checked());
+    form.hidden = true;
+    login.hidden = pending;
+    CMT_REPLY = null;
+  }
+}
+
+function cmtErrText(e){
+  var data = (e && e.data) || {};
+  if (e.code === 'too_soon') return '太频繁，' + (data.retryAfter || 8) + ' 秒后再试';
+  if (e.code === 'too_long') return '最多 500 字';
+  if (e.code === 'too_many_replies') return '这层楼回复太多了';
+  if (e.code === 'unauthorized') return '登录后再试';
+  if (e.code === 'no_parent') return '这层楼已经被删了';
+  if (e.code === 'empty') return '写点什么再发';
+  return '发送失败，稍后再试';
+}
+
+function postComment(){
+  if (CMT_SENDING) return;
+  var ta = document.getElementById('cmtText');
+  var btn = document.getElementById('cmtSend');
+  var text = (ta && ta.value || '').trim();
+
+  if (!text) return;
+  if (!window.LibAuth || !LibAuth.isLoggedIn()) {
+    if (window.requireLogin) requireLogin('登录后可以留言');
+    return;
+  }
+
+  CMT_SENDING = true;
+  if (btn) { btn.disabled = true; btn.textContent = '发布中…'; }
+
+  LibAuth.API('/comments', { assetId: ASSET_ID, text: text })
+    .then(function () {
+      if (ta) ta.value = '';
+      var cnt = document.getElementById('cmtCnt');
+      if (cnt) cnt.textContent = '0/500';
+      if (btn) btn.textContent = '已发布';
+      loadComments();       /* 重新拉一次：头像、canDelete、计数都以服务端为准 */
+    })
+    .catch(function (e) {
+      if (btn) btn.textContent = cmtErrText(e);
+    })
+    .then(function () {
+      CMT_SENDING = false;
+      if (btn) {
+        setTimeout(function () {
+          btn.textContent = '发布';
+          btn.disabled = !(ta && ta.value.trim());
+        }, 1600);
+      }
+    });
+}
+
+function openReply(rootId, targetId){
+  var t = cmtFind(targetId) || cmtFind(rootId);
+  CMT_REPLY = { rootId: rootId, name: t ? t.name : '' };
+  renderComments();
+}
+
+function closeReply(){
+  CMT_REPLY = null;
+  renderComments();
+}
+
+function postReply(){
+  if (CMT_SENDING || !CMT_REPLY) return;
+  var ta = document.getElementById('cmtReplyText');
+  var btn = document.getElementById('cmtReplySend');
+  var text = (ta && ta.value || '').trim();
+  if (!text) return;
+
+  if (!window.LibAuth || !LibAuth.isLoggedIn()) {
+    if (window.requireLogin) requireLogin('登录后可以回复');
+    return;
+  }
+
+  CMT_SENDING = true;
+  if (btn) { btn.disabled = true; btn.textContent = '回复中…'; }
+
+  LibAuth.API('/comments', { assetId: ASSET_ID, text: text, parentId: CMT_REPLY.rootId })
+    .then(function () {
+      CMT_REPLY = null;
+      loadComments();
+    })
+    .catch(function (e) {
+      if (btn) btn.textContent = cmtErrText(e);
+    })
+    .then(function () {
+      CMT_SENDING = false;
+      if (btn) {
+        setTimeout(function () {
+          btn.textContent = '回复';
+          btn.disabled = !(ta && ta.value.trim());
+        }, 1600);
+      }
+    });
+}
+
+function delComment(id, replyCount){
+  if (!window.LibAuth || !LibAuth.isLoggedIn()) return;
+  var tip = replyCount > 0
+    ? ('这层楼下还有 ' + replyCount + ' 条回复，会一起删除。确定？')
+    : '删除这条评论？';
+  if (!confirm(tip)) return;
+
+  LibAuth.API('/comments/delete', { id: id })
+    .then(function () {
+      if (CMT_REPLY && CMT_REPLY.rootId === id) CMT_REPLY = null;
+      loadComments();
+    })
+    .catch(function () { /* 没删掉就保持原样 */ });
+}
+
+/* 顶层输入框：计数 + ⌘/Ctrl + Enter 发送 */
+(function () {
+  var ta = document.getElementById('cmtText');
+  if (!ta) return;
+  var btn = document.getElementById('cmtSend');
+  var cnt = document.getElementById('cmtCnt');
+  if (btn) btn.disabled = true;
+  ta.addEventListener('input', function () {
+    var n = ta.value.length;
+    if (cnt) cnt.textContent = n + '/500';
+    if (btn && !CMT_SENDING) btn.disabled = !ta.value.trim();
+  });
+  ta.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      postComment();
+    }
+  });
+})();
+
+function bootComments(){
+  paintCommentForm();
+  loadComments();
+}
+document.addEventListener('DOMContentLoaded', bootComments);
+document.addEventListener('lib-auth', bootComments);   /* 登录/退出后「回复」按钮和删除权的显示要跟着变 */
+
+/* 首屏那次 /api/auth/me 成功是静默写缓存、不发 lib-auth，
+   只靠上面两个监听会一直停在第 1 步的「未登录」画面 —— 所以这里补一枪。
+   评论不用重拉，只补画表单。 */
+if (window.LibAuth && LibAuth.ready) {
+  LibAuth.ready.then(function(){
+    paintCommentForm();
+  });
+}
+
+</script>
+
+<!-- ============ 标签编辑弹窗（入口只对超级管理员显示） ============ -->
+<div class="tgx" id="tagPick" onclick="if(event.target===this)closeTagEditor()">
+  <div class="tgx-box" role="dialog" aria-modal="true" aria-label="编辑标签">
+    <div class="tgx-h">
+      <b>编辑标签</b>
+      <span class="sub" id="tagPickCnt">未选</span>
+      <button class="tgx-x" onclick="closeTagEditor()" title="关闭（Esc）" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tgx-s">
+      <input id="tagPickQ" placeholder="搜索标签…" autocomplete="off" oninput="paintTagPick()">
+    </div>
+    <!-- 新建标签小表单：点弹窗底部「＋ 新增标签」展开，建完直接勾上 -->
+    <div class="tgx-new" id="tagNewPanel">
+      <input id="tagNewName" maxlength="20" placeholder="新标签名（最多 20 字）" autocomplete="off"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();submitTagNew()}">
+      <select id="tagNewGroup" aria-label="所属属性"></select>
+      <button type="button" class="tgx-btn pri" id="tagNewOk" onclick="submitTagNew()">创建</button>
+      <button type="button" class="tgx-btn" onclick="closeTagNew()">收起</button>
+    </div>
+    <div class="tgx-b" id="tagPickBody"></div>
+    <div class="tgx-f">
+      <button type="button" class="tgx-btn tgx-add" id="tagNewBtn" onclick="openTagNew()"
+              style="display:none">＋ 新增标签</button>
+      <span class="msg" id="tagPickMsg"></span>
+      <button class="tgx-btn" onclick="closeTagEditor()">取消</button>
+      <button class="tgx-btn pri" id="tagPickSave" onclick="saveTags()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   详情页直接打标签（只有超级管理员有这个入口）
+   ------------------------------------------------------------
+   为什么放在详情页：审核/浏览时发现某件作品标签缺失，跑一趟后台
+   再回来太绕。这里改完立即重画标签行。
+   前端隐藏按钮不是安全边界：服务端 POST /assets/update 仍按
+   asset.edit 校验，越权调用会被 403。
+   ============================================================ */
+var TG_POOL = [];      /* 标签库：[{name, group}] */
+var TG_GROUPS = [];    /* 属性顺序，来自 /api/tags 的 order */
+var TG_SEL = [];       /* 当前这件作品勾中的标签 */
+
+function isSuperAdmin(){
+  return !!(window.LibAuth && LibAuth.role && LibAuth.role() === 'ADMIN');
+}
+
+/* 详情页里"只有管理侧能用"的入口，统一在这里开合：
+   ＋新增标签、编辑简介只给超管；重新取色属于编辑素材信息，编辑与超管都能用 */
+function syncAdminEntries(){
+  var b = document.getElementById('tagAddBtn');
+  if (b) b.style.display = isSuperAdmin() ? '' : 'none';
+
+  var se = document.getElementById('subEditBtn');
+  if (se) se.style.display = isSuperAdmin() ? '' : 'none';
+
+  var r = document.getElementById('recolorBtn');
+  if (r) {
+    var canRecolor = !!(window.LibAuth && LibAuth.can && LibAuth.can('asset.edit'));
+    r.style.display = canRecolor ? '' : 'none';
+  }
+  paintSubState();
+}
+if (window.LibAuth && LibAuth.ready) LibAuth.ready.then(syncAdminEntries);
+document.addEventListener('lib-auth', syncAdminEntries);
+
+/* ============================================================
+   简介：超管在详情页直接改
+   ------------------------------------------------------------
+   起因：上传表单里的「简介」绝大多数图是空着的，补起来得进后台
+   一条条找。这里在详情页当场写，保存走 POST /assets/update
+   （服务端按 asset.edit 校验，字段上限 400 字，与前端一致）。
+   空简介对超管显示虚线框 + 「点这里补一句」，对访客只说「暂无简介」。
+   ============================================================ */
+var DESC_MAX = 400;
+var DESC_SAVING = false;
+
+function paintSubState(){
+  var sub = document.getElementById('aSub');
+  if (!sub) return;
+  var a = window.LibAsset && LibAsset.of(ASSET_ID);
+  var txt = (a && a.d ? a.d : '').trim();
+  var has = !!txt;
+  var canEdit = (typeof isSuperAdmin === 'function') && isSuperAdmin();
+
+  sub.textContent = has ? txt : (canEdit ? '这件还没有简介 · 点这里补一句' : '暂无简介');
+  /* 虚线框只给超管看：访客看到「暂无简介」一行灰字就够了，不该像能点 */
+  sub.classList.toggle('is-empty', !has && canEdit);
+  sub.classList.toggle('can-edit', !has && canEdit);
+
+  if (!has && canEdit) {
+    sub.onclick = openDescEditor;
+    sub.setAttribute('role', 'button');
+    sub.setAttribute('tabindex', '0');
+    sub.title = '点击编辑简介';
+  } else {
+    sub.onclick = null;
+    sub.removeAttribute('role');
+    sub.removeAttribute('tabindex');
+    sub.removeAttribute('title');
+  }
+}
+
+function openDescEditor(){
+  if (!isSuperAdmin()) return;
+  var box = document.getElementById('sedit');
+  var ta = document.getElementById('seditTa');
+  var sub = document.getElementById('aSub');
+  var btn = document.getElementById('subEditBtn');
+  if (!box || !ta) return;
+
+  var a = window.LibAsset && LibAsset.of(ASSET_ID);
+  var cur = (a && a.d) ? a.d : '';
+  ta.value = cur;
+
+  box.hidden = false;
+  if (sub) sub.style.display = 'none';
+  if (btn) btn.style.display = 'none';
+
+  var msg = document.getElementById('seditMsg');
+  if (msg) { msg.className = 'sedit-msg'; msg.textContent = ''; }
+
+  countDesc();
+  growDesc();
+  ta.focus();
+  ta.setSelectionRange(cur.length, cur.length);
+}
+
+function closeDescEditor(){
+  var box = document.getElementById('sedit');
+  var sub = document.getElementById('aSub');
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  if (sub) sub.style.display = '';
+  DESC_SAVING = false;
+
+  var btn = document.getElementById('seditSave');
+  if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+
+  syncAdminEntries();   /* 把「编辑简介」按钮按当前身份重新放开/收起 */
+}
+
+function countDesc(){
+  var ta = document.getElementById('seditTa');
+  var n = document.getElementById('seditN');
+  if (!ta || !n) return;
+  var len = (ta.value || '').length;
+  n.textContent = len + ' / ' + DESC_MAX;
+  n.classList.toggle('warn', len >= DESC_MAX);
+}
+
+/* 输入多少长多少，避免长简介要拖拽文本框 */
+function growDesc(){
+  var ta = document.getElementById('seditTa');
+  if (!ta) return;
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(92, Math.min(ta.scrollHeight, 340)) + 'px';
+}
+
+function saveDesc(){
+  if (DESC_SAVING || !window.LibAuth) return;
+  var ta = document.getElementById('seditTa');
+  var msg = document.getElementById('seditMsg');
+  var btn = document.getElementById('seditSave');
+  if (!ta) return;
+
+  var v = (ta.value || '').trim().slice(0, DESC_MAX);
+
+  DESC_SAVING = true;
+  if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+  if (msg) { msg.className = 'sedit-msg'; msg.textContent = ''; }
+
+  LibAuth.API('/assets/update', { id: ASSET_ID, desc: v }).then(function(d){
+    DESC_SAVING = false;
+
+    /* 服务端回的是整条资源，优先用它，免得前端 trim / 截断的和服务端不一致 */
+    var a = window.LibAsset && LibAsset.of(ASSET_ID);
+    if (a) {
+      a.d = (d && d.asset && typeof d.asset.desc === 'string') ? d.asset.desc : v;
+    }
+
+    closeDescEditor();
+    renderAsset();
+
+    /* 按钮上闪一下「已保存」，不用弹 toast */
+    var bt = document.getElementById('subEditTxt');
+    var bb = document.getElementById('subEditBtn');
+    if (bt && bb) {
+      bt.textContent = '✓ 已保存';
+      bb.classList.add('done');
+      setTimeout(function(){
+        bt.textContent = '编辑简介';
+        bb.classList.remove('done');
+      }, 1800);
+    }
+  }).catch(function(err){
+    DESC_SAVING = false;
+    if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+    if (msg) {
+      msg.className = 'sedit-msg bad';
+      var code = err && (err.code || err.error);
+      msg.textContent = code === 'forbidden'
+        ? '没有修改权限（需要超管）'
+        : (code === 'no_asset' ? '这件资源已经不在了' : '保存失败，稍后再试');
+    }
+  });
+}
+
+/* Ctrl / ⌘ + Enter 直接保存，Esc 收起 */
+document.addEventListener('keydown', function(e){
+  var box = document.getElementById('sedit');
+  if (!box || box.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeDescEditor(); }
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveDesc(); }
+});
+
+function openTagEditor(){
+  if (!isSuperAdmin()) return;
+  var a = window.LibAsset && LibAsset.of(ASSET_ID);
+  TG_SEL = (a && a.tags ? a.tags.slice() : []);
+
+  var m = document.getElementById('tagPick');
+  if (!m) return;
+  m.classList.add('on');
+  document.body.style.overflow = 'hidden';
+
+  document.getElementById('tagPickQ').value = '';
+  var msg = document.getElementById('tagPickMsg');
+  msg.className = 'msg';
+  msg.textContent = '';
+
+  /* 弹窗本身就是超管入口；新建标签按钮仍按角色再判一次，防误露 */
+  var nb = document.getElementById('tagNewBtn');
+  if (nb) nb.style.display = isSuperAdmin() ? '' : 'none';
+  closeTagNew();
+
+  paintTagPick();   /* 先用内存里的数据画一版，接口回来再补属性分组 */
+  loadTagPool();
+}
+
+function closeTagEditor(){
+  var m = document.getElementById('tagPick');
+  if (!m || !m.classList.contains('on')) return;
+  m.classList.remove('on');
+  document.body.style.overflow = '';
+  closeTagNew();
+}
+
+function loadTagPool(){
+  if (!window.LibAuth) { paintTagPick(); return; }
+  LibAuth.API('/tags').then(function(d){
+    TG_POOL = (d.tags || []).map(function(t){
+      return { name: t.name, group: t.group || '未分组' };
+    });
+    TG_GROUPS = d.order || d.groupList || [];
+    fillTgNewGroups();
+    paintTagPick();
+  }).catch(function(){
+    /* 拉不到全部标签时，至少让已选的还能取消 */
+    paintTagPick();
+  });
+}
+
+function paintTagPick(){
+  var box = document.getElementById('tagPickBody');
+  if (!box) return;
+  var q = (document.getElementById('tagPickQ').value || '').trim().toLowerCase();
+
+  /* 库里有的 + 当前已选但库里没有的（历史手输标签） */
+  var all = TG_POOL.slice();
+  TG_SEL.forEach(function(n){
+    if (!all.some(function(x){ return x.name === n; })) all.push({ name: n, group: '未分组' });
+  });
+
+  var byG = {};
+  all.forEach(function(t){
+    if (q && t.name.toLowerCase().indexOf(q) < 0) return;
+    (byG[t.group] = byG[t.group] || []).push(t.name);
+  });
+
+  var order = TG_GROUPS.concat(['未分组']);
+  var groups = [];
+  order.forEach(function(g){ if (groups.indexOf(g) < 0) groups.push(g); });
+  Object.keys(byG).forEach(function(g){ if (groups.indexOf(g) < 0) groups.push(g); });
+
+  var html = '';
+  /* 搜索时把「已选但没匹配上」单列一行置顶，免得以为被清掉了 */
+  var hidden = q ? TG_SEL.filter(function(n){ return n.toLowerCase().indexOf(q) < 0; }) : [];
+  if (hidden.length) html += tgGroupHTML('已选', hidden);
+  groups.forEach(function(g){
+    if (!byG[g] || !byG[g].length) return;
+    html += tgGroupHTML(g, byG[g]);
+  });
+  if (!html) {
+    html = '<div class="tgx-none">标签库里没有「' + escH(q) + '」，点下方「＋ 新增标签」直接建。</div>';
+  }
+
+  box.innerHTML = html;
+  tgCount();
+}
+
+function tgGroupHTML(g, names){
+  var tags = names.map(function(n){
+    var on = TG_SEL.indexOf(n) >= 0;
+    return '<button type="button" class="tgx-tag' + (on ? ' on' : '') + '" data-n="' + escH(n) + '"'
+      + ' onclick="tgToggle(this)">' + escH(n) + '</button>';
+  }).join('');
+  return '<div class="tgx-g"><span class="tgx-gl">' + escH(g) + '</span>'
+    + '<span class="tgx-gc">' + tags + '</span></div>';
+}
+
+function tgCount(){
+  var c = document.getElementById('tagPickCnt');
+  if (c) c.textContent = TG_SEL.length ? ('已选 ' + TG_SEL.length + ' 个') : '未选';
+}
+
+function tgToggle(el){
+  var n = el.getAttribute('data-n');
+  if (!n) return;
+  var i = TG_SEL.indexOf(n);
+  if (i >= 0) { TG_SEL.splice(i, 1); el.classList.remove('on'); }
+  else { TG_SEL.push(n); el.classList.add('on'); }
+  tgCount();
+}
+
+var TG_SAVING = false;
+
+/* ---------------- 弹窗内新建标签（超管） ----------------
+   服务端 POST /api/tags 按 tag.manage 校验，返回 { ok, tag:{name,group} }。
+   建完直接进标签库并勾上当前作品，点弹窗「保存」才会写回这件作品的标签。 */
+var TG_NEW_OPEN = false;
+var TG_NEW_SAVING = false;
+
+function fillTgNewGroups(){
+  var sel = document.getElementById('tagNewGroup');
+  if (!sel) return;
+  var cur = sel.value;
+  var list = (TG_GROUPS || []).slice();
+  if (list.indexOf('未分组') < 0) list.push('未分组');
+  if (!list.length) list = ['未分组'];
+  sel.innerHTML = list.map(function(g){
+    return '<option value="' + escH(g) + '">' + escH(g) + '</option>';
+  }).join('');
+  if (cur && list.indexOf(cur) >= 0) sel.value = cur;
+}
+
+function openTagNew(){
+  if (!isSuperAdmin()) return;
+  var p = document.getElementById('tagNewPanel');
+  if (!p) return;
+  fillTgNewGroups();
+  p.classList.add('on');
+  TG_NEW_OPEN = true;
+
+  var inp = document.getElementById('tagNewName');
+  var msg = document.getElementById('tagPickMsg');
+  if (msg) { msg.className = 'msg'; msg.textContent = ''; }
+  /* 搜索框里敲的词大概率就是想建的名字，直接带过来 */
+  var q = (document.getElementById('tagPickQ').value || '').trim();
+  if (!inp.value && q) inp.value = q;
+  setTimeout(function(){ inp.focus(); inp.select(); }, 30);
+}
+
+function closeTagNew(){
+  var p = document.getElementById('tagNewPanel');
+  if (p) p.classList.remove('on');
+  TG_NEW_OPEN = false;
+  var inp = document.getElementById('tagNewName');
+  if (inp) inp.value = '';
+}
+
+function submitTagNew(){
+  if (TG_NEW_SAVING || !window.LibAuth) return;
+  var inp = document.getElementById('tagNewName');
+  var sel = document.getElementById('tagNewGroup');
+  var btn = document.getElementById('tagNewOk');
+  var msg = document.getElementById('tagPickMsg');
+  var name = (inp.value || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+  var group = sel.value || '未分组';
+
+  if (!name) {
+    if (msg) { msg.className = 'msg bad'; msg.textContent = '先填标签名'; }
+    inp.focus();
+    return;
+  }
+
+  TG_NEW_SAVING = true;
+  if (btn) { btn.disabled = true; btn.textContent = '创建中…'; }
+  if (msg) { msg.className = 'msg'; msg.textContent = ''; }
+
+  LibAuth.API('/tags', { name: name, group: group }).then(function(d){
+    TG_NEW_SAVING = false;
+    if (btn) { btn.disabled = false; btn.textContent = '创建'; }
+    var t = (d && d.tag) || { name: name, group: group };
+    var g = t.group || group;
+    if (!TG_POOL.some(function(x){ return x.name === t.name; })) {
+      TG_POOL.push({ name: t.name, group: g });
+    }
+    if (TG_SEL.indexOf(t.name) < 0) TG_SEL.push(t.name);
+    closeTagNew();
+    /* 清掉搜索词：否则新标签可能被当前过滤词挡住，看着像没建成 */
+    var q = document.getElementById('tagPickQ');
+    if (q) q.value = '';
+    paintTagPick();
+    if (msg) { msg.className = 'msg'; msg.textContent = '已新建并勾选「' + t.name + '」'; }
+  }).catch(function(err){
+    TG_NEW_SAVING = false;
+    if (btn) { btn.disabled = false; btn.textContent = '创建'; }
+    var code = err && err.code;
+    if (msg) {
+      msg.className = 'msg bad';
+      msg.textContent = code === 'exists' ? ('「' + name + '」已经在标签库里了')
+        : code === 'forbidden' ? '没有新建标签的权限（需要超管）'
+        : code === 'bad_group' ? '属性不在允许范围内'
+        : code === 'bad_name' ? '标签名不能为空'
+        : '新建失败，稍后再试';
+    }
+  });
+}
+
+function saveTags(){
+  if (TG_SAVING || !window.LibAuth) return;
+  var msg = document.getElementById('tagPickMsg');
+  var btn = document.getElementById('tagPickSave');
+
+  TG_SAVING = true;
+  if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+  if (msg) { msg.className = 'msg'; msg.textContent = ''; }
+
+  LibAuth.API('/assets/update', { id: ASSET_ID, tags: TG_SEL }).then(function(){
+    /* 只改内存里这一条，再重画标签行；不用整库重拉，省一次请求 */
+    var a = window.LibAsset && LibAsset.of(ASSET_ID);
+    if (a) a.tags = TG_SEL.slice();
+    renderAsset();
+
+    TG_SAVING = false;
+    if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+    closeTagEditor();
+  }).catch(function(err){
+    TG_SAVING = false;
+    if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+    if (msg) {
+      msg.className = 'msg bad';
+      msg.textContent = err && err.code === 'forbidden'
+        ? '没有修改权限（需要超管）'
+        : '保存失败，稍后再试';
+    }
+  });
+}
+
+/* 「按标签筛选」原来是个 alert 占位，现在真跳搜索页 */
+function gotoTagFilter(){
+  var a = window.LibAsset && LibAsset.of(ASSET_ID);
+  var t = a && a.tags && a.tags[0];
+  location.href = t ? ('/tag/' + encodeURIComponent(t)) : './A9-搜索结果.html';
+}
+
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Escape') return;
+  var m = document.getElementById('tagPick');
+  if (!m || !m.classList.contains('on')) return;
+  /* 新建表单开着时，Esc 先收表单，不直接关整个弹窗 */
+  if (TG_NEW_OPEN) { e.stopPropagation(); closeTagNew(); return; }
+  closeTagEditor();
+});
+</script>
+
+<!-- ============ 看图器（放大 / 全屏） ============ -->
+<div class="lbx" id="lbx" onclick="if(event.target===this)closeLightbox()">  <button class="lbx-x" onclick="closeLightbox()" aria-label="关闭（Esc）" title="关闭（Esc）">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <img id="lbxImg" alt="" onclick="toggleLightboxZoom(event)">
+  <div class="lbx-tip">点击图片在「适应窗口 / 原始像素」之间切换 · Esc 关闭</div>
+</div>
+
+<script>
+/* 放大 / 全屏：同一个浮层，前者按窗口装下，后者再进系统全屏。
+   点图片切到原始像素，容器可滚动拖动；再点还原。 */
+function openLightbox(full){
+  var a = window.LibAsset ? LibAsset.of(ASSET_ID) : null;
+  var src = a && a.img;
+  /* 主图可能已经降级到服务端代理了（直连被拦时），放大镜跟着用同一条能用的源 */
+  var pic = document.querySelector('.viewer .art-pic');
+  if (pic && pic.currentSrc) src = pic.currentSrc;
+  if(!src) return;
+  var box = document.getElementById('lbx');
+  var img = document.getElementById('lbxImg');
+  if(!box || !img) return;
+  img.src = src;
+  img.alt = a.t || '';
+  box.classList.add('on');
+  box.classList.remove('zoom');
+  box.scrollTop = 0;
+  box.scrollLeft = 0;
+  document.body.style.overflow = 'hidden';
+  if(full){
+    var req = box.requestFullscreen || box.webkitRequestFullscreen;
+    if(req){ try{ req.call(box); }catch(e){} }
+  }
+  setTimeout(function(){ img.focus && img.focus(); }, 30);
+}
+
+function closeLightbox(){
+  var box = document.getElementById('lbx');
+  if(!box || !box.classList.contains('on')) return;
+  box.classList.remove('on', 'zoom');
+  document.body.style.overflow = '';
+  if(document.fullscreenElement && document.exitFullscreen){
+    document.exitFullscreen().catch(function(){});
+  }else if(document.webkitFullscreenElement && document.webkitExitFullscreen){
+    document.webkitExitFullscreen();
+  }
+}
+
+function toggleLightboxZoom(e){
+  if(e){ e.stopPropagation(); }
+  var box = document.getElementById('lbx');
+  if(box) box.classList.toggle('zoom');
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeLightbox();
+});
+</script>
+<footer class="sfoot">
+  <div class="sfoot-in">
+    <b>July LIB</b>
+    <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+    <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+    <a href="./A12-合集.html">合集</a>
+    <a href="./A10-交流区.html">交流区</a>
+    <a href="./A1-首页-V3.html#license">授权说明</a>
+    <span class="sp"></span>
+    <a href="mailto:contact@example.com">contact@example.com</a>
+    <a href="./A10-交流区.html">B站 / 微信</a>
+    <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+  </div>
+</footer>
+
+<div class="scm" id="scModal" aria-hidden="true" onclick="if(event.target===this)closeShareCard()">
+  <div class="scm-box" role="dialog" aria-modal="true" aria-label="竖版分享卡预览">
+    <div class="scm-hd">
+      <b>分享卡</b><span class="scm-sub">1080 × 1440</span>
+      <button class="scm-x" type="button" onclick="closeShareCard()" aria-label="关闭">✕</button>
+    </div>
+    <div class="scm-cv"><canvas id="scCanvas" width="1080" height="1440"></canvas></div>
+    <div class="scm-act">
+      <button class="scm-btn pri" type="button" id="scSave" onclick="saveShareCard(this)">保存图片</button>
+      <button class="scm-btn" type="button" id="scCopyTxt" onclick="copyShareCardText(this)">复制文案</button>
+    </div>
+    <p class="scm-tip">手机上长按预览图也可保存到相册</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script src="./theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>取色器 · YT LIB</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;--surface3:#1E1E24;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;--num:var(--text3);
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;
+--accent-line:#FF5C2844;--accent-text:#FF8A5F;--accent-dim:#FF5C2866;--ok:#5DCAA5;
+--on-accent:#fff;--topbar-bg:rgba(10,10,12,.9);
+--radius:4px;
+--ov-grad:linear-gradient(to top,rgba(8,8,10,.9) 0%,rgba(8,8,10,.25) 40%,transparent 66%);
+--badge-bg:rgba(10,10,12,.75);--badge-text:rgba(255,255,255,.92);--badge-line:rgba(255,255,255,.1);
+}
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;--surface3:#E8E4DD;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;--num:#6F889C;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;
+--accent-line:#5F7A9133;--accent-text:#49657C;--accent-dim:#5F7A9166;--ok:#3E8E72;
+--on-accent:#fff;--topbar-bg:rgba(250,248,245,.92);
+--ov-grad:linear-gradient(to top,rgba(255,255,255,.97) 0%,rgba(255,255,255,.55) 42%,transparent 70%);
+--badge-bg:rgba(255,255,255,.86);--badge-text:#4B4540;--badge-line:rgba(0,0,0,.07);
+}
+
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--bg);color:var(--text);font-size:13px;line-height:1.6;
+  font-family:"Helvetica Neue","PingFang SC",-apple-system,system-ui,sans-serif;transition:background .2s,color .2s}
+button,input{font-family:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ============ 顶栏（与全站一致） ============ */
+.topbar{position:sticky;top:0;z-index:300;background:var(--topbar-bg);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:none;margin:0;padding:0 28px;height:60px;display:flex;align-items:center;gap:28px}
+.logo{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;color:var(--text)}
+.logo.tw{display:inline-block;text-decoration:none;white-space:nowrap;
+  color:var(--text);font-size:20px;font-weight:700;letter-spacing:-.012em;line-height:1.1}
+.logo.tw b{color:var(--accent);font-weight:inherit}
+.nav{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{position:relative;font-size:13px;color:var(--text2);padding:8px 10px;border-radius:var(--radius);
+  transition:.15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.nav a:hover{color:var(--text);background:var(--surface2)}
+.nav a.on{color:var(--text);background:var(--surface3)}
+.nav a.on::after{content:"";position:absolute;left:10px;right:10px;bottom:1px;height:1.5px;background:var(--accent)}
+.nav .cnt{font-size:10.5px;color:var(--num)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.iconbtn{width:30px;height:30px;display:grid;place-items:center;background:transparent;border:1px solid transparent;
+  border-radius:var(--radius);color:var(--text2);transition:.15s}
+.iconbtn:hover{color:var(--text);border-color:var(--line);background:var(--surface2)}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:none;
+  font-size:11px;font-weight:600;display:grid;place-items:center;cursor:pointer;transition:.16s}
+.uav:hover{background:var(--accent-hover)}
+.uavwrap{position:relative;display:flex;align-items:center}
+.umenu{position:absolute;top:calc(100% + 14px);right:0;width:208px;background:var(--surface);
+  border:1px solid var(--line2);border-radius:6px;padding:6px;z-index:420;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(-6px) scale(.98);
+  pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+html[data-theme="light"] .umenu{box-shadow:0 14px 36px rgba(90,78,66,.16)}
+.umenu.open{opacity:1;transform:none;pointer-events:auto}
+.um-head{padding:7px 9px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.um-head b{display:block;font-size:12.5px;font-weight:500}
+.um-head em{display:block;font-style:normal;font-size:10.5px;color:var(--text3);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu a,.umenu button{display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:none;border:none;color:var(--text2);font-family:inherit;font-size:12.5px;
+  padding:8px 9px;border-radius:4px;text-align:left;cursor:pointer;transition:.14s;text-decoration:none}
+.umenu a:hover,.umenu button:hover{background:var(--surface2);color:var(--text)}
+.um-admin{color:var(--accent-text)!important}
+.um-admin:hover{background:var(--accent-soft)!important}
+.um-admin span{color:var(--accent-dim);font-size:11px}
+.um-sep{height:1px;background:var(--line);margin:5px 0}
+.btn-login{display:inline-flex;align-items:center;padding:7px 16px;border-radius:var(--radius);
+  background:var(--accent);color:var(--on-accent);border:none;font-size:13px;font-family:inherit;
+  cursor:pointer;transition:.16s;text-decoration:none}
+.btn-login:hover{background:var(--accent-hover)}
+
+/* ============ 页面骨架 ============ */
+.cf-wrap{max-width:none;margin:0;padding:24px 28px 84px;display:grid;
+  grid-template-columns:296px minmax(0,1fr);gap:30px;align-items:start}
+
+/* ---------- 左侧：取色器面板 ---------- */
+.cf-panel{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow-y:auto;scrollbar-width:thin;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:16px 16px 14px}
+.cf-ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px}
+.cf-ph h1{font-size:16px;font-weight:600;letter-spacing:.01em}
+.cf-ph span{font:500 9.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;color:var(--text3)}
+.cf-sub{font-size:11.5px;line-height:1.7;color:var(--text3);margin-bottom:14px}
+
+.slots{display:flex;flex-direction:column;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;padding:8px 9px;border:1px solid var(--line);
+  border-radius:9px;background:var(--surface2);cursor:pointer;transition:border-color .15s,background .15s}
+.slot:hover{border-color:var(--line2)}
+.slot.active{border-color:var(--accent-line);background:var(--accent-soft)}
+.slot .sw{width:34px;height:34px;border-radius:7px;flex:0 0 34px;border:1px solid var(--badge-line);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);background:#000}
+.slot .sinfo{flex:1;min-width:0}
+.slot .slab{display:block;font-size:10px;color:var(--text3);letter-spacing:.08em;line-height:1.4}
+.slot.active .slab{color:var(--accent-text)}
+.slot .shex{font:500 13.5px/1.3 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.03em;color:var(--text)}
+.slot .rm{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;background:none;border:none;
+  color:var(--text3);font-size:15px;line-height:1;border-radius:5px;transition:.14s}
+.slot .rm:hover{color:var(--text);background:var(--surface3)}
+.add2{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border:1px dashed var(--line2);
+  border-radius:9px;background:none;color:var(--text2);font-size:11.5px;transition:.15s}
+.add2:hover{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+.add2[hidden]{display:none}
+
+/* ---------- 拾色区（内联，始终对应当前选中的颜色槽） ---------- */
+.picker{margin-top:12px}
+.sv{position:relative;height:132px;border-radius:9px;cursor:crosshair;touch-action:none;
+  background-color:hsl(0,100%,50%);
+  background-image:linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,rgba(255,255,255,0));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sv .knob{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+.hue{position:relative;height:12px;margin-top:12px;border-radius:6px;cursor:pointer;touch-action:none;
+  background:linear-gradient(to right,#f00 0%,#ff0 16.66%,#0f0 33.33%,#0ff 50%,#00f 66.66%,#f0f 83.33%,#f00 100%)}
+.hue .knob{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;
+  background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+
+.prow{display:flex;align-items:center;gap:8px;margin-top:12px}
+.prow .pdot{width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:1px solid var(--badge-line);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.hexin{flex:1;min-width:0;height:32px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;
+  color:var(--text);font:500 12.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.04em;
+  padding:0 9px;outline:none;text-transform:uppercase;transition:border-color .15s}
+.hexin:focus{border-color:var(--accent-line);background:var(--surface)}
+.hexin.bad{border-color:#C2473F;color:#E0776F}
+.eye{height:32px;padding:0 9px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);
+  border-radius:6px;background:var(--surface2);color:var(--text2);font-size:11px;transition:.15s}
+.eye:hover{color:var(--text);border-color:var(--line2)}
+.eye svg{width:13px;height:13px}
+.eye[hidden]{display:none}
+
+.plabel{display:block;font-size:10px;color:var(--text3);letter-spacing:.1em;margin:14px 0 7px}
+.presets{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.presets button{width:100%;aspect-ratio:1/1;border-radius:6px;border:1px solid var(--badge-line);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);padding:0;transition:transform .12s,box-shadow .12s;position:relative}
+.presets button:hover{transform:scale(1.1);z-index:1}
+.presets button.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text)}
+.recentw[hidden]{display:none}
+
+.pblock{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.pblock .plabel{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:8px;padding:4px}
+.seg button{height:30px;border:none;background:none;border-radius:5px;font-size:12px;color:var(--text2);
+  transition:.14s;font-variant-numeric:tabular-nums}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:500}
+
+.how{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:11px;color:var(--text3);line-height:1.75}
+.how summary{cursor:pointer;color:var(--text2);font-size:11.5px;list-style:none;display:flex;align-items:center;gap:6px;
+  user-select:none;outline:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:"＋";font-size:11px;color:var(--accent-text);width:12px;display:inline-block}
+.how[open] summary::before{content:"－"}
+.how summary:hover{color:var(--text)}
+.how ol{margin:9px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:5px}
+.how li::marker{color:var(--accent-dim)}
+.how code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10px;color:var(--text2);
+  background:var(--surface2);padding:1px 4px;border-radius:3px}
+.reset{margin-top:14px;background:none;border:none;color:var(--text3);font-size:11px;padding:2px 0;
+  text-decoration:underline;text-underline-offset:3px;transition:.14s}
+.reset:hover{color:var(--accent-text)}
+.jump{display:none;align-items:center;justify-content:center;gap:6px;height:36px;margin-top:14px;
+  border:1px solid var(--accent-line);border-radius:8px;background:var(--accent-soft);color:var(--accent-text);
+  font-size:12px}
+.jump:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ---------- 右侧：结果 ---------- */
+.cf-main{min-width:0;min-height:60vh}
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;
+  padding-bottom:13px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rhead .q{font-size:19px;font-weight:500;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.5}
+.cchip{display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid var(--badge-line);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);vertical-align:-2px;flex:0 0 18px}
+.chex{font-style:normal;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px;color:var(--accent-text);
+  letter-spacing:.02em;font-weight:500}
+.plus{color:var(--text3);font-weight:400;margin:0 1px}
+.rhead .meta{font-size:11.5px;color:var(--text3);margin-top:6px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.rhead .meta b{color:var(--text2);font-weight:500;font-variant-numeric:tabular-nums}
+.rhead .meta .dot{width:2px;height:2px;border-radius:50%;background:var(--line2)}
+.legend{font-size:10.5px;color:var(--text3);display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.6}
+.legend .lgd{width:7px;height:7px;border-radius:50%;background:var(--text3);display:inline-block}
+.legend .lgd.hit{width:9px;height:9px;box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px var(--text)}
+
+.grid{display:flex;align-items:flex-start;gap:16px}
+.gcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:18px}
+.card{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;margin:0;width:100%}
+.thumb{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--surface2);
+  border-radius:10px;transition:box-shadow .2s,filter .2s}
+.thumb img.img{width:100%;height:100%;object-fit:cover;display:block}
+.card:hover .thumb{box-shadow:0 8px 26px rgba(0,0,0,.22);filter:brightness(.97)}
+.thumb .rk,.thumb .sc{position:absolute;top:8px;z-index:2;height:20px;display:inline-flex;align-items:center;
+  padding:0 7px;border-radius:5px;background:rgba(10,10,12,.7);color:#fff;backdrop-filter:blur(6px);
+  font-size:10px;line-height:1;letter-spacing:.02em}
+.thumb .rk{left:8px;font-family:ui-monospace,"SF Mono",Menlo,monospace;opacity:.9}
+.thumb .sc{right:8px;font-variant-numeric:tabular-nums}
+.thumb .sc b{color:#FF8A5F;font-weight:600;margin-right:1px}
+html[data-theme="light"] .thumb .rk,html[data-theme="light"] .thumb .sc{background:rgba(10,10,12,.62);color:#fff}
+.body{padding-top:9px}
+.btitle{font-size:13px;line-height:1.45;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;transition:color .15s}
+.card:hover .btitle{color:var(--text)}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px}
+.pal{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:11px}
+.pal i{display:block;width:8px;height:8px;border-radius:50%;flex:0 0 auto;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .15s}
+.pal i.hit{width:11px;height:11px;box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px var(--text)}
+.dede{font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+
+/* 骨架 / 状态 */
+.cfstate{display:none;text-align:center;padding:72px 20px;color:var(--text3)}
+.cfstate.on{display:block}
+.cfstate svg{width:38px;height:38px;stroke-width:1.1;opacity:.5;margin-bottom:16px}
+.cfstate b{display:block;font-size:14px;font-weight:400;color:var(--text2);margin-bottom:6px}
+.cfstate p{font-size:11.5px;line-height:1.8;max-width:40ch;margin:0 auto 16px}
+.cfstate button{padding:7px 16px;border:1px solid var(--line2);border-radius:5px;background:var(--surface2);
+  color:var(--text2);font-size:12px;transition:.15s}
+.cfstate button:hover{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+.cf-skel{display:flex;align-items:flex-start;gap:16px}
+.cf-skel div{flex:1 1 0;display:flex;flex-direction:column;gap:18px}
+.cf-skel span{display:block;border-radius:10px;background:var(--surface2);animation:cfp 1.4s ease-in-out infinite}
+.cf-skel span.t{height:190px}
+.cf-skel span.l{height:13px;width:62%;border-radius:4px}
+@keyframes cfp{0%,100%{opacity:.55}50%{opacity:.95}}
+
+@media(max-width:980px){
+  .cf-wrap{grid-template-columns:1fr;gap:20px;padding:16px 16px 64px}
+  .jump{display:flex}
+  .cf-panel{position:static;max-height:none;overflow:visible;padding:14px}
+  .presets{grid-template-columns:repeat(12,1fr)}
+}
+@media(max-width:900px){
+  .topbar-in{gap:14px;padding:0 16px;height:56px}
+  .grid{gap:10px}
+  .gcol{gap:14px}
+  .rhead{padding-bottom:10px;margin-bottom:12px}
+  .rhead .q{font-size:16.5px}
+  .legend{display:none}
+}
+@media(max-width:560px){
+  .presets{grid-template-columns:repeat(6,1fr)}
+  .gcol{gap:12px}
+  .crow{flex-wrap:wrap;gap:3px 8px;margin-top:6px}
+  .dede{font-size:10px}
+  .btitle{font-size:12px}
+  .thumb{border-radius:8px}
+}
+</style>
+<link rel="stylesheet" href="./nav-mobile.css">
+<link rel="stylesheet" href="./nav-more.css">
+<script src="./nav-mobile.js" defer></script>
+<link rel="stylesheet" href="./site-foot.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo tw" href="./A1-首页-V3.html" aria-label="July LIB">July <b>LIB</b></a>
+    <nav class="nav">
+      <a href="./A1-首页-V3.html">首页</a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=outfit">服设<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=oc">OC 资产<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=illust">插画<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=other">其他<span class="cnt">0</span></a>
+      <a href="./A12-合集.html">合集</a>
+      <a href="./A10-交流区.html">交流区</a>
+      <a href="./A13-取色器.html" class="on">取色器</a>
+      <div class="nav-more">
+        <button class="nav-more-btn" type="button" aria-haspopup="true">更多</button>
+        <div class="nav-more-menu">
+          <a href="./A3-顶部导航+完整筛选框.html?m=wall">壁纸<span class="cnt">0</span></a>
+          <a href="./A3-顶部导航+完整筛选框.html?m=arch">建筑装修<span class="cnt">0</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="topbar-right">
+      <button class="iconbtn" id="thbtn" onclick="toggleTheme()" title="切换配色">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      </button>
+      <a class="btn-login" href="./A6-登录.html">登录</a>
+      <div class="uavwrap">
+        <button class="uav" id="uav" data-avatar onclick="toggleUserMenu(event)" title="我的账号">JY</button>
+        <div class="umenu" id="umenu">
+          <div class="um-head"><b id="umName">—</b><em id="umMail">—</em></div>
+          <a href="./A11-我的消息.html" title="别人回复你的消息"><span>我的消息</span><span class="umi-count" data-inbox-count hidden>0</span></a>
+          <a href="./A8-我的.html?tab=profile">个人资料</a>
+          <a href="./A8-我的.html">我的收藏</a>
+          <a class="um-admin" href="./A5-管理后台.html">管理后台<span>→</span></a>
+          <div class="um-sep"></div>
+          <button onclick="doLogout()">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="cf-wrap">
+
+  <!-- ============ 左：取色器 ============ -->
+  <aside class="cf-panel" aria-label="取色器">
+    <div class="cf-ph">
+      <h1>取色器</h1>
+      <span>COLOR FINDER</span>
+    </div>
+    <p class="cf-sub">选一到两种颜色，从全部服设里找出配色最接近的作品。</p>
+
+    <div class="slots" id="slots">
+      <div class="slot active" data-slot="0" role="button" tabindex="0" aria-label="主色，点击编辑">
+        <span class="sw" id="sw0"></span>
+        <span class="sinfo"><span class="slab">主色</span><span class="shex" id="hx0">#C93A3A</span></span>
+      </div>
+      <div class="slot" data-slot="1" id="slot1" role="button" tabindex="0" aria-label="辅色，点击编辑" hidden>
+        <span class="sw" id="sw1"></span>
+        <span class="sinfo"><span class="slab">辅色</span><span class="shex" id="hx1">#3A5AC9</span></span>
+        <button class="rm" id="rm1" type="button" title="移除辅色" aria-label="移除辅色">×</button>
+      </div>
+      <button class="add2" id="add2" type="button">＋ 添加第二种颜色</button>
+    </div>
+
+    <div class="picker" id="picker">
+      <div class="sv" id="sv" aria-label="饱和度和明度" role="slider" tabindex="0"><i class="knob" id="svKnob"></i></div>
+      <div class="hue" id="hue" aria-label="色相" role="slider" tabindex="0"><i class="knob" id="hueKnob"></i></div>
+      <div class="prow">
+        <span class="pdot" id="pdot"></span>
+        <input class="hexin" id="hexIn" maxlength="7" spellcheck="false" autocomplete="off" aria-label="十六进制色值">
+        <button class="eye" id="eyeBtn" type="button" title="用吸管从屏幕取色" aria-label="吸管取色" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 5l-2-2-5 5-2.5-2.5-1.5 1.5 2 2L4 15v5h5l6-6 2 2 1.5-1.5L16 12l3-3z"/></svg>吸管
+        </button>
+      </div>
+      <span class="plabel">常用色</span>
+      <div class="presets" id="presets"></div>
+      <div class="recentw" id="recentw" hidden>
+        <span class="plabel">最近用过</span>
+        <div class="presets" id="recents"></div>
+      </div>
+    </div>
+
+    <div class="pblock">
+      <span class="plabel">推荐数量</span>
+      <div class="seg" id="seg" role="group" aria-label="推荐数量">
+        <button type="button" data-n="10">10 张</button>
+        <button type="button" data-n="20" class="on">20 张</button>
+        <button type="button" data-n="50">50 张</button>
+      </div>
+    </div>
+
+    <details class="how">
+      <summary>匹配规则怎么算</summary>
+      <ol>
+        <li>颜色换算到 <code>OKLab</code> 感知色空间比较，比 RGB 更接近人眼。</li>
+        <li>每张服设先提取最多 8 个代表色与各自面积占比（剔除纸底留白）。</li>
+        <li>单色：色差越小、该色占比越高，得分越高（明度差权重压低，深浅同色系仍算接近）。</li>
+        <li>双色：两色须分别落在不同色簇上，综合分取两色得分的几何平均 √(s₁·s₂)，一色不达标整体就上不去。</li>
+      </ol>
+    </details>
+
+    <button class="reset" id="resetBtn" type="button">恢复默认</button>
+    <a class="jump" href="#cfResults">查看匹配结果<span id="jumpN"></span> ↓</a>
+  </aside>
+
+  <!-- ============ 右：结果 ============ -->
+  <section class="cf-main" id="cfResults">
+    <div class="rhead">
+      <div>
+        <div class="q" id="qhead"></div>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="legend"><i class="lgd hit"></i>色板圈出的为命中色<i class="lgd" style="margin-left:6px"></i>右上角为匹配度</div>
+    </div>
+
+    <div class="grid" id="grid" hidden></div>
+    <div class="cf-skel" id="skel">
+      <div><span class="t"></span><span class="l"></span><span class="t"></span></div>
+      <div><span class="t"></span><span class="l"></span><span class="t"></span></div>
+      <div><span class="t"></span><span class="l"></span><span class="t"></span></div>
+      <div><span class="t"></span><span class="l"></span><span class="t"></span></div>
+    </div>
+    <div class="cfstate" id="state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M9 15c1-2 5-2 6 0M8.5 9.5h.01M15.5 9.5h.01"/></svg>
+      <b id="stateTitle">没有找到服设</b>
+      <p id="stateDesc">素材库暂时没有可匹配的服设，或数据没能加载出来。</p>
+      <button type="button" id="retryBtn">重新加载</button>
+    </div>
+  </section>
+</main>
+
+<footer class="sfoot">
+  <div class="sfoot-in">
+    <b>July LIB</b>
+    <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+    <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+    <a href="./A12-合集.html">合集</a>
+    <a href="./A10-交流区.html">交流区</a>
+    <a href="./A1-首页-V3.html#license">授权说明</a>
+    <span class="sp"></span>
+    <a href="mailto:contact@example.com">contact@example.com</a>
+    <a href="./A10-交流区.html">B站 / 微信</a>
+    <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+  </div>
+</footer>
+
+<script src="./assets-api.js"></script>
+<script src="./color-index.js"></script>
+<script src="./auth.js"></script>
+<script src="./inbox.js"></script>
+<script>
+/* ---------- 主题 / 头像菜单（与全站一致） ---------- */
+function applyTheme(t){ LibTheme.set(t); }
+function toggleTheme(){ LibTheme.toggle(); }
+function toggleUserMenu(e){
+  if(e) e.stopPropagation();
+  var m = document.getElementById('umenu');
+  if(m) m.classList.toggle('open');
+}
+function closeUserMenu(){
+  var m = document.getElementById('umenu');
+  if(m) m.classList.remove('open');
+}
+function doLogout(){
+  if(window.LibAuth) LibAuth.logout();
+  setTimeout(function(){ location.href = './A3-顶部导航+完整筛选框.html'; }, 120);
+}
+document.addEventListener('click', function(e){
+  var m = document.getElementById('umenu');
+  var u = document.getElementById('uav');
+  if(!m || !m.classList.contains('open')) return;
+  if(m.contains(e.target) || (u && u.contains(e.target))) return;
+  closeUserMenu();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeUserMenu();
+});
+
+/* ============================================================
+   取色器页面 — 配色索引 + OKLab 匹配 + 自绘拾色面板
+   ------------------------------------------------------------
+   数据：
+     window.LIB_ASSETS（assets-api.js 映射后的短字段，含 palette/color）
+     window.LIB_COLOR_INDEX（color-index.js，服务端离线预算的服设配色）
+   匹配口径（页面「匹配规则」里向用户解释的同一套）：
+     1) 用户颜色与该服设每一簇颜色转 OKLab，色差 d = √(0.6·ΔL² + 1.5·(Δa²+Δb²))
+        —— 明度权重压低、色相/彩度权重抬高：深灰不冒充藏蓝，暗红仍算红
+     2) close = exp(-(d / 0.11)^2)
+     3) salience = 0.72 + 0.28 * min(1, sqrt(w / 0.05))   w=该色占非背景像素比例
+     4) 单色：得分 = max_i close_i * salience_i
+        双色：两色必须落在不同色簇（两色色差 < 0.085 视作相近色可共簇），
+              综合 = √(s1 · s2)（几何平均：一门短板整体就上不去）
+     5) 降序；同分看平均色差 → 热度 → 上新时间
+   ============================================================ */
+(function(){
+  'use strict';
+
+  var SIGMA = 0.11;        /* 色差感受尺度：d=0.11 → exp(-1)≈0.37 */
+  var SAME_EPS = 0.085;    /* 双色模式下，两色差小于它视作相近色，可共簇 */
+  var W_FULL = 0.05;       /* 占比到 5% 即算「显眼」，salience 记满 */
+
+  /* ---------- 色彩换算 ---------- */
+  function parseHex(s){
+    s = String(s || '').trim().replace(/^#/, '');
+    if(/^[0-9a-fA-F]{3}$/.test(s)) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    if(!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+    return '#' + s.toUpperCase();
+  }
+  function hexToRgb(hex){
+    var s = hex.replace('#', '');
+    var n = parseInt(s, 16);
+    return [ (n >> 16) & 255, (n >> 8) & 255, n & 255 ];
+  }
+  function rgbToHex(r, g, b){
+    function h(v){
+      var s = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+      return s.length < 2 ? '0' + s : s;
+    }
+    return ('#' + h(r) + h(g) + h(b)).toUpperCase();
+  }
+  function rgbToHsv(r, g, b){
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    var h = 0;
+    if(d){
+      if(mx === r) h = ((g - b) / d) % 6;
+      else if(mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if(h < 0) h += 360;
+    }
+    return { h: h, s: mx ? d / mx : 0, v: mx };
+  }
+  function hsvToRgb(h, s, v){
+    h = ((h % 360) + 360) % 360;
+    var c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+    var r = 0, g = 0, b = 0;
+    if(h < 60){ r = c; g = x; }
+    else if(h < 120){ r = x; g = c; }
+    else if(h < 180){ g = c; b = x; }
+    else if(h < 240){ g = x; b = c; }
+    else if(h < 300){ r = x; b = c; }
+    else { r = c; b = x; }
+    return [ (r + m) * 255, (g + m) * 255, (b + m) * 255 ];
+  }
+  function hsvToHex(h, s, v){ var c = hsvToRgb(h, s, v); return rgbToHex(c[0], c[1], c[2]); }
+
+  /* sRGB → OKLab（与 build-color-index.py 同一套矩阵） */
+  function srgbLin(v){
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  }
+  function labOf(hex){
+    var c = hexToRgb(hex);
+    var r = srgbLin(c[0]), g = srgbLin(c[1]), b = srgbLin(c[2]);
+    var l = 0.4122214708*r + 0.5363325363*g + 0.0514459929*b;
+    var m = 0.2119034982*r + 0.6806995451*g + 0.1073969566*b;
+    var s = 0.0883024619*r + 0.2817188376*g + 0.6299787005*b;
+    l = l > 0 ? Math.cbrt(l) : 0; m = m > 0 ? Math.cbrt(m) : 0; s = s > 0 ? Math.cbrt(s) : 0;
+    return {
+      L: 0.2104542553*l + 0.7936177850*m - 0.0040720468*s,
+      a: 1.9779984951*l - 2.4285922050*m + 0.4505937099*s,
+      b: 0.0259040371*l + 0.7827717662*m - 0.8086757660*s
+    };
+  }
+  /* 感知色差：压明度、抬色相/彩度，避免「深灰冒充藏蓝」这类误命中 */
+  function labDist(p, q){
+    var dL = p.L - q.L, da = p.a - q.a, db = p.b - q.b;
+    return Math.sqrt(0.6 * dL * dL + 1.5 * (da * da + db * db));
+  }
+
+  /* ---------- 状态 ---------- */
+  var PRESETS = [
+    '#C93A3A', '#E8735A', '#E08A3C', '#E3C15A', '#7FA35B', '#2F6B55',
+    '#6E9BD1', '#3D5A8A', '#8B6BC9', '#D98BA6', '#E8D5C4', '#2B2B33'
+  ];
+  var COUNTS = [10, 20, 50];
+  var DEFAULT_COLOR = '#C93A3A';
+  var DEFAULT_N = 20;
+
+  var COLORS = [DEFAULT_COLOR, null];
+  var ACTIVE = 0;
+  var COUNT = DEFAULT_N;
+  var HSV = rgbToHsv.apply(null, hexToRgb(DEFAULT_COLOR));
+  var ALL = [];            /* { a, sig } 全部可匹配服设 */
+  var LOADED = false;
+  var LAST_ITEMS = [], LAST_COLS = 0;
+  var RECENT_KEY = 'ytlib-color-recent';
+
+  /* ---------- DOM ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var elSlots = $('slots'), elSlot1 = $('slot1'), elAdd2 = $('add2');
+  var elSw = [$('sw0'), $('sw1')], elHx = [$('hx0'), $('hx1')];
+  var elSv = $('sv'), elSvKnob = $('svKnob'), elHue = $('hue'), elHueKnob = $('hueKnob');
+  var elPdot = $('pdot'), elHexIn = $('hexIn'), elEye = $('eyeBtn');
+  var elPresets = $('presets'), elRecents = $('recents'), elRecentW = $('recentw');
+  var elSeg = $('seg'), elReset = $('resetBtn'), elJumpN = $('jumpN');
+  var elQhead = $('qhead'), elMeta = $('meta'), elGrid = $('grid'), elSkel = $('skel');
+  var elState = $('state'), elStateTitle = $('stateTitle'), elStateDesc = $('stateDesc'), elRetry = $('retryBtn');
+
+  function esc(v){
+    return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  /* ============================================================
+     取色状态与 UI
+     ============================================================ */
+  function activeHex(){ return COLORS[ACTIVE]; }
+
+  function addRecent(hex){
+    try{
+      var arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      if(!Array.isArray(arr)) arr = [];
+      arr = arr.filter(function(x){ return x !== hex; });
+      arr.unshift(hex);
+      arr = arr.slice(0, 7);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(arr));
+    }catch(e){}
+    paintRecents();
+  }
+
+  /* 外部设定当前槽颜色（预设 / 吸管 / 最近 / HEX 输入） */
+  function setActiveColor(hex, opts){
+    hex = parseHex(hex);
+    if(!hex) return false;
+    COLORS[ACTIVE] = hex;
+    if(!opts || !opts.keepHsv){
+      var hsv = rgbToHsv.apply(null, hexToRgb(hex));
+      HSV = hsv;
+    }
+    paintUI();
+    matchNow();
+    syncURL();
+    return true;
+  }
+
+  /* 拖动 SV / 色相时从 HSV 直接生成，避免来回换算丢色相 */
+  function applyHsv(){
+    COLORS[ACTIVE] = hsvToHex(HSV.h, HSV.s, HSV.v);
+    paintUI();
+    scheduleMatch();
+    syncURL();
+  }
+
+  function addSecond(){
+    if(COLORS[1]) return;
+    var base = rgbToHsv.apply(null, hexToRgb(COLORS[0]));
+    /* 补色偏冷一点（+205°），红配蓝这类搭配在服设里最常见 */
+    var h2 = (base.h + 205) % 360;
+    var s2 = Math.max(0.35, Math.min(0.82, base.s * 0.78));
+    var v2 = Math.max(0.55, Math.min(0.9, base.v));
+    COLORS[1] = hsvToHex(h2, s2, v2);
+    ACTIVE = 1;
+    HSV = { h: h2, s: s2, v: v2 };
+    paintUI();
+    matchNow();
+    syncURL();
+    addRecent(COLORS[1]);
+  }
+  function removeSecond(){
+    COLORS[1] = null;
+    ACTIVE = 0;
+    HSV = rgbToHsv.apply(null, hexToRgb(COLORS[0]));
+    paintUI();
+    matchNow();
+    syncURL();
+  }
+  function selectSlot(i){
+    if(i === 1 && !COLORS[1]) return;
+    if(ACTIVE === i) return;
+    ACTIVE = i;
+    HSV = rgbToHsv.apply(null, hexToRgb(COLORS[i]));
+    paintUI();
+  }
+  function setCount(n){
+    if(COUNTS.indexOf(n) < 0) n = DEFAULT_N;
+    COUNT = n;
+    paintUI();
+    matchNow();
+    syncURL();
+  }
+
+  function paintUI(){
+    var hex = activeHex();
+
+    /* 颜色槽 */
+    for(var i = 0; i < 2; i++){
+      if(elSw[i]) elSw[i].style.background = COLORS[i] || '#000';
+      if(elHx[i]) elHx[i].textContent = COLORS[i] || '—';
+    }
+    elSlot1.hidden = !COLORS[1];
+    elAdd2.hidden = !!COLORS[1];
+    var slots = elSlots.querySelectorAll('.slot');
+    for(var s = 0; s < slots.length; s++){
+      var idx = Number(slots[s].getAttribute('data-slot'));
+      slots[s].classList.toggle('active', idx === ACTIVE);
+    }
+
+    /* 拾色面板 */
+    var hRound = Math.round(HSV.h);
+    elSv.style.backgroundColor = 'hsl(' + hRound + ',100%,50%)';
+    elSvKnob.style.left = (HSV.s * 100) + '%';
+    elSvKnob.style.top = ((1 - HSV.v) * 100) + '%';
+    elHueKnob.style.left = (HSV.h / 360 * 100) + '%';
+    elPdot.style.background = hex;
+    if(document.activeElement !== elHexIn) elHexIn.value = hex;
+    elHexIn.classList.remove('bad');
+
+    /* 预设 / 最近 高亮 */
+    paintPresetActive(elPresets, hex);
+    paintRecents();
+
+    /* 数量 */
+    if(elJumpN) elJumpN.textContent = ' · ' + COUNT + ' 张';
+    var segs = elSeg.querySelectorAll('button');
+    for(var k = 0; k < segs.length; k++){
+      segs[k].classList.toggle('on', Number(segs[k].getAttribute('data-n')) === COUNT);
+    }
+  }
+
+  function paintPresetActive(box, hex){
+    if(!box) return;
+    var bs = box.querySelectorAll('button');
+    for(var i = 0; i < bs.length; i++){
+      bs[i].classList.toggle('cur', bs[i].getAttribute('data-hex') === hex);
+    }
+  }
+
+  function paintRecents(){
+    var arr = [];
+    try{ arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); }catch(e){}
+    if(!Array.isArray(arr)) arr = [];
+    arr = arr.filter(function(x){ return !!parseHex(x); }).slice(0, 7);
+    elRecentW.hidden = !arr.length;
+    elRecents.innerHTML = arr.map(function(h){
+      return '<button type="button" data-hex="' + esc(h) + '" style="background:' + esc(h) + '" title="' + esc(h) + '" aria-label="最近使用 ' + esc(h) + '"></button>';
+    }).join('');
+    paintPresetActive(elRecents, activeHex());
+  }
+
+  /* 预先铺好预设色块 */
+  elPresets.innerHTML = PRESETS.map(function(h){
+    return '<button type="button" data-hex="' + h + '" style="background:' + h + '" title="' + h + '" aria-label="常用色 ' + h + '"></button>';
+  }).join('');
+
+  /* ---------- 事件：槽 / 预设 / 数量 ---------- */
+  elSlots.addEventListener('click', function(e){
+    var rm = e.target.closest('#rm1');
+    if(rm){ e.stopPropagation(); removeSecond(); return; }
+    var slot = e.target.closest('.slot');
+    if(slot && !slot.hidden){ selectSlot(Number(slot.getAttribute('data-slot'))); return; }
+    if(e.target.closest('#add2')) addSecond();
+  });
+  elSlots.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var slot = e.target.closest('.slot');
+    if(slot && !slot.hidden){ e.preventDefault(); selectSlot(Number(slot.getAttribute('data-slot'))); }
+    else if(e.target.id === 'add2'){ e.preventDefault(); addSecond(); }
+  });
+  elPresets.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-hex]');
+    if(!b) return;
+    var h = b.getAttribute('data-hex');
+    if(setActiveColor(h)) addRecent(h);
+  });
+  elRecents.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-hex]');
+    if(!b) return;
+    setActiveColor(b.getAttribute('data-hex'), { keepHsv: false });
+  });
+  elSeg.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-n]');
+    if(b) setCount(Number(b.getAttribute('data-n')));
+  });
+  elReset.addEventListener('click', function(){
+    COLORS = [DEFAULT_COLOR, null];
+    ACTIVE = 0;
+    COUNT = DEFAULT_N;
+    HSV = rgbToHsv.apply(null, hexToRgb(DEFAULT_COLOR));
+    paintUI();
+    matchNow();
+    syncURL();
+  });
+
+  /* ---------- 事件：SV / 色相 拖动 ---------- */
+  function svFromEvent(e){
+    var r = elSv.getBoundingClientRect();
+    var x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    var y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    HSV.s = x;
+    HSV.v = 1 - y;
+    applyHsv();
+  }
+  function hueFromEvent(e){
+    var r = elHue.getBoundingClientRect();
+    var x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    HSV.h = Math.min(359.999, x * 360);
+    applyHsv();
+  }
+  function bindDrag(el, move, done){
+    var dragging = false;
+    el.addEventListener('pointerdown', function(e){
+      if(e.button != null && e.button !== 0) return;
+      dragging = true;
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      move(e);
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function(e){ if(dragging) move(e); });
+    function end(e){
+      if(!dragging) return;
+      dragging = false;
+      try{ el.releasePointerCapture(e.pointerId); }catch(_){}
+      if(done) done();
+    }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  bindDrag(elSv, svFromEvent, function(){ addRecent(activeHex()); });
+  bindDrag(elHue, hueFromEvent, function(){ addRecent(activeHex()); });
+
+  /* 键盘：SV 方向键调饱和/明度，色相条左右调色相 */
+  elSv.addEventListener('keydown', function(e){
+    var step = e.shiftKey ? 0.1 : 0.02, moved = true;
+    if(e.key === 'ArrowLeft') HSV.s = Math.max(0, HSV.s - step);
+    else if(e.key === 'ArrowRight') HSV.s = Math.min(1, HSV.s + step);
+    else if(e.key === 'ArrowUp') HSV.v = Math.min(1, HSV.v + step);
+    else if(e.key === 'ArrowDown') HSV.v = Math.max(0, HSV.v - step);
+    else moved = false;
+    if(moved){ e.preventDefault(); applyHsv(); addRecent(activeHex()); }
+  });
+  elHue.addEventListener('keydown', function(e){
+    var step = e.shiftKey ? 15 : 2, moved = true;
+    if(e.key === 'ArrowLeft') HSV.h = (HSV.h - step + 360) % 360;
+    else if(e.key === 'ArrowRight') HSV.h = (HSV.h + step) % 360;
+    else moved = false;
+    if(moved){ e.preventDefault(); applyHsv(); addRecent(activeHex()); }
+  });
+
+  /* ---------- 事件：HEX 输入 ---------- */
+  elHexIn.addEventListener('input', function(){
+    var raw = elHexIn.value.trim().replace(/^#/, '');
+    /* 满 6 位即时生效；3 位简写等回车 / 失焦再定稿，避免输到一半跳色 */
+    if(/^[0-9a-fA-F]{6}$/.test(raw)){
+      elHexIn.classList.remove('bad');
+      var h = parseHex(raw);
+      if(h && h !== activeHex()) setActiveColor(h);
+    }else{
+      elHexIn.classList.toggle('bad', raw.length > 0 && !/^[0-9a-fA-F]{3}$/.test(raw));
+    }
+  });
+  function commitHex(){
+    var h = parseHex(elHexIn.value);
+    if(h){
+      elHexIn.classList.remove('bad');
+      if(h !== activeHex()) setActiveColor(h);
+      addRecent(h);
+    }else{
+      elHexIn.value = activeHex();
+      elHexIn.classList.remove('bad');
+    }
+  }
+  elHexIn.addEventListener('blur', commitHex);
+  elHexIn.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); commitHex(); elHexIn.blur(); }
+    if(e.key === 'Escape'){ elHexIn.value = activeHex(); elHexIn.classList.remove('bad'); elHexIn.blur(); }
+  });
+
+  /* ---------- 吸管（支持时） ---------- */
+  if(typeof window.EyeDropper === 'function'){
+    elEye.hidden = false;
+    elEye.addEventListener('click', function(){
+      try{
+        new window.EyeDropper().open().then(function(res){
+          var h = parseHex(res && res.sRGBHex);
+          if(h && setActiveColor(h)) addRecent(h);
+        }).catch(function(){});
+      }catch(e){}
+    });
+  }
+
+  /* ============================================================
+     URL 状态：?c1=C93A3A&c2=3D5A8A&n=20（不带 #，方便分享）
+     ============================================================ */
+  function syncURL(){
+    var p = new URLSearchParams();
+    p.set('c1', COLORS[0].slice(1));
+    if(COLORS[1]) p.set('c2', COLORS[1].slice(1));
+    p.set('n', String(COUNT));
+    var qs = p.toString();
+    try{ history.replaceState(null, '', location.pathname + '?' + qs); }catch(e){}
+  }
+  function parseURL(){
+    var p = new URLSearchParams(location.search);
+    var c1 = parseHex(p.get('c1') || '');
+    var c2 = parseHex(p.get('c2') || '');
+    var n = parseInt(p.get('n'), 10);
+    if(!c1 && c2){ c1 = c2; c2 = null; }
+    if(c1) COLORS[0] = c1;
+    if(c2 && c2 !== COLORS[0]) COLORS[1] = c2;
+    if(COUNTS.indexOf(n) >= 0) COUNT = n;
+    ACTIVE = 0;
+    HSV = rgbToHsv.apply(null, hexToRgb(COLORS[0]));
+  }
+
+  /* ============================================================
+     匹配：先按资产建立配色签名，再逐张算分
+     ============================================================ */
+  function buildSig(a){
+    var raw = (window.LIB_COLOR_INDEX || {})[a.id];
+    if(!raw || !raw.length){
+      if(a.palette && a.palette.length){
+        var eq = 1 / a.palette.length;
+        raw = a.palette.map(function(h){ return [h, eq]; });
+      }else if(a.color){
+        raw = [[a.color, 1]];
+      }else{
+        return [];
+      }
+    }
+    var out = [];
+    raw.forEach(function(e){
+      var hex = parseHex(e[0]);
+      if(!hex) return;
+      var w = Number(e[1]);
+      if(!(w > 0)) w = 0.01;
+      out.push({ hex: hex, w: w, lab: labOf(hex) });
+    });
+    return out;
+  }
+
+  function loadAssets(list){
+    ALL = (list || []).filter(function(a){
+      return a && a.m === 'outfit' && (!a.status || a.status === 'published') && a.id;
+    }).map(function(a){
+      return { a: a, sig: buildSig(a) };
+    }).filter(function(x){ return x.sig.length > 0; });
+    LOADED = true;
+    matchNow();
+  }
+
+  function salience(w){
+    return 0.72 + 0.28 * Math.min(1, Math.sqrt(w / W_FULL));
+  }
+  /* 某一簇对某个目标色的命中分与色差 */
+  function clusterHit(c, t){
+    var d = labDist(c.lab, t.lab);
+    var close = Math.exp(-Math.pow(d / SIGMA, 2));
+    return { k: close * salience(c.w), d: d };
+  }
+
+  function matchSig(sig, targets){
+    var i, j;
+    if(targets.length === 1){
+      var b = { k: -1, d: 1, i: 0 };
+      for(i = 0; i < sig.length; i++){
+        var h = clusterHit(sig[i], targets[0]);
+        if(h.k > b.k){ b.k = h.k; b.d = h.d; b.i = i; }
+      }
+      return { score: b.k, hits: [b.i], avgD: b.d };
+    }
+    var t1 = targets[0], t2 = targets[1];
+    var distinct = labDist(t1.lab, t2.lab) >= SAME_EPS;
+    var best = { score: -1, hits: [0, 0], avgD: 1 };
+    for(i = 0; i < sig.length; i++){
+      var s1 = clusterHit(sig[i], t1);
+      for(j = 0; j < sig.length; j++){
+        if(distinct && i === j && sig.length > 1) continue;
+        var s2 = clusterHit(sig[j], t2);
+        var v = Math.sqrt(s1.k * s2.k);      /* 几何平均：一门短板整体就上不去 */
+        if(distinct && i === j) v *= 0.7;    /* 只有一簇时才允许共簇，且打七折 */
+        var ad = (s1.d + s2.d) / 2;
+        if(v > best.score + 1e-9 || (Math.abs(v - best.score) <= 1e-9 && ad < best.avgD)){
+          best = { score: v, hits: [i, j], avgD: ad };
+        }
+      }
+    }
+    return best;
+  }
+
+  function currentTargets(){
+    var out = [];
+    if(COLORS[0]) out.push({ hex: COLORS[0], lab: labOf(COLORS[0]) });
+    if(COLORS[1]) out.push({ hex: COLORS[1], lab: labOf(COLORS[1]) });
+    return out;
+  }
+
+  /* ---------- 主计算 ---------- */
+  var matchTimer = null;
+  function scheduleMatch(){
+    if(matchTimer) clearTimeout(matchTimer);
+    matchTimer = setTimeout(runMatch, 30);
+  }
+  /* 离散操作（换色 / 加减槽 / 换数量）立即重算，拖色块时才按 30ms 防抖 */
+  function matchNow(){
+    if(matchTimer){ clearTimeout(matchTimer); matchTimer = null; }
+    runMatch();
+  }
+  function runMatch(){
+    matchTimer = null;
+    var targets = currentTargets();
+    paintHead(targets);
+
+    if(!LOADED){
+      elGrid.hidden = true;
+      elSkel.style.display = '';
+      elState.classList.remove('on');
+      return;
+    }
+    elSkel.style.display = 'none';
+
+    if(!ALL.length){
+      elGrid.hidden = true;
+      elState.classList.add('on');
+      elStateTitle.textContent = '暂时没有可匹配的服设';
+      elStateDesc.textContent = window.LIB_OFFLINE
+        ? '素材数据没能加载出来（接口不可达），检查网络后再试一次。'
+        : '素材库里还没有已发布的服设，上传后会出现在这里。';
+      elMeta.innerHTML = '<span>暂无数据</span>';
+      return;
+    }
+
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var arr = [];
+    for(var n = 0; n < ALL.length; n++){
+      var it = ALL[n];
+      var m = matchSig(it.sig, targets);
+      arr.push({ a: it.a, sig: it.sig, score: m.score, hits: m.hits, avgD: m.avgD });
+    }
+    arr.sort(function(x, y){
+      if(y.score !== x.score) return y.score - x.score;
+      if(x.avgD !== y.avgD) return x.avgD - y.avgD;
+      var p1 = (x.a.lk || 0) + (x.a.dl || 0), p2 = (y.a.lk || 0) + (y.a.dl || 0);
+      if(p2 !== p1) return p2 - p1;
+      return (y.a.ts || 0) - (x.a.ts || 0) || String(x.a.id).localeCompare(String(y.a.id));
+    });
+    var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var shown = arr.slice(0, Math.min(COUNT, arr.length));
+    LAST_ITEMS = shown;
+
+    elState.classList.remove('on');
+    elGrid.hidden = false;
+    paintGrid(shown);
+
+    var ms = t1 - t0;
+    var msTxt = ms < 1 ? '不到 1 ms' : ms.toFixed(1) + ' ms';
+    elMeta.innerHTML = '从 <b>' + ALL.length + '</b> 件服设里匹配' +
+      '<span class="dot"></span>推荐 <b>' + shown.length + '</b> 张' +
+      '<span class="dot"></span>用时 <b>' + msTxt + '</b>';
+  }
+
+  function paintHead(targets){
+    var chips = targets.map(function(t){
+      return '<span class="cchip" style="background:' + t.hex + '"></span><em class="chex">' + t.hex + '</em>';
+    }).join('<span class="plus">+</span>');
+    elQhead.innerHTML = '与 ' + chips + ' 最接近的服设';
+    if(!LOADED || !ALL.length){
+      elMeta.innerHTML = '<span>正在读取服设配色…</span>';
+    }
+  }
+
+  /* ---------- 结果卡 ---------- */
+  function cardHTML(it, idx){
+    var a = it.a;
+    var img = a.imgT || a.img || '';
+    var hits = it.hits || [];
+    var pal = it.sig.map(function(c, i){
+      var hit = hits.indexOf(i) >= 0;
+      return '<i' + (hit ? ' class="hit"' : '') + ' style="background:' + c.hex + '" title="' +
+        c.hex + ' · 占比 ' + Math.round(c.w * 100) + '%' + (hit ? ' · 命中' : '') + '"></i>';
+    }).join('');
+    var score = Math.max(0, Math.min(100, Math.round(it.score * 100)));
+    var ar = (a.w && a.h) ? a.w + ' / ' + a.h : '4 / 5';
+    var num = idx + 1;
+    return '<a class="card" href="./A4-资源详情页.html?id=' + encodeURIComponent(a.id) + '" data-id="' + esc(a.id) + '">' +
+      '<div class="thumb" style="aspect-ratio:' + ar + '">' +
+        (img ? '<img class="img" src="' + esc(img) + '" alt="' + esc(a.t || '') + '" loading="lazy" decoding="async">' : '') +
+        '<span class="rk">' + (num < 10 ? '0' + num : num) + '</span>' +
+        '<span class="sc"><b>' + score + '</b>%</span>' +
+      '</div>' +
+      '<div class="body">' +
+        '<div class="btitle">' + esc(a.t || '未命名') + '</div>' +
+        '<div class="crow"><span class="pal">' + pal + '</span>' +
+          '<span class="dede">色差 ' + (it.avgD * 100).toFixed(1) + '</span></div>' +
+      '</div>' +
+    '</a>';
+  }
+
+  /* ---------- 分列渲染（与搜索页 / 图库同一套排法） ---------- */
+  function gridColCount(){
+    var gap = 16, min = 220;
+    try{
+      var s = parseInt(localStorage.getItem('masslib-cardmin'), 10);
+      if(s === 300 || s === 220 || s === 170) min = s;
+    }catch(e){}
+    /* 手机上一律按小卡双列排：长列表一列一张太拖沓 */
+    if(window.innerWidth <= 560) min = 170;
+    var w = elGrid.clientWidth || 0;
+    if(!w) return 1;
+    return Math.max(1, Math.floor((w + gap) / (min + gap)));
+  }
+  function paintGrid(items){
+    var n = gridColCount();
+    LAST_COLS = n;
+    var cols = [];
+    for(var i = 0; i < n; i++) cols.push([]);
+    items.forEach(function(it, k){ cols[k % n].push(it); });
+    var rank = new Map();
+    items.forEach(function(it, k){ rank.set(it, k); });
+    elGrid.innerHTML = cols.map(function(c){
+      return '<div class="gcol">' + c.map(function(it){
+        return cardHTML(it, rank.get(it));
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function relayoutGrid(){
+    if(!LAST_ITEMS.length) return;
+    if(gridColCount() !== LAST_COLS) paintGrid(LAST_ITEMS);
+  }
+  (function(){
+    var t = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(t);
+      t = setTimeout(relayoutGrid, 140);
+    });
+    if(window.ResizeObserver){
+      new ResizeObserver(function(){
+        clearTimeout(t);
+        t = setTimeout(relayoutGrid, 140);
+      }).observe(elGrid);
+    }
+  })();
+
+  /* ---------- 加载数据 ---------- */
+  function loadAll(){
+    LOADED = false;
+    elSkel.style.display = '';
+    elGrid.hidden = true;
+    elState.classList.remove('on');
+    paintHead(currentTargets());
+    elMeta.innerHTML = '<span>正在读取服设配色…</span>';
+    if(!window.LibAssets || !LibAssets.load){
+      LOADED = true;
+      runMatch();
+      return;
+    }
+    LibAssets.load().then(function(list){
+      loadAssets(list || window.LIB_ASSETS || []);
+    }).catch(function(){
+      LOADED = true;
+      runMatch();
+    });
+  }
+  elRetry.addEventListener('click', loadAll);
+
+  /* ---------- 启动 ---------- */
+  parseURL();
+  paintUI();
+  syncURL();
+  paintHead(currentTargets());
+  loadAll();
+})();
+</script>
+</body>
+</html>

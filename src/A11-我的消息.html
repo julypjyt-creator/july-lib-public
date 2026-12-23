@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的消息 · July LIB</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===== 深色（默认）===== */
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;--surface3:#1E1E24;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;
+--num:var(--text3);
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;
+--accent-line:#FF5C2844;--accent-text:#FF8A5F;--ok:#5DCAA5;--ok-soft:#5DCAA522;--accent-dim:#FF5C2866;
+--unread:#E24B4A;--unread-bg:#E24B4A14;
+--on-accent:#fff;
+--topbar-bg:rgba(10,10,12,.9);
+--radius:4px;
+}
+/* ===== 浅色 · 莫兰迪 ===== */
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;--surface3:#E8E4DD;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;
+--num:#6F889C;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;
+--accent-line:#5F7A9133;--accent-text:#49657C;--ok:#3E8E72;--ok-soft:#3E8E7222;--accent-dim:#5F7A9166;
+--unread:#C4453F;--unread-bg:#C4453F12;
+--on-accent:#fff;
+--topbar-bg:rgba(250,248,245,.9);
+--radius:4px;
+}
+
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;font-size:14px;line-height:1.6;padding-top:56px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ================= 顶栏（与其它页同一份） ================= */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--topbar-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:300}
+.topbar-in{max-width:1120px;height:100%;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:26px}
+.logo{font-size:15px;letter-spacing:.14em;color:var(--text);font-weight:500;white-space:nowrap}
+.logo b{font-weight:700}
+.nav{display:flex;align-items:center;gap:18px;flex:1}
+.nav a{font-size:12.5px;color:var(--text2);transition:.15s;display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.nav a:hover{color:var(--text)}
+.nav a.on{color:var(--text)}
+.nav .cnt{font-size:10.5px;color:var(--num);font-variant-numeric:tabular-nums;font-weight:400}
+
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.iconbtn{width:34px;height:34px;border:1px solid transparent;background:transparent;border-radius:var(--radius);
+  color:var(--text2);cursor:pointer;display:grid;place-items:center;transition:.16s;position:relative;text-decoration:none}
+.iconbtn:hover{background:var(--surface2);color:var(--text);border-color:var(--line)}
+.divider-v{width:1px;height:20px;background:var(--line);margin:0 4px}
+.btn-login{padding:7px 16px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);
+  border:none;font-size:13px;cursor:pointer;transition:.16s;text-decoration:none;display:inline-block}
+.btn-login:hover{background:var(--accent-hover)}
+.setbtn{font-size:13px;line-height:1;filter:grayscale(.25)}
+.setbtn:hover{filter:none}
+
+/* ---- 用户菜单 ---- */
+.uavwrap{position:relative;display:flex;align-items:center}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:none;
+  font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.03em;cursor:pointer;
+  display:grid;place-items:center;position:relative;transition:.16s;background-size:cover;background-position:center}
+.uav:hover{background-color:var(--accent-hover)}
+.uav-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;
+  background:#5DCAA5;border:2px solid var(--bg)}
+.umenu{position:absolute;top:calc(100% + 14px);right:0;width:216px;background:var(--surface);
+  border:1px solid var(--line2);border-radius:6px;padding:6px;z-index:420;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(-6px) scale(.98);
+  pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+html[data-theme="light"] .umenu{box-shadow:0 14px 36px rgba(90,78,66,.16)}
+.umenu.open{opacity:1;transform:none;pointer-events:auto}
+.um-head{padding:7px 9px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.um-head b{display:block;font-size:12.5px;font-weight:500}
+.um-head em{display:block;font-style:normal;font-size:10.5px;color:var(--text3);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu a,.umenu button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  background:none;border:none;color:var(--text2);font-family:inherit;font-size:12.5px;
+  padding:8px 9px;border-radius:4px;text-align:left;cursor:pointer;transition:.14s;text-decoration:none}
+.umenu a:hover,.umenu button:hover{background:var(--surface2);color:var(--text)}
+.umenu a.cur{color:var(--accent-text);background:var(--accent-soft)}
+.um-admin{color:var(--accent-text)!important}
+.um-admin:hover{background:var(--accent-soft)!important}
+.um-admin span{color:var(--accent-dim);font-size:11px}
+.um-sep{height:1px;background:var(--line);margin:5px 0}
+
+/* ---- 外观设置 ---- */
+.setpop{position:fixed;top:64px;right:26px;width:268px;z-index:400;background:var(--surface);
+  border:1px solid var(--line2);border-radius:8px;
+  box-shadow:0 18px 44px rgba(0,0,0,.34),0 2px 8px rgba(0,0,0,.18);
+  opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:opacity .16s ease,transform .16s ease;overflow:hidden}
+html[data-theme="light"] .setpop{box-shadow:0 16px 40px rgba(90,78,66,.16),0 2px 8px rgba(90,78,66,.08)}
+.setpop.open{opacity:1;transform:none;pointer-events:auto}
+.sp-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 11px;
+  border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;letter-spacing:.03em}
+.sp-x{background:none;border:none;color:var(--text3);font-size:16px;line-height:1;cursor:pointer;padding:0 2px;transition:.15s}
+.sp-x:hover{color:var(--accent)}
+.sp-body{padding:12px 10px 8px}
+.sp-label{font-size:10.5px;color:var(--text3);letter-spacing:.09em;padding:0 4px 8px}
+.sp-opt{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;
+  border-radius:6px;padding:9px;cursor:pointer;text-align:left;transition:.15s;margin-bottom:4px}
+.sp-opt:hover{background:var(--surface2);border-color:var(--line)}
+.sp-opt.on{border-color:var(--accent-line);background:var(--accent-soft)}
+.sp-txt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.sp-txt b{font-size:12.5px;font-weight:500;color:var(--text)}
+.sp-txt em{font-size:10.5px;font-style:normal;color:var(--text3)}
+.sp-tick{font-size:12px;color:var(--accent);opacity:0;transition:.15s}
+.sp-opt.on .sp-tick{opacity:1}
+.sw2{width:38px;height:30px;border-radius:4px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+  gap:1px;overflow:hidden;border:1px solid var(--line2);flex-shrink:0}
+.sw2 i{display:block}
+.sw2.d i:nth-child(1){background:#0A0A0C}.sw2.d i:nth-child(2){background:#1E1E24}
+.sw2.d i:nth-child(3){background:#FF5C28}.sw2.d i:nth-child(4){background:#8E8D8F}
+.sw2.l i:nth-child(1){background:#FAF8F5}.sw2.l i:nth-child(2){background:#E8E4DD}
+.sw2.l i:nth-child(3){background:#5F7A91}.sw2.l i:nth-child(4){background:#C7D2B7}
+.sp-foot{border-top:1px solid var(--line);padding:9px 14px;font-size:10.5px;color:var(--text3)}
+
+/* ================= 页面 ================= */
+.wrap{max-width:860px;margin:0 auto;padding:42px 28px 100px}
+
+.hero{margin-bottom:26px}
+.eyebrow{font-size:12px;letter-spacing:.2em;color:var(--accent);margin-bottom:10px}
+.hero h1{font-size:30px;line-height:1.25;font-weight:500;letter-spacing:-.02em;margin-bottom:10px}
+.hero p{font-size:13px;color:var(--text2);line-height:1.9;max-width:560px}
+
+/* 分类页签：下划线式，比胶囊更贴这张页面的克制语气 */
+.mtabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.mtabs button{position:relative;background:none;border:none;color:var(--text2);font-size:12.5px;
+  padding:10px 12px 11px;cursor:pointer;transition:.15s;display:flex;align-items:baseline;gap:5px}
+.mtabs button:hover{color:var(--text)}
+.mtabs button.on{color:var(--text)}
+.mtabs button.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--accent);border-radius:2px}
+.mtabs .n{font-size:10.5px;color:var(--num);font-variant-numeric:tabular-nums}
+.mtabs .n[hidden]{display:none}
+.mtabs .n.red{color:var(--unread);font-weight:600}
+.mtabs .msp{flex:1}
+.rdall{background:none;border:none;color:var(--text3);font-size:11.5px;padding:6px 8px;cursor:pointer;transition:.15s}
+.rdall:hover{color:var(--accent)}
+
+/* 消息条目 */
+.msglist{display:flex;flex-direction:column}
+.msg{display:flex;gap:12px;padding:16px 14px;border-bottom:1px solid var(--line);
+  border-left:2px solid transparent;transition:background .15s,border-color .15s;position:relative}
+.msg:hover{background:var(--surface2)}
+.msg:hover .msg-go{color:var(--accent)}
+.msg.unread{border-left-color:var(--unread);background:var(--unread-bg)}
+.msg.unread:hover{background:var(--surface2)}
+.msg-av{width:32px;height:32px;border-radius:50%;background:var(--surface3);color:var(--text2);
+  display:grid;place-items:center;font-size:11px;font-weight:600;flex-shrink:0;
+  background-size:cover;background-position:center;margin-top:1px}
+.msg-body{flex:1;min-width:0}
+.msg-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.msg-top b{font-size:12.5px;font-weight:600;color:var(--text)}
+.msg-do{font-size:12px;color:var(--text3)}
+.msg-t{margin-left:auto;font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums;flex-shrink:0}
+.msg-text{font-size:13px;line-height:1.75;color:var(--text2);word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg-foot{display:flex;align-items:center;gap:8px;margin-top:7px}
+.msg-kind{font-size:10.5px;font-style:normal;color:var(--text3);background:var(--surface2);
+  border:1px solid var(--line);border-radius:3px;padding:1px 6px;max-width:340px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-go{margin-left:auto;font-size:11px;color:var(--text3);transition:.15s}
+
+.msg-err{padding:40px 0;text-align:center;font-size:12.5px;color:var(--text3)}
+
+/* 空状态 / 未登录 */
+.empty{padding:64px 20px;text-align:center}
+.empty b{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.empty p{font-size:12.5px;color:var(--text3);line-height:1.9;max-width:380px;margin:0 auto 18px}
+.empty a{display:inline-block;padding:8px 18px;border:1px solid var(--line2);border-radius:5px;
+  font-size:12.5px;color:var(--text2);transition:.15s}
+.empty a:hover{border-color:var(--accent);color:var(--accent)}
+.gate{max-width:560px;margin:0 auto;padding:70px 24px;text-align:center;border:1px solid var(--line);
+  border-radius:8px;background:var(--surface)}
+.gate b{display:block;font-size:15px;font-weight:500;margin-bottom:10px}
+.gate p{font-size:12.5px;color:var(--text2);line-height:1.9;margin-bottom:18px}
+.gate a{display:inline-block;padding:9px 20px;border-radius:5px;background:var(--accent);
+  color:var(--on-accent);font-size:13px;transition:.15s}
+.gate a:hover{background:var(--accent-hover)}
+
+@media (max-width:720px){
+  .topbar-in{padding:0 16px;gap:14px}
+  .nav{display:none}
+  .wrap{padding:28px 16px 80px}
+  .hero h1{font-size:24px}
+  .msg{padding:14px 8px}
+  .msg-kind{max-width:180px}
+  .mtabs{overflow-x:auto}
+  .mtabs button{white-space:nowrap}
+}
+</style>
+<script src="./color.js"></script>
+<script src="./theme.js"></script>
+<link rel="stylesheet" href="./nav-mobile.css">
+<link rel="stylesheet" href="./nav-more.css">
+<script src="./nav-mobile.js" defer></script>
+<link rel="stylesheet" href="./site-foot.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="./A3-顶部导航+完整筛选框.html">July <b>LIB</b></a>
+    <nav class="nav">
+      <a href="./A1-首页-V3.html">首页</a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=outfit" data-nav="outfit">服设<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=oc" data-nav="oc">OC 资产<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=illust" data-nav="illust">插画<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=other" data-nav="other">其他<span class="cnt">0</span></a>
+      <a href="./A12-合集.html">合集</a>
+      <a href="./A10-交流区.html">交流区</a>
+      <a href="./A13-取色器.html">取色器</a>
+      <div class="nav-more">
+        <button class="nav-more-btn" type="button" aria-haspopup="true">更多</button>
+        <div class="nav-more-menu">
+          <a href="./A3-顶部导航+完整筛选框.html?m=wall" data-nav="wall">壁纸<span class="cnt">0</span></a>
+          <a href="./A3-顶部导航+完整筛选框.html?m=arch" data-nav="arch">建筑装修<span class="cnt">0</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="topbar-right">
+      <a class="iconbtn" href="./A9-搜索结果.html" aria-label="搜索" title="搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </a>
+      <div class="divider-v"></div>
+      <a class="iconbtn" id="favTop" href="./A8-我的.html?tab=fav" aria-label="我的收藏" title="我的收藏">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg>
+      </a>
+      <button class="iconbtn setbtn" id="setbtn" aria-label="外观设置" title="外观设置" onclick="toggleSettings(event)">⚙️</button>
+      <a class="btn-login" id="loginbtn" href="./A6-登录.html">登录</a>
+      <div class="uavwrap">
+        <button class="uav" id="uav" onclick="toggleUserMenu(event)" title="我的账号">JY<span class="uav-dot"></span></button>
+        <div class="umenu" id="umenu">
+          <div class="um-head"><b id="umName">—</b><em id="umMail">—</em></div>
+          <a class="cur" href="./A11-我的消息.html" title="别人回复你的消息">
+            <span>我的消息</span><span class="umi-count" data-inbox-count hidden>0</span>
+          </a>
+          <a href="./A8-我的.html?tab=profile">个人资料</a>
+          <a href="./A8-我的.html">我的收藏</a>
+          <a class="um-admin" href="./A5-管理后台.html">管理后台<span>→</span></a>
+          <div class="um-sep"></div>
+          <button onclick="doLogout()">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="setpop" id="setpop">
+  <div class="sp-head"><span>外观设置</span><button class="sp-x" onclick="closeSettings()" aria-label="关闭">×</button></div>
+  <div class="sp-body">
+    <div class="sp-label">配色方案</div>
+    <button class="sp-opt" data-theme-opt="dark" onclick="setTheme('dark',this)">
+      <span class="sw2 d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sp-txt"><b>深色</b><em>默认 · 暗底高对比</em></span><span class="sp-tick">✓</span>
+    </button>
+    <button class="sp-opt" data-theme-opt="light" onclick="setTheme('light',this)">
+      <span class="sw2 l" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sp-txt"><b>浅色 · 莫兰迪</b><em>白底 · 雾蓝主色</em></span><span class="sp-tick">✓</span>
+    </button>
+  </div>
+  <div class="sp-foot">偏好会记住，下次打开自动应用</div>
+</div>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">MESSAGES</div>
+    <h1>我的消息</h1>
+    <p>你在交流区留言、或在资源下面评论，别人回复你时，会出现在这里。未读的条目左侧有一道红线。</p>
+  </div>
+
+  <!-- 未登录 -->
+  <div class="gate" id="msgGate" hidden>
+    <b>登录后查看消息</b>
+    <p>消息与账号绑定，换设备也能同步未读状态。</p>
+    <a href="./A6-登录.html">去登录</a>
+  </div>
+
+  <div id="msgMain" hidden>
+    <div class="mtabs">
+      <button data-f="all" class="on">全部<span class="n" id="cAll">0</span></button>
+      <button data-f="unread">未读<span class="n red" id="cUnread" hidden>0</span></button>
+      <button data-f="board">交流区<span class="n" id="cBoard">0</span></button>
+      <button data-f="comment">资源评论<span class="n" id="cComment">0</span></button>
+      <span class="msp"></span>
+      <button class="rdall" id="msgReadAll" title="把全部消息标为已读">全部标为已读</button>
+    </div>
+    <div class="msglist" id="msgList"></div>
+    <div class="empty" id="msgEmpty" hidden>
+      <b>还没有人回复你</b>
+      <p>在交流区留言、或在资源下面评论，别人回复你时，会在这里提醒。</p>
+      <a href="./A10-交流区.html">去交流区看看</a>
+    </div>
+  </div>
+
+</main>
+
+<script src="./search-data.js"></script>
+<script src="./assets-api.js"></script>
+<script src="./auth.js"></script>
+<script src="./inbox.js"></script>
+<script src="./messages.js"></script>
+<script>
+/* ---------- 用户菜单 ---------- */
+var umenu = document.getElementById('umenu');
+function toggleUserMenu(e){ if (e) e.stopPropagation(); umenu.classList.toggle('open'); closeSettings(); }function closeUserMenu(){ umenu.classList.remove('open'); }
+document.addEventListener('click', function(e){
+  if (umenu.classList.contains('open') && !umenu.contains(e.target) && !document.getElementById('uav').contains(e.target)) closeUserMenu();
+});
+
+/* ---------- 外观设置 ---------- */
+var setpop = document.getElementById('setpop');
+function toggleSettings(e){
+  if (e) e.stopPropagation();
+  setpop.classList.toggle('open');
+  closeUserMenu();
+  if (setpop.classList.contains('open')) syncThemeOpts();
+}
+function closeSettings(){ setpop.classList.remove('open'); }
+function syncThemeOpts(){
+  var t = document.documentElement.getAttribute('data-theme') || 'dark';
+  document.querySelectorAll('[data-theme-opt]').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-theme-opt') === t);
+  });
+}
+/* 主题统一交给 theme.js（LibTheme）：全站同键 + 跨页实时同步 */
+function setTheme(t, btn){ LibTheme.set(t); }
+LibTheme.onChange(syncThemeOpts);
+document.addEventListener('click', function(e){
+  if (setpop.classList.contains('open') && !setpop.contains(e.target) && !document.getElementById('setbtn').contains(e.target)) closeSettings();
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { closeSettings(); closeUserMenu(); } });
+syncThemeOpts();
+
+function doLogout(){
+  if (!window.LibAuth) return;
+  LibAuth.logout().then(function(){ location.href = './login.html'; });
+}
+</script>
+<footer class="sfoot">
+  <div class="sfoot-in">
+    <b>July LIB</b>
+    <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+    <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+    <a href="./A12-合集.html">合集</a>
+    <a href="./A10-交流区.html">交流区</a>
+    <a href="./A1-首页-V3.html#license">授权说明</a>
+    <span class="sp"></span>
+    <a href="mailto:contact@example.com">contact@example.com</a>
+    <a href="./A10-交流区.html">B站 / 微信</a>
+    <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<script src="./theme.js"></script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合集 · July LIB</title>
+<link rel="stylesheet" href="./license-tip.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;--surface3:#1E1E24;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;--num:var(--text3);
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;
+--accent-line:#FF5C2844;--accent-text:#FF8A5F;--accent-dim:#FF5C2866;
+--on-accent:#fff;--topbar-bg:rgba(10,10,12,.9);
+--radius:4px;
+}
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;--surface3:#E8E4DD;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;--num:#6F889C;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;
+--accent-line:#5F7A9133;--accent-text:#49657C;--accent-dim:#5F7A9166;
+--on-accent:#fff;--topbar-bg:rgba(250,248,245,.92);
+}
+
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scrollbar-gutter:stable}
+body{background:var(--bg);color:var(--text);font-size:13px;line-height:1.6;
+  font-family:"Helvetica Neue","PingFang SC",-apple-system,system-ui,sans-serif;transition:background .2s,color .2s}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ============ 顶栏 ============ */
+.topbar{position:sticky;top:0;z-index:300;background:var(--topbar-bg);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1400px;margin:0 auto;padding:0 28px;height:60px;display:flex;align-items:center;gap:32px}
+.logo.tw{display:inline-block;text-decoration:none;white-space:nowrap;
+  color:var(--text);font-size:20px;font-weight:700;letter-spacing:-.012em;line-height:1.1;flex-shrink:0}
+.logo.tw b{color:var(--accent);font-weight:inherit}
+.nav{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+.nav a{font-size:13px;color:var(--text2);padding:8px 12px;border-radius:var(--radius);
+  transition:.15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.nav a:hover{color:var(--text);background:var(--surface2)}
+.nav a.on{color:var(--text);background:var(--surface2)}
+.nav .cnt{font-size:10.5px;color:var(--num)}
+.nav a.on .cnt{color:var(--accent-text)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.iconbtn{width:30px;height:30px;display:grid;place-items:center;background:transparent;border:1px solid transparent;
+  border-radius:var(--radius);color:var(--text2);transition:.15s}
+.iconbtn:hover{color:var(--text);border-color:var(--line);background:var(--surface2)}
+.btn-login{padding:7px 16px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);
+  border:none;font-size:13px;transition:.15s}
+.btn-login:hover{background:var(--accent-hover)}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:none;
+  font-size:11px;font-weight:600;display:grid;place-items:center}
+
+/* ============ 主体 ============ */
+.wrap{max-width:1400px;margin:0 auto;padding:38px 28px 90px}
+
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px;flex-wrap:wrap}
+.kicker{font-size:10.5px;letter-spacing:.24em;color:var(--accent);margin-bottom:10px}
+.ph h1{font-size:30px;font-weight:500;letter-spacing:-.022em;line-height:1.2}
+.ph p{font-size:12.5px;color:var(--text2);margin-top:9px;max-width:60ch;line-height:1.85}
+.ph-right{text-align:right;font-size:11px;color:var(--text3);line-height:1.9;flex-shrink:0}
+.ph-right b{display:block;font-size:26px;font-weight:500;color:var(--text);letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;margin-bottom:2px}
+
+/* ---- 合集卡片 ---- */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 22px;align-items:start}
+.ccard{display:block;text-decoration:none;color:inherit;cursor:pointer;border:none;background:none;
+  text-align:left;padding:0;width:100%}
+.ccard .cthumb{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:var(--surface2);
+  border:1px solid var(--line);transition:border-color .2s}
+.ccard:hover .cthumb{border-color:var(--line2)}
+.ccard .cthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:transform .55s cubic-bezier(.2,0,.2,1)}
+.ccard:hover .cthumb img{transform:scale(1.03)}
+.ccard .cthumb .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--text3);
+  font-size:11.5px;letter-spacing:.1em}
+/* 件数角标压在封面右下，读起来像「这一包里有几张」 */
+.ccard .cnum{position:absolute;right:9px;bottom:9px;font-size:10.5px;letter-spacing:.04em;
+  padding:3px 8px;border-radius:2px;background:rgba(10,10,12,.68);backdrop-filter:blur(8px);
+  color:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+html[data-theme="light"] .ccard .cnum{background:rgba(255,255,255,.9);color:#4B4540;border-color:rgba(0,0,0,.07)}
+
+.ccard .cbody{padding-top:12px}
+.ccard .ct{font-size:15px;font-weight:500;letter-spacing:-.008em;display:flex;align-items:baseline;gap:8px}
+.ccard .ct .ar{margin-left:auto;color:var(--text3);font-size:12px;transition:.15s}
+.ccard:hover .ct .ar{color:var(--accent);transform:translateX(2px)}
+.ccard .cd{font-size:12px;color:var(--text2);line-height:1.75;margin-top:5px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ccard .ctags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.ccard .ctags span{font-size:10.5px;color:var(--text3);border:1px solid var(--line);padding:1px 7px;border-radius:2px}
+
+/* ---- 合集内部：素材网格 ----
+   跟各板块的排布保持一致：列式瀑布流 + 按素材真实宽高给比例。
+   以前这里写死 aspect-ratio:4/5 配 object-fit:cover，
+   竖图被拉成 4:5、横图被裁掉两边，看起来都变形了。 */
+.backbar{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text2);
+  background:none;border:1px solid var(--line);padding:6px 12px;border-radius:var(--radius);transition:.15s}
+.back:hover{color:var(--text);border-color:var(--line2);background:var(--surface2)}
+
+/* ---- 选合集封面：合集内部的入口 + 弹层 ---- */
+.covbtn{margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-family:inherit;
+  font-size:11.5px;color:var(--text2);background:none;border:1px solid var(--line);
+  padding:6px 12px;border-radius:var(--radius);cursor:pointer;transition:.15s}
+.covbtn:hover{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.covbtn.done{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.cov{position:fixed;inset:0;z-index:9000;display:none;place-items:center;padding:24px;
+  background:rgba(8,8,10,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cov.on{display:grid}
+.cov-box{width:min(740px,100%);max-height:min(84vh,720px);display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--line2);border-radius:8px;overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.cov-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.cov-h b{font-size:13px;font-weight:500}
+.cov-h .sub{font-size:11px;color:var(--text3)}
+.cov-x{margin-left:auto;width:26px;height:26px;border:none;border-radius:4px;background:none;
+  color:var(--text3);cursor:pointer;display:grid;place-items:center;transition:.15s}
+.cov-x:hover{background:var(--surface2);color:var(--text)}
+.cov-b{padding:14px 16px;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.cov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cov-cell{position:relative;aspect-ratio:1;border-radius:5px;overflow:hidden;padding:0;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface2);transition:.15s;font-family:inherit}
+.cov-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cov-cell:hover{border-color:var(--line2)}
+.cov-cell.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.cov-cell.on::after{content:"✓";position:absolute;right:4px;bottom:4px;width:16px;height:16px;
+  border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:10px;
+  display:grid;place-items:center;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cov-cell.auto{display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:11px;line-height:1.5;color:var(--text3);border-style:dashed}
+.cov-cell.auto.on{color:var(--accent);border-style:solid;background:var(--accent-soft)}
+.cov-cell.auto.on::after{display:none}
+.cov-f{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}
+.cov-msg{flex:1;min-width:0;font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cov-msg.bad{color:var(--bad)}
+.cov-btn{padding:7px 16px;border-radius:5px;border:1px solid var(--line);background:var(--surface2);
+  color:var(--text2);font-family:inherit;font-size:12px;cursor:pointer;transition:.15s}
+.cov-btn:hover{color:var(--text);border-color:var(--line2)}
+.cov-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cov-btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.cov-btn:disabled{opacity:.55;cursor:default}
+.wrap .agrid{display:flex;align-items:flex-start;gap:16px}
+.agcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:18px}
+.acard{display:block;text-decoration:none;color:inherit}
+.acard .athumb{position:relative;overflow:hidden;border-radius:3px;background:var(--surface2);
+  border:1px solid var(--line);transition:border-color .2s}
+.acard:hover .athumb{border-color:var(--line2)}
+/* 有宽高：容器按真实比例留位，图片铺满正好不裁 */
+.acard .athumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:transform .5s cubic-bezier(.2,0,.2,1)}
+/* 没有宽高：让图片自己撑开高度，宁可高度不齐也不要裁图 */
+.acard .athumb.nat img{position:static;height:auto}
+.acard:hover .athumb img{transform:scale(1.03)}
+.acard .atitle{font-size:12.5px;color:var(--text2);margin-top:8px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.state{font-size:12.5px;color:var(--text3);padding:40px 0;text-align:center}
+
+.foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--text3);flex-wrap:wrap}
+.foot a{color:var(--text2)}
+.foot a:hover{color:var(--accent-text)}
+
+@media(max-width:860px){
+  .topbar-in{padding:0 16px;gap:14px;height:56px}
+  .nav a{padding:7px 9px;font-size:12.5px}
+  .wrap{padding:24px 16px 70px}
+  .ph h1{font-size:24px}
+  .ph-right{display:none}
+  .cgrid{grid-template-columns:1fr;gap:22px}
+  .wrap .agrid{gap:12px}
+  .agcol{gap:14px}
+}
+</style>
+<link rel="stylesheet" href="./nav-mobile.css">
+<link rel="stylesheet" href="./nav-more.css">
+<script src="./nav-mobile.js" defer></script>
+<link rel="stylesheet" href="./site-foot.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo tw" href="./A3-顶部导航+完整筛选框.html">July <b>LIB</b></a>
+    <nav class="nav">
+      <a href="./A1-首页-V3.html">首页</a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=outfit">服设<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=oc">OC 资产<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=illust">插画<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=other">其他<span class="cnt">0</span></a>
+      <a href="./A12-合集.html" class="on">合集<span class="cnt" id="navCollCnt">0</span></a>
+      <a href="./A10-交流区.html">交流区</a>
+      <a href="./A13-取色器.html">取色器</a>
+      <div class="nav-more">
+        <button class="nav-more-btn" type="button" aria-haspopup="true">更多</button>
+        <div class="nav-more-menu">
+          <a href="./A3-顶部导航+完整筛选框.html?m=wall">壁纸<span class="cnt">0</span></a>
+          <a href="./A3-顶部导航+完整筛选框.html?m=arch">建筑装修<span class="cnt">0</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="topbar-right">
+      <a class="btn-login" href="./A6-登录.html">登录</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 合集列表 ============ -->
+  <section id="viewList">
+    <div class="ph">
+      <div>
+        <div class="kicker">COLLECTIONS</div>
+        <h1>合集</h1>
+      </div>
+      <div class="ph-right"><b id="collCount">—</b>个合集</div>
+    </div>
+    <div class="cgrid" id="collGrid"></div>
+    <p class="state" id="collEmpty" style="display:none">还没有合集。管理员可以在后台建合集，或在素材详情页把图加进来。</p>
+  </section>
+
+  <!-- ============ 单个合集内部 ============ -->
+  <section id="viewOne" style="display:none">
+    <div class="backbar">
+      <button class="back" onclick="backToList()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg>
+        全部合集
+      </button>
+    </div>
+    <div class="ph">
+      <div>
+        <div class="kicker">COLLECTION</div>
+        <h1 id="oneTitle">—</h1>
+        <p id="oneDesc"></p>
+        <!-- 只有能管素材的账号（编辑/超管）看得到：在合集里直接换封面 -->
+        <button class="covbtn" id="covBtn" hidden onclick="openCovPicker()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l4.5-4.5 3 3L15 9l6 6"/></svg>
+          选择合集封面
+        </button>
+      </div>
+      <div class="ph-right"><b id="oneCount">—</b>件素材</div>
+    </div>
+    <div class="agrid" id="assetGrid"></div>
+    <p class="state" id="assetEmpty" style="display:none">这个合集还是空的。</p>
+  </section>
+
+  <div class="foot">
+    <span>July LIB · 素材与授权</span>
+    <span><a href="./A3-顶部导航+完整筛选框.html">去图库</a> · <a href="./A1-首页-V3.html">回首页</a></span>
+  </div>
+
+</main>
+
+<!-- ============ 选合集封面（入口只在合集内部、且有素材管理权限时出现） ============ -->
+<div class="cov" id="covModal" onclick="if(event.target===this)closeCovPicker()">
+  <div class="cov-box" role="dialog" aria-modal="true" aria-label="选择合集封面">
+    <div class="cov-h">
+      <b>选择合集封面</b>
+      <span class="sub" id="covHint">点一张图，再保存</span>
+      <button class="cov-x" onclick="closeCovPicker()" title="关闭（Esc）" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="cov-b"><div class="cov-grid" id="covGrid"></div></div>
+    <div class="cov-f">
+      <span class="cov-msg" id="covMsg"></span>
+      <button class="cov-btn" onclick="closeCovPicker()">取消</button>
+      <button class="cov-btn pri" id="covSave" onclick="saveCover()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="./auth.js"></script>
+<script src="./assets-api.js"></script>
+<script src="./license.js"></script>
+<script src="./license-guide.js"></script>
+<script>
+/* ============================================================
+   合集页
+   ------------------------------------------------------------
+   数据：GET /api/collections → { collections:[{name,desc,count,ids,cover}] }
+   素材：直接用 assets-api.js 已经拉好的 window.LIB_ASSETS，
+        按 ids 过滤即可 —— 不再为每个合集单独请求一次。
+   去重：服务端保证 ids 里不重复；这里再用 Set 兜一层，
+        防止前端拼接时把同一张图渲染两次。
+   ============================================================ */
+var COLLS = [];
+var CUR = '';          /* 当前打开的合集名，空 = 列表视图 */
+
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+
+function assetById(id){
+  var list = window.LIB_ASSETS || [];
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+
+/* 合集封面：服务端按「合集编辑里手选的封面」给 coverThumb（600px），
+   没选封面时它就是最新一张的缩略图；再没有才用成员里第一张有图的顶上 */
+function coverOf(c){
+  if (c.coverThumb) return c.coverThumb;
+  if (c.cover) return c.cover;
+  for (var i = 0; i < (c.ids || []).length; i++){
+    var a = assetById(c.ids[i]);
+    if (a && (a.imgT || a.img)) return a.imgT || a.img;
+  }
+  return '';
+}
+
+function paintList(){
+  var grid = document.getElementById('collGrid');
+  var cnt = document.getElementById('collCount');
+  var empty = document.getElementById('collEmpty');
+  if (!grid) return;
+
+  /* 空合集不往访客眼前摆 —— 点进去一片空白比不显示更差 */
+  var list = COLLS.filter(function(c){ return (c.ids || []).length > 0; });
+  list.sort(function(a, b){ return (b.ids.length - a.ids.length) || a.name.localeCompare(b.name); });
+
+  if (cnt) cnt.textContent = list.length;
+  var navc = document.getElementById('navCollCnt');
+  if (navc) navc.textContent = list.length;
+
+  if (!list.length){
+    grid.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  grid.innerHTML = list.map(function(c){
+    var cv = coverOf(c);
+    return '<button class="ccard" onclick="openOne(\'' + esc(c.name).replace(/'/g, "\\'") + '\')">'
+      + '<div class="cthumb">'
+      +   (cv ? '<img src="' + esc(cv) + '" alt="' + esc(c.name) + '" loading="lazy" decoding="async">'
+            : '<div class="empty">暂无预览</div>')
+      +   '<span class="cnum">' + c.ids.length + ' 件</span>'
+      + '</div>'
+      + '<div class="cbody">'
+      +   '<div class="ct">' + esc(c.name) + '<span class="ar">→</span></div>'
+      +   (c.desc ? '<div class="cd">' + esc(c.desc) + '</div>' : '')
+      + '</div></button>';
+  }).join('');
+}
+
+function openOne(name){
+  CUR = name;
+  var c = COLLS.filter(function(x){ return x.name === name; })[0];
+  if (!c) return;
+
+  document.getElementById('viewList').style.display = 'none';
+  document.getElementById('viewOne').style.display = 'block';
+  document.getElementById('oneTitle').textContent = c.name;
+  document.getElementById('oneDesc').textContent = c.desc || '';
+  paintCovBtn();                       /* 有素材管理权限才放出「选择合集封面」 */
+  history.replaceState(null, '', '?name=' + encodeURIComponent(name));
+
+  var ids = Array.from(new Set(c.ids || []));
+  var grid = document.getElementById('assetGrid');
+  var empty = document.getElementById('assetEmpty');
+
+  /* 按 ids 取素材，同时用 Set 挡住重复 id（同一张图只渲染一次） */
+  var seen = new Set();
+  var items = [];
+  ids.forEach(function(id){
+    if (seen.has(id)) return;      /* 一个合集里不允许出现重复素材 */
+    seen.add(id);
+    var a = assetById(id);
+    if (a) items.push(a);
+  });
+
+  document.getElementById('oneCount').textContent = items.length;
+  if (empty) empty.style.display = items.length ? 'none' : 'block';
+
+  paintAssetGrid(items);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- 素材网格：列式瀑布流 ----------
+   和图库各板块同一套排法：按「当前最矮的列」分桶，DOM 顺序从左到右、
+   再往下，所以合集里 01 → 02 → 03 的序号是沿着行读的，不会像 CSS
+   columns 那样先填满第一列再跳第二列。
+
+   比例用素材自己的宽高（a.w / a.h）算，容器按原比例留位，
+   图片铺满即完整呈现 —— 横图不再被裁成竖的，竖图也不会被压扁。 */
+function gridCols(el){
+  var w = el.clientWidth || window.innerWidth - 60;
+  var min = window.innerWidth <= 860 ? 132 : 205;   /* 单卡最小宽度 */
+  var gap = 16;
+  var n = Math.floor((w + gap) / (min + gap));
+  return Math.max(2, Math.min(6, n));
+}
+
+function assetCardHtml(a){
+  var img = a.imgT || a.img;
+  var ar = (a.w && a.h)
+    ? ' style="aspect-ratio:' + a.w + ' / ' + a.h + '"'
+    : '';
+  /* 带上合集名：详情页据此把「上一张/下一张」限定在这个合集内，
+     而不是跳到同板块的相邻作品 —— 从合集点进来，翻页就该留在合集里。 */
+  var href = './A4-资源详情页.html?id=' + encodeURIComponent(a.id)
+    + (CUR ? '&col=' + encodeURIComponent(CUR) : '');
+  return '<a class="acard" href="' + href + '">'
+    + '<div class="athumb' + (ar ? '' : ' nat') + '"' + ar + '>'
+    +   (img ? '<img src="' + esc(img) + '" alt="' + esc(a.t) + '" loading="lazy" decoding="async">' : '')
+    + '</div>'
+    + '<div class="atitle">' + esc(a.t) + '</div></a>';
+}
+
+var AG_ITEMS = [];      /* 当前合集的素材，窗口变化时用它重排 */
+
+function paintAssetGrid(items){
+  var g = document.getElementById('assetGrid');
+  if (!g) return;
+  AG_ITEMS = items || AG_ITEMS;
+
+  var n = gridCols(g);
+  var buckets = [];
+  for (var i = 0; i < n; i++) buckets.push([]);
+  AG_ITEMS.forEach(function(a, i){ buckets[i % n].push(a); });
+
+  g.innerHTML = buckets.map(function(){ return '<div class="agcol"></div>'; }).join('');
+  var cols = g.querySelectorAll('.agcol');
+  buckets.forEach(function(b, ci){
+    if (cols[ci]) cols[ci].innerHTML = b.map(assetCardHtml).join('');
+  });
+}
+
+/* 列数变了就重排 —— 分桶是按列数算的，不重排会一直用旧列数 */
+var AG_T = null;
+window.addEventListener('resize', function(){
+  if (!AG_ITEMS.length) return;
+  clearTimeout(AG_T);
+  AG_T = setTimeout(function(){ paintAssetGrid(); }, 160);
+});
+
+/* ============================================================
+   选合集封面（合集内部）
+   ------------------------------------------------------------
+   入口只给能管素材的账号（asset.upload，即编辑与超管）；服务端
+   POST /api/series/update 还会再校验一次，前端藏起来不是安全边界。
+   候选只列这个合集的成员，选完立刻生效 —— 列表卡片、后台合集卡
+   共用同一个 coverAssetId，不各存一份，避免两边对不上。
+   ============================================================ */
+var CVPICK = '';        /* 弹层里暂选的封面 id，空 = 自动取最新 */
+var CV_SAVING = false;
+
+function canPickCover(){
+  return !!(window.LibAuth && LibAuth.can && LibAuth.can('asset.upload'));
+}
+
+function paintCovBtn(){
+  var b = document.getElementById('covBtn');
+  if (b) b.hidden = !canPickCover();
+}
+
+function curColl(){
+  return COLLS.filter(function(x){ return x.name === CUR; })[0] || null;
+}
+
+function openCovPicker(){
+  var c = curColl();
+  if (!c || !canPickCover()) return;
+  var m = document.getElementById('covModal');
+  if (!m) return;
+
+  CVPICK = c.coverAssetId || '';
+  paintCovGrid();
+
+  var msg = document.getElementById('covMsg');
+  if (msg) { msg.className = 'cov-msg'; msg.textContent = ''; }
+  var hint = document.getElementById('covHint');
+  if (hint) hint.textContent = '共 ' + (c.ids || []).length + ' 件，点一张再保存';
+
+  m.classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCovPicker(){
+  var m = document.getElementById('covModal');
+  if (!m || !m.classList.contains('on')) return;
+  m.classList.remove('on');
+  document.body.style.overflow = '';
+  CV_SAVING = false;
+  var b = document.getElementById('covSave');
+  if (b) { b.disabled = false; b.textContent = '保存'; }
+}
+
+function paintCovGrid(){
+  var g = document.getElementById('covGrid');
+  var c = curColl();
+  if (!g || !c) return;
+
+  var items = (c.ids || []).map(assetById).filter(Boolean);
+
+  var html = '<button type="button" class="cov-cell auto' + (CVPICK ? '' : ' on') + '"'
+    + ' title="不指定，用合集里最新上传的一张" onclick="pickCov(\'\')">自动<br>用最新</button>';
+
+  items.forEach(function(a){
+    var src = a.imgT || a.img || '';
+    if (!src) return;
+    html += '<button type="button" class="cov-cell' + (a.id === CVPICK ? ' on' : '') + '"'
+      + ' title="' + esc(a.t || '') + '" onclick="pickCov(\'' + esc(a.id) + '\')">'
+      + '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>';
+  });
+
+  g.innerHTML = html;
+}
+
+function pickCov(id){
+  CVPICK = id || '';
+  paintCovGrid();
+}
+
+function saveCover(){
+  if (CV_SAVING) return;
+  var c = curColl();
+  if (!c || !window.LibAuth) return;
+
+  var msg = document.getElementById('covMsg');
+  var btn = document.getElementById('covSave');
+  CV_SAVING = true;
+  if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+  if (msg) { msg.className = 'cov-msg'; msg.textContent = ''; }
+
+  LibAuth.API('/series/update', { name: c.name, coverAssetId: CVPICK }).then(function(d){
+    var s = (d && d.series) || null;
+    /* 用服务端回的那份覆盖本地：万一这张图刚好被移出合集，它会回退成最新一张 */
+    if (s) {
+      c.cover = s.cover || '';
+      c.coverThumb = s.coverThumb || '';
+      c.coverAssetId = s.coverAssetId || '';
+    }
+    CV_SAVING = false;
+    closeCovPicker();
+    paintList();          /* 回列表时卡片封面已经是新的 */
+    flashCovBtn();
+  }).catch(function(e){
+    CV_SAVING = false;
+    if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+    if (msg) {
+      msg.className = 'cov-msg bad';
+      msg.textContent = e && e.code === 'not_member' ? '这张图已经不在这个合集里了'
+        : e && e.code === 'forbidden' ? '没有权限修改这个合集'
+        : '保存失败，稍后再试';
+    }
+  });
+}
+
+function flashCovBtn(){
+  var b = document.getElementById('covBtn');
+  if (!b) return;
+  if (!b.getAttribute('data-txt')) b.setAttribute('data-txt', b.innerHTML);
+  b.classList.add('done');
+  b.innerHTML = '✓ 封面已更新';
+  setTimeout(function(){
+    b.classList.remove('done');
+    b.innerHTML = b.getAttribute('data-txt');
+  }, 1800);
+}
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') closeCovPicker();
+});
+document.addEventListener('lib-auth', paintCovBtn);
+if (window.LibAuth && LibAuth.ready) LibAuth.ready.then(paintCovBtn);
+
+function backToList(){
+  CUR = '';
+  AG_ITEMS = [];
+  document.getElementById('viewOne').style.display = 'none';
+  document.getElementById('viewList').style.display = 'block';
+  history.replaceState(null, '', location.pathname);
+}
+
+/* 深链：?name=xxx 直接进某个合集 */
+function deepLink(){
+  var m = /[?&]name=([^&]+)/.exec(location.search || '');
+  if (!m) return;
+  var n = decodeURIComponent(m[1]);
+  if (COLLS.some(function(c){ return c.name === n; })) openOne(n);
+}
+
+function loadCollections(){
+  return fetch('/api/collections', { credentials:'same-origin', cache:'no-store',
+    headers:{ 'Accept':'application/json' } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      COLLS = (d && d.collections) || [];
+      paintList();
+      deepLink();
+    })
+    .catch(function(){
+      /* 离线也要给个交代，别留一片空白 */
+      var grid = document.getElementById('collGrid');
+      if (grid) grid.innerHTML = '<p class="state">合集加载失败，稍后重试。</p>';
+    });
+}
+
+/* 素材数据由 assets-api.js 提供，但它只负责「拿到数据」，
+   不会自己跑 —— 页面得主动叫一次 LibAssets.load()。
+   合集封面和内部网格都靠 window.LIB_ASSETS，所以先把它拉回来。 */
+var _collReady = false, _assetReady = false;
+function tryPaint(){
+  if (!(_collReady && _assetReady)) return;
+  if (CUR) openOne(CUR);      /* 已经在某个合集里：素材晚到时补画一次 */
+  else paintList();
+}
+document.addEventListener('DOMContentLoaded', function(){
+  loadCollections().then(function(){ _collReady = true; tryPaint(); });
+
+  /* 标题右边的「版权使用说明」入口 */
+  if (window.LibLicenseGuide) LibLicenseGuide.mount('#viewList .ph h1');
+
+  if (window.LibAssets && LibAssets.load){
+    LibAssets.load().then(function(){ _assetReady = true; tryPaint(); },
+                           function(){ _assetReady = true; tryPaint(); });
+  } else {
+    _assetReady = true;
+  }
+});
+</script>
+<footer class="sfoot">
+  <div class="sfoot-in">
+    <b>July LIB</b>
+    <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+    <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+    <a href="./A12-合集.html">合集</a>
+    <a href="./A10-交流区.html">交流区</a>
+    <a href="./A1-首页-V3.html#license">授权说明</a>
+    <span class="sp"></span>
+    <a href="mailto:contact@example.com">contact@example.com</a>
+    <a href="./A10-交流区.html">B站 / 微信</a>
+    <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+  </div>
+</footer>
+</body>
+</html>

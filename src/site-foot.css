@@ -1,0 +1,72 @@
+/* ============================================================
+   site-foot.css — 全站统一页脚（2026-12-16）
+   ------------------------------------------------------------
+   解决的问题：原来只有首页底部有一行小字；资源库 / 详情 /
+   搜索 / 交流区 / 我的 / 消息 / 合集 都没有固定入口——
+   授权说明、联系方式、ICP 备案号在这些页面找不到。
+   备案号是硬性要求（大陆访问站点页脚须展示并链接工信部）。
+
+   用法：各页在 head 里引入本文件，body 末尾放：
+
+   <footer class="sfoot">
+     <div class="sfoot-in">
+       <b>July LIB</b>
+       <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+       <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+       <a href="./A12-合集.html">合集</a>
+       <a href="./A10-交流区.html">交流区</a>
+       <a href="./A1-首页-V3.html#license">授权说明</a>
+       <span class="sp"></span>
+       <a href="mailto:contact@example.com">contact@example.com</a>
+       <a href="./A10-交流区.html">B站 / 微信</a>
+       <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+     </div>
+   </footer>
+
+   颜色全部走各页既有的 CSS 变量（带兜底值），深/浅主题自动跟随。
+   ============================================================ */
+.sfoot{
+  margin:0;
+  border-top:1px solid var(--line,#26262E);
+  color:var(--text3,#5C5B5E);
+  font-size:11.5px;
+  line-height:1.9;
+  letter-spacing:.01em;
+  background:transparent;
+}
+.sfoot-in{
+  max-width:1180px;
+  margin:0 auto;
+  padding:18px 28px 26px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 16px;
+}
+.sfoot b{
+  color:var(--text2,#8E8D8F);
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.02em;
+}
+.sfoot .tag{color:var(--text3,#5C5B5E)}
+.sfoot a{
+  color:var(--text2,#8E8D8F);
+  text-decoration:none;
+  transition:color .15s;
+}
+.sfoot a:hover{color:var(--accent-text,#FF8A5F)}
+.sfoot a:focus-visible{outline:2px solid var(--accent,#FF5C28);outline-offset:2px;border-radius:2px}
+.sfoot .sp{flex:1 1 auto}
+.sfoot .icp{color:var(--text3,#5C5B5E)}
+
+/* 首页：页脚在 .home（已有左右 padding）里，去掉重复内缩对齐正文 */
+.home .sfoot-in{padding-left:0;padding-right:0;max-width:none}
+
+@media (max-width:560px){
+  .sfoot-in{padding:16px 20px 24px;font-size:11px;gap:4px 12px}
+  .sfoot .tag{display:none}
+  .sfoot .sp{display:none}
+  .sfoot .icp{flex:0 0 100%}
+  .home .sfoot-in{padding-left:0;padding-right:0}
+}

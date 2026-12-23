@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<script src="./theme.js"></script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的 · YT LIB</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;--surface3:#1E1E24;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;--num:var(--text3);
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;
+--accent-line:#FF5C2844;--accent-text:#FF8A5F;--accent-dim:#FF5C2866;
+--on-accent:#fff;--topbar-bg:rgba(10,10,12,.9);
+--radius:4px;
+--ov-grad:linear-gradient(to top,rgba(8,8,10,.9) 0%,rgba(8,8,10,.25) 40%,transparent 66%);
+--badge-bg:rgba(10,10,12,.75);--badge-text:rgba(255,255,255,.92);--badge-line:rgba(255,255,255,.1);
+}
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;--surface3:#E8E4DD;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;--num:#6F889C;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;
+--accent-line:#5F7A9133;--accent-text:#49657C;--accent-dim:#5F7A9166;
+--on-accent:#fff;--topbar-bg:rgba(250,248,245,.92);
+--ov-grad:linear-gradient(to top,rgba(255,255,255,.97) 0%,rgba(255,255,255,.55) 42%,transparent 70%);
+--badge-bg:rgba(255,255,255,.86);--badge-text:#4B4540;--badge-line:rgba(0,0,0,.07);
+}
+
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--bg);color:var(--text);font-size:13px;line-height:1.6;
+  font-family:"Helvetica Neue","PingFang SC",-apple-system,system-ui,sans-serif;transition:background .2s,color .2s}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ============ 顶栏 ============ */
+.topbar{position:sticky;top:0;z-index:300;background:var(--topbar-bg);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:none;margin:0;padding:0 28px;height:60px;display:flex;align-items:center;gap:32px}
+.logo{font-size:14px;font-weight:600;letter-spacing:.2em;flex-shrink:0;display:inline-flex;align-items:center;gap:7px}
+/* ---- Logo 词标 ---- */
+.logo.tw,.v-logo.tw{display:inline-block;text-decoration:none;white-space:nowrap;
+  color:var(--text);font-size:20px;font-weight:700;letter-spacing:-.012em;line-height:1.1}
+.logo.tw b,.v-logo.tw b{color:var(--accent);font-weight:inherit}
+.nav{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+.nav a{font-size:13px;color:var(--text2);padding:8px 12px;border-radius:var(--radius);
+  transition:.15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.nav a:hover{color:var(--text);background:var(--surface2)}
+.nav .cnt{font-size:10.5px;color:var(--num)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.iconbtn{width:30px;height:30px;display:grid;place-items:center;background:transparent;border:1px solid transparent;
+  border-radius:var(--radius);color:var(--text2);transition:.15s}
+.iconbtn:hover{color:var(--text);border-color:var(--line);background:var(--surface2)}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:none;
+  font-size:11px;font-weight:600;display:grid;place-items:center;cursor:pointer;transition:.16s}
+.uav:hover{background:var(--accent-hover)}
+.uavwrap{position:relative;display:flex;align-items:center}
+.umenu{position:absolute;top:calc(100% + 14px);right:0;width:208px;background:var(--surface);
+  border:1px solid var(--line2);border-radius:6px;padding:6px;z-index:420;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(-6px) scale(.98);
+  pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+html[data-theme="light"] .umenu{box-shadow:0 14px 36px rgba(90,78,66,.16)}
+.umenu.open{opacity:1;transform:none;pointer-events:auto}
+.um-head{padding:7px 9px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.um-head b{display:block;font-size:12.5px;font-weight:500}
+.um-head em{display:block;font-style:normal;font-size:10.5px;color:var(--text3);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu a,.umenu button{display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:none;border:none;color:var(--text2);font-family:inherit;font-size:12.5px;
+  padding:8px 9px;border-radius:4px;text-align:left;cursor:pointer;transition:.14s;text-decoration:none}
+.umenu a:hover,.umenu button:hover{background:var(--surface2);color:var(--text)}
+.um-admin{color:var(--accent-text)!important}
+.um-admin:hover{background:var(--accent-soft)!important}
+.um-admin span{color:var(--accent-dim);font-size:11px}
+.um-sep{height:1px;background:var(--line);margin:5px 0}
+
+/* ---------- 个人资料 ---------- */
+.profile{display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:start;max-width:720px}
+.pf-av{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.pf-av .big{width:96px;height:96px;border-radius:50%;background:var(--accent);color:var(--on-accent);
+  display:grid;place-items:center;font-size:30px;font-weight:600;background-size:cover;background-position:center;cursor:pointer}
+.pf-hint{font-size:11px;color:var(--text3);line-height:1.6;margin:0}
+.pf-fields .fld{margin-bottom:14px}
+.pf-fields label{display:block;font-size:11.5px;color:var(--text3);margin-bottom:6px}
+.pf-fields .hint{font-size:11px;color:var(--text3);margin-top:5px;line-height:1.6}
+.pf-fields .inp,.pf-fields .ta{width:100%;background:var(--surface2);border:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-size:13px;padding:8px 11px;border-radius:var(--radius);outline:none;transition:.15s}
+.pf-fields .inp:focus,.pf-fields .ta:focus{border-color:var(--accent-line);background:var(--surface)}
+.pf-fields .ta{resize:vertical;min-height:76px;line-height:1.7}
+.pf-fields .inp[disabled]{opacity:.6;cursor:not-allowed}
+.pf-acts{display:flex;align-items:center;gap:10px;margin-top:6px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent)}
+.pf-msg{font-size:11.5px;color:var(--ok, #5DCAA5)}
+@media(max-width:720px){.profile{grid-template-columns:1fr;gap:18px}}
+
+/* ============ 主体 ============ */
+.wrap{max-width:none;margin:0;padding:34px 28px 90px}
+
+/* 个人信息 */
+.me{display:flex;align-items:center;gap:18px;padding-bottom:24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.me .big{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--on-accent);
+  display:grid;place-items:center;font-size:19px;font-weight:600;letter-spacing:.02em;flex:0 0 56px}
+.me .info{flex:1;min-width:180px}
+.me .info b{font-size:17px;font-weight:500;letter-spacing:-.01em}
+.me .info p{font-size:11.5px;color:var(--text3);margin-top:3px}
+/* 会员编号徽标：跟在昵称右边（000001 固定是超管，用强调色），只读展示 */
+.me .info .me-no{display:inline-block;margin-left:9px;padding:1px 8px;border:1px solid var(--line2);border-radius:999px;
+  background:var(--surface2);font-size:10.5px;line-height:1.55;color:var(--text2);vertical-align:3px;
+  font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+.me .info .me-no.first{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-text)}
+.me .stats{display:flex;gap:26px;margin-left:auto}
+.me .stats div{text-align:right}
+.me .stats b{display:block;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.me .stats span{font-size:10.5px;color:var(--text3)}
+.me .acts{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:transparent;
+  color:var(--text2);font-size:12px;padding:7px 13px;border-radius:var(--radius);transition:.15s;white-space:nowrap}
+.btn:hover{color:var(--text);border-color:var(--text3)}
+.btn svg{width:13px;height:13px}
+
+/* Tabs */
+.tabs{display:flex;gap:26px;margin:22px 0 20px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:none;color:var(--text3);font-size:13px;padding:0 0 11px;
+  position:relative;transition:.15s;display:flex;align-items:center;gap:6px}
+.tabs button:hover{color:var(--text2)}
+.tabs button.on{color:var(--text)}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.tabs .n{font-size:11px;color:var(--num);font-variant-numeric:tabular-nums}
+.tabs button.on .n{color:var(--accent-text)}
+
+.pane{display:none}
+.pane.on{display:block;animation:fade .22s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 缩略图色板（与首页同一套） */
+.img.g1{background:linear-gradient(150deg,#2B2438,#4A3A55 45%,#8C6E7A)}
+.img.g2{background:linear-gradient(160deg,#241E2E,#3E2F44 50%,#6A4C5C)}
+.img.g3{background:linear-gradient(155deg,#2A2C30,#43474F 50%,#6E747E)}
+.img.g4{background:linear-gradient(150deg,#3A2A22,#6B4E3D 45%,#B08B6E)}
+.img.g5{background:linear-gradient(160deg,#241E2E,#4E3A48 50%,#6A4C5C)}
+.img.g6{background:linear-gradient(160deg,#101A2B,#1E3A5F 40%,#3D6E8C)}
+.img.g7{background:linear-gradient(155deg,#2E3326,#4C563A 45%,#8A9B6C)}
+.img.g8{background:linear-gradient(150deg,#1E2A2E,#35504E 45%,#7E9B8E)}
+html[data-theme="light"] .img.g1{background:linear-gradient(150deg,#EBE3EA,#D3C4D0 48%,#B7A2B2)}
+html[data-theme="light"] .img.g2{background:linear-gradient(160deg,#E9E0E5,#D0C1CA 50%,#B5A2AD)}
+html[data-theme="light"] .img.g3{background:linear-gradient(155deg,#E6E5E2,#CBCAC5 50%,#ABAAA4)}
+html[data-theme="light"] .img.g4{background:linear-gradient(150deg,#EFE2D7,#D9C2AE 48%,#C0A488)}
+html[data-theme="light"] .img.g5{background:linear-gradient(160deg,#EDE4EC,#CFBECB 50%,#B098A8)}
+html[data-theme="light"] .img.g6{background:linear-gradient(160deg,#DDE5EC,#B9CAD8 48%,#93AABB)}
+html[data-theme="light"] .img.g7{background:linear-gradient(155deg,#E4E9DC,#C7D2B7 48%,#A9B78F)}
+html[data-theme="light"] .img.g8{background:linear-gradient(150deg,#DCE7E4,#B8CCC7 48%,#95B0A9)}
+
+/* 收藏网格：和首页 / 搜索一致，圆角图 + 一行文字，无卡片外框 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-items:start}
+.card{position:relative;display:flex;flex-direction:column;background:transparent;border:0;
+  border-radius:0;overflow:visible;cursor:pointer}
+.thumb{position:relative;width:100%;flex:0 0 auto;aspect-ratio:4/5;overflow:hidden;background:var(--surface2);
+  border-radius:10px;transition:box-shadow .2s,filter .2s}
+.thumb img.img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .5s cubic-bezier(.2,0,.2,1)}
+.thumb .img{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,0,.2,1)}
+.card:hover .thumb{box-shadow:0 8px 26px rgba(0,0,0,.18);filter:brightness(.97)}
+.card:hover .thumb .img{transform:scale(1.03)}
+.thumb::after{content:"";position:absolute;inset:0;background:var(--ov-grad);opacity:0;transition:.24s;pointer-events:none}
+.card:hover .thumb::after{opacity:1}
+.unfav{position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:4px;
+  background:var(--badge-bg);backdrop-filter:blur(8px);border:1px solid var(--badge-line);color:var(--badge-text);
+  font-size:10.5px;padding:4px 8px;border-radius:3px;opacity:0;transition:.18s}
+.card:hover .unfav{opacity:1}
+.unfav:hover{color:var(--accent);border-color:var(--accent)}
+.badge{position:absolute;left:8px;top:8px;z-index:3;font-size:10px;letter-spacing:.04em;padding:2px 7px;
+  border-radius:2px;background:var(--badge-bg);color:var(--badge-text);border:1px solid var(--badge-line);backdrop-filter:blur(8px)}
+.body{padding:9px 2px 0}
+.meta{font-size:10.5px;color:var(--text3);letter-spacing:.03em;margin-bottom:4px}
+.tt{font-size:13px;line-height:1.45;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden}
+
+
+/* 下载记录空态 */
+.dt-empty{display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:46px 12px;color:var(--text3);font-size:12px}
+
+
+/* 未登录时顶栏不显示头像 */
+body.is-guest .topbar .uav{display:none}
+
+/* 未登录门 */
+.guest-gate{display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:110px 20px;text-align:center}
+body.is-guest .guest-gate{display:flex}
+body.is-guest .me,body.is-guest .tabs,body.is-guest .pane{display:none}
+.guest-gate .gg-ic{width:48px;height:48px;border:1px solid var(--line2);border-radius:50%;
+  display:grid;place-items:center;color:var(--text3);margin-bottom:20px}
+.guest-gate h2{font-size:15px;font-weight:500;color:var(--text2);margin:0 0 9px}
+.guest-gate p{font-size:12.5px;line-height:1.85;color:var(--text3);margin:0 0 22px;max-width:340px}
+.guest-gate a{display:inline-flex;align-items:center;height:34px;padding:0 16px;
+  border:1px solid var(--accent-line);border-radius:var(--radius);color:var(--accent-text);
+  font-size:12.5px;text-decoration:none;transition:.16s}
+.guest-gate a:hover{background:var(--accent-soft);transform:translateY(-1px)}
+
+/* 下载记录表 */
+.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.tb th{text-align:left;font-weight:400;font-size:10px;letter-spacing:.08em;color:var(--text3);
+  padding:10px 12px;border-bottom:1px solid var(--line);text-transform:uppercase;white-space:nowrap}
+.tb td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tb tbody tr:hover{background:var(--surface2)}
+.tb .t{color:var(--text3);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb .sz{font-size:11px;color:var(--text2);white-space:nowrap}
+.tb .act{text-align:right}
+.tb .act a{font-size:11.5px;color:var(--text3);transition:.15s}
+.tb .act a:hover{color:var(--accent-text)}
+.mini{display:flex;align-items:center;gap:10px;min-width:0}
+.mini .th{width:30px;height:38px;border-radius:2px;flex:0 0 auto;border:1px solid var(--line)}
+.mini .nm{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.mini .ms{font-size:10.5px;color:var(--text3);margin-top:1px}
+
+/* 空态 */
+.empty{text-align:center;padding:70px 20px;color:var(--text3)}
+.empty svg{width:34px;height:34px;stroke-width:1.2;opacity:.6;margin-bottom:14px}
+.empty b{display:block;font-size:13.5px;font-weight:400;color:var(--text2);margin-bottom:5px}
+.empty p{font-size:12px;line-height:1.85;max-width:360px;margin:0 auto 16px}
+.empty a{display:inline-block;border:1px solid var(--line2);color:var(--text2);font-size:12px;
+  padding:7px 15px;border-radius:var(--radius);transition:.15s}
+.empty a:hover{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:10.5px;color:var(--text3);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:860px){
+  .topbar-in{padding:0 16px;gap:14px;height:56px}
+  .nav a{padding:7px 9px;font-size:12.5px}
+  .wrap{padding:22px 16px 70px}
+  .me .stats{margin-left:0;width:100%;gap:20px}
+  .me .stats div{text-align:left}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .mini .nm{max-width:150px}
+}
+
+.big[data-avatar]{cursor:pointer;background-size:cover;background-position:center;transition:.15s}
+.me .big.has,.big.has{color:transparent!important;font-size:0!important;background-color:var(--surface2)}
+.uav.has{color:transparent;background-size:cover;background-position:center;font-size:0}
+.hidden{display:none!important}
+.name-inp{max-width:220px;font-family:inherit;font-size:15px;padding:4px 9px;margin-bottom:2px;
+  background:var(--surface2);border:1px solid var(--accent-line);color:var(--text);border-radius:4px;outline:none}
+/* ---- 头像裁切 ----
+   注意：这里原来还有一套 .pf-row / .pf-av / .pf-av-tip 的样式，
+   是早期「完善资料」页留下的，如今没有对应 DOM，且 .pf-av 会和
+   个人资料面板的列容器同名，导致那列被压成 84px 并裁掉按钮。
+   已删除。 */
+
+.crop-mask{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .16s}
+html[data-theme="light"] .crop-mask{background:rgba(48,44,40,.42)}
+.crop-mask.open{opacity:1;pointer-events:auto}
+.crop-box{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--line2);border-radius:8px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);transform:translateY(8px);transition:transform .16s}
+.crop-mask.open .crop-box{transform:none}
+.crop-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12.5px}
+.crop-h button{background:none;border:none;color:var(--text3);font-size:17px;cursor:pointer;line-height:1;padding:0 2px}
+.crop-h button:hover{color:var(--accent-text)}
+.crop-stage{display:grid;place-items:center;background:var(--surface2);padding:16px}
+.crop-stage canvas{display:block;cursor:grab;touch-action:none}
+.crop-stage canvas:active{cursor:grabbing}
+.crop-bar{padding:13px 16px 2px;display:flex;align-items:center;gap:10px}
+.crop-bar span{font-size:11px;color:var(--text3);flex:0 0 auto}
+.crop-bar input[type=range]{flex:1;accent-color:var(--accent)}
+.crop-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px 15px}
+.crop-f button{font-family:inherit;font-size:12px;padding:7px 16px;border-radius:4px;cursor:pointer;
+  border:1px solid var(--line2);background:transparent;color:var(--text2);transition:.15s}
+.crop-f button:hover{color:var(--text);border-color:var(--text3)}
+.crop-f button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.crop-f button.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-login{display:inline-flex;align-items:center;padding:7px 16px;border-radius:var(--radius);
+  background:var(--accent);color:var(--on-accent);border:none;font-size:13px;font-family:inherit;
+  cursor:pointer;transition:.16s;text-decoration:none}
+.btn-login:hover{background:var(--accent-hover)}
+</style>
+<link rel="stylesheet" href="./nav-mobile.css">
+<link rel="stylesheet" href="./nav-more.css">
+<script src="./nav-mobile.js" defer></script>
+<link rel="stylesheet" href="./site-foot.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo tw" href="./A3-顶部导航+完整筛选框.html">July <b>LIB</b></a>
+    <nav class="nav">
+      <a href="./A1-首页-V3.html">首页</a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=outfit">服设<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=oc">OC 资产<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=illust">插画<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=other">其他<span class="cnt">0</span></a>
+      <a href="./A12-合集.html">合集</a>
+      <a href="./A10-交流区.html">交流区</a>
+      <a href="./A13-取色器.html">取色器</a>
+      <div class="nav-more">
+        <button class="nav-more-btn" type="button" aria-haspopup="true">更多</button>
+        <div class="nav-more-menu">
+          <a href="./A3-顶部导航+完整筛选框.html?m=wall">壁纸<span class="cnt">0</span></a>
+          <a href="./A3-顶部导航+完整筛选框.html?m=arch">建筑装修<span class="cnt">0</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="topbar-right">
+      <a class="iconbtn" href="./A9-搜索结果.html" title="搜索"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+      <a class="btn-login" href="./A6-登录.html">登录</a>
+      <div class="uavwrap">
+        <button class="uav" id="uav" data-avatar onclick="toggleUserMenu(event)" title="我的账号">JY</button>
+        <div class="umenu" id="umenu">
+          <div class="um-head"><b id="umName">—</b><em id="umMail">—</em></div>
+          <a href="./A11-我的消息.html" title="别人回复你的消息"><span>我的消息</span><span class="umi-count" data-inbox-count hidden>0</span></a>
+          <a href="#" onclick="openProfile();return false">个人资料</a>
+          <a href="#" onclick="tab('fav');return false">我的收藏</a>
+          <a class="um-admin" href="./A5-管理后台.html">管理后台<span>→</span></a>
+          <div class="um-sep"></div>
+          <button onclick="doLogout()">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="guest-gate">
+    <div class="gg-ic">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
+    </div>
+    <h2>登录后查看你的收藏与下载</h2>
+    <p>收藏与商用授权申请都会挂在你的账号下，换设备也能同步。</p>
+    <a href="./A6-登录.html">去登录</a>
+  </div>
+
+  <div class="me">
+    <div class="big" id="meAv" data-avatar onclick="openProfile()" title="查看/编辑个人资料">JY</div>
+    <div class="info">
+      <b id="meName">July</b>
+      <input class="inp name-inp hidden" id="meNameInput" maxlength="16" value="July">
+      <!-- 会员编号（6 位，按注册先后发放，1 号是超管）：由 paintMe() 填，没编号时隐藏 -->
+      <span class="me-no" id="meNo" hidden title="会员编号：按注册先后发放，永不变更"></span>
+      <p>admin@example.com · 2026 年 8 月加入</p>
+    </div>
+    <div class="stats">
+      <div><b id="favCount">0</b><span>收藏</span></div>
+      <div><b id="dlCount">0</b><span>下载</span></div>
+      <div><b id="licCount">0</b><span>授权申请</span></div>
+    </div>
+    <div class="acts">
+      <button class="btn" onclick="openProfile()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l10-10a2.5 2.5 0 10-3.5-3.5L4 16.5z"/></svg>
+        编辑资料
+      </button>
+      <button class="btn" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        退出登录
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="on" data-tab="fav" onclick="tab('fav',this)">收藏<span class="n" id="favTabN">0</span></button>
+    <button data-tab="profile" onclick="tab('profile',this)">个人资料</button>
+  </div>
+
+  <!-- ============ 收藏 ============ -->
+  <section class="pane on" id="pane-fav">
+    <div class="grid" id="favGrid"></div>
+
+    <div class="empty" id="favEmpty" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg>
+      <b>还没有收藏</b>
+      <p>在资源卡片右上角点心形，就能存到这里。收藏不需要登录也能看，登录后跨设备同步。</p>
+      <a href="./A3-顶部导航+完整筛选框.html">去逛逛</a>
+    </div>
+  </section>
+
+  <!-- ============ 个人资料 ============ -->
+  <section class="pane" id="pane-profile">
+    <div class="profile">
+      <div class="pf-av">
+        <div class="big" id="pfAv" data-avatar onclick="pickAvatar()" title="点击更换头像">JY</div>
+        <button class="btn" onclick="pickAvatar()">更换头像</button>
+        <p class="pf-hint">点图片或按钮上传，会自动裁成圆形。<br>支持 JPG / PNG / WebP。</p>
+      </div>
+      <div class="pf-fields">
+        <div class="fld">
+          <label>昵称</label>
+          <input class="inp" id="pfName" maxlength="16" placeholder="2–16 个字">
+          <div class="hint">显示在头像菜单、后台与其他用户看到的记录里。</div>
+        </div>
+        <div class="fld">
+          <label>个人简介</label>
+          <textarea class="ta" id="pfBio" maxlength="160" placeholder="一句话介绍自己，或说明素材的使用偏好…"></textarea>
+          <div class="hint">最多 160 字。<span id="pfBioN">0</span>/160</div>
+        </div>
+        <div class="fld">
+          <label>邮箱</label>
+          <input class="inp" id="pfMail" disabled>
+          <div class="hint">登录账号，暂不支持修改。</div>
+        </div>
+        <div class="pf-acts">
+          <button class="btn pri" id="pfSave" onclick="saveProfile()">保存</button>
+          <button class="btn" onclick="fillProfile()">还原</button>
+          <span class="pf-msg" id="pfMsg"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="./search-data.js"></script>
+<script src="./assets-api.js"></script>
+<script src="./likes.js"></script>
+<script>
+function tab(id, btn){
+  /* 下载明细页已经移除，但旧书签（?tab=dl）还会带着这个参数进来。
+     目标 pane 不存在就退回收藏，否则整页会因为没有 .pane.on 变成空白。 */
+  if(!document.getElementById('pane-' + id)){ id = 'fav'; btn = null; }
+  var target = btn || document.querySelector('.tabs button[data-tab="' + id + '"]');
+  document.querySelectorAll('.tabs button').forEach(function(b){ b.classList.toggle('on', b===target); });
+  document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('on', p.id === 'pane-' + id); });
+  if(id === 'profile') fillProfile();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+/* ---------- 头像菜单 ---------- */
+function toggleUserMenu(e){
+  if(e) e.stopPropagation();
+  var m = document.getElementById('umenu');
+  if(m) m.classList.toggle('open');
+}
+function closeUserMenu(){
+  var m = document.getElementById('umenu');
+  if(m) m.classList.remove('open');
+}
+document.addEventListener('click', function(e){
+  var m = document.getElementById('umenu');
+  var u = document.getElementById('uav');
+  if(!m || !m.classList.contains('open')) return;
+  if(m.contains(e.target) || (u && u.contains(e.target))) return;
+  closeUserMenu();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeUserMenu();
+});
+
+function openProfile(){
+  closeUserMenu();
+  tab('profile');
+  try{ history.replaceState(null, '', location.pathname + '?tab=profile'); }catch(e){}
+}
+
+/* 从菜单/外链直接进资料页：A8-我的.html?tab=profile */
+document.addEventListener('DOMContentLoaded', function(){
+  var t = '';
+  try{ t = new URLSearchParams(location.search).get('tab') || ''; }catch(e){}
+  if(t === 'profile' || t === 'fav') tab(t);
+  else if(location.hash === '#profile') tab('profile');
+});
+
+/* ---------- 个人资料 ---------- */
+function fillProfile(){
+  var u = window.LibAuth ? LibAuth.current() : null;
+  if(!u) return;
+  var n = document.getElementById('pfName');
+  var b = document.getElementById('pfBio');
+  var m = document.getElementById('pfMail');
+  if(n) n.value = u.name || '';
+  if(b) b.value = u.bio || '';
+  if(m) m.value = u.email || '';
+  var c = document.getElementById('pfBioN');
+  if(c) c.textContent = (u.bio || '').length;
+  if(typeof restoreAvatar === 'function') restoreAvatar();
+}
+
+var PF_SAVING = false;
+function saveProfile(){
+  if(PF_SAVING) return;
+  var name = (document.getElementById('pfName').value || '').trim();
+  var bio  = (document.getElementById('pfBio').value || '').trim();
+  var msg  = document.getElementById('pfMsg');
+  if(name.length < 2){
+    if(msg){ msg.style.color = 'var(--bad, #E5484D)'; msg.textContent = '昵称至少 2 个字'; }
+    document.getElementById('pfName').focus();
+    return;
+  }
+  if(msg) msg.textContent = '';
+  PF_SAVING = true;
+  var btn = document.getElementById('pfSave');
+  if(btn) btn.textContent = '保存中…';
+
+  LibAuth.API('/auth/profile', { name: name, bio: bio })
+    .then(function(d){
+      if(d && d.user && LibAuth.set) LibAuth.set(d.user);
+      if(msg){ msg.style.color = ''; msg.textContent = '已保存'; }
+      setTimeout(function(){ if(msg) msg.textContent = ''; }, 2200);
+      paintMe();
+    })
+    .catch(function(e){
+      if(msg){
+        msg.style.color = 'var(--bad, #E5484D)';
+        msg.textContent = e.code === 'offline' ? '登录服务未连接'
+          : e.code === 'bad_name' ? '昵称不合法'
+          : '保存失败';
+      }
+    })
+    .then(function(){
+      PF_SAVING = false;
+      if(btn) btn.textContent = '保存';
+    });
+}
+
+/* 简介字数 */
+document.addEventListener('DOMContentLoaded', function(){
+  var b = document.getElementById('pfBio');
+  var c = document.getElementById('pfBioN');
+  if(b && c) b.addEventListener('input', function(){ c.textContent = b.value.length; });
+});
+
+function modName(k){
+  var m = (window.LIB_MODULES||[]).filter(function(x){ return x.k === k; })[0];
+  return m ? m.n : k;
+}
+function esc(v){
+  return String(v).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+function favCard(a){
+  /* 真实封面：以前这里只画了个渐变色块，收藏页永远看不到图 */
+  var ar = (a.w && a.h) ? ' style="aspect-ratio:' + a.w + ' / ' + a.h + '"' : '';
+  var media = a.img
+    ? '<img class="img" src="' + esc(a.imgT || a.img) + '" alt="' + esc(a.t) + '" loading="lazy" decoding="async">'
+    : '<div class="img g' + (a.g || 1) + '"></div>';
+  return '<div class="card" data-id="' + a.id + '" onclick="openFav(\'' + a.id + '\')">' +
+    '<div class="thumb"' + ar + '>' + media +
+      '<button class="unfav" onclick="unfav(event,this)">' +
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12"/></svg>取消' +
+      '</button>' +
+    '</div>' +
+    '<div class="body">' +
+      '<div class="meta">' + modName(a.m) + ' / ' + esc(a.s || '未归类') + '</div>' +
+      '<div class="tt">' + esc(a.t) + '</div>' +
+    '</div></div>';
+}
+
+/* 点卡片进详情页 */
+function openFav(id){
+  if(id) location.href = './A4-资源详情页.html?id=' + encodeURIComponent(id);
+}
+
+function renderFav(){
+  var grid = document.getElementById('favGrid');
+  var empty = document.getElementById('favEmpty');
+  if(!grid || !window.LibLikes) return;
+  var assets = window.LIB_ASSETS || [];
+  var ids = LibLikes.list();
+  var items = ids.map(function(id){
+    return assets.filter(function(a){ return a.id === id; })[0];
+  }).filter(Boolean);
+
+  grid.innerHTML = items.map(favCard).join('');
+  document.getElementById('favCount').textContent = items.length;
+  document.getElementById('favTabN').textContent = items.length;
+
+  /* 下载计数跟着真实记录走（概览区那格；下载明细页已移除） */
+  var dn = window.LibDownloads ? LibDownloads.count() : 0;
+  var d1 = document.getElementById('dlCount'); if(d1) d1.textContent = dn;
+  empty.style.display = items.length ? 'none' : 'block';
+}
+
+function unfav(e, btn){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  var card = btn.closest('.card');
+  var id = card && card.getAttribute('data-id');
+  if(!id || !window.LibLikes) return;
+  card.style.transition = 'opacity .18s, transform .18s';
+  card.style.opacity = '0';
+  card.style.transform = 'scale(.97)';
+  setTimeout(function(){
+    LibLikes.remove(id);
+    renderFav();
+  }, 170);
+}
+
+document.addEventListener('lib-likes', renderFav);
+document.addEventListener('DOMContentLoaded', renderFav);
+renderFav();
+
+/* ============================================================
+   从服务端同步收藏与下载
+   ------------------------------------------------------------
+   localStorage 里的 LibLikes / LibDownloads 只是缓存：
+   换设备、清缓存就没了。这里以 /api/me 为准，把服务端的
+   记录写回本地，页面其余代码不用改就能看到真实数据。
+   ============================================================ */
+(function(){
+  /* auth.js 现在每个页面都会拉 /api/me 对齐收藏与下载（LibAuth.bag()）。
+     这里不再自己请求，只等它完成再重绘 —— 两个地方各拉一次会互相覆盖。 */
+  function boot(){
+    if(!window.LibAuth) return;
+    LibAuth.ready.then(function(u){
+      /* 顶部导航的分类计数要跟着资源库走，未登录也得拉一次，
+         否则同一排数字在首页是 3、在我的页是 0。 */
+      var assetsP = window.LibAssets ? LibAssets.load() : Promise.resolve([]);
+      return Promise.all([assetsP, LibAuth.bag()]).then(function(){
+        renderFav();
+        if(typeof paintDownloads === 'function') paintDownloads();
+        /* 登录态缓存可能是旧版（还没有 no 字段），syncMe 已把服务端新版写回，
+           这里重画一次资料区，编号徽标不用等下次刷新 */
+        if(typeof paintMe === 'function') paintMe();
+      });
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+/* 登录态：填名字、邮箱、头像、角色 */
+function paintMe(){
+  var u = window.LibAuth ? LibAuth.current() : null;
+  if(!u) return;
+
+  var nm = document.getElementById('meName');
+  if(nm) nm.textContent = u.name || u.email;
+  var inp = document.getElementById('meNameInput');
+  if(inp) inp.value = u.name || '';
+
+  /* 会员编号徽标：2 → 「编号 000002」，1 号（超管）换强调色 */
+  var noEl = document.getElementById('meNo');
+  if(noEl){
+    var noTxt = LibAuth.userNo ? LibAuth.userNo(u.no) : '';
+    noEl.textContent = noTxt ? ('编号 ' + noTxt) : '';
+    noEl.hidden = !noTxt;
+    noEl.classList.toggle('first', Number(u.no) === 1);
+  }
+
+  var meta = document.querySelector('.me .info p');
+  if(meta){
+    var roleName = (LibAuth.ROLES[u.role] || {}).name || '';
+    meta.textContent = u.email + ' · ' + roleName;
+  }
+
+  var umN = document.getElementById('umName');
+  var umM = document.getElementById('umMail');
+  if(umN) umN.textContent = u.name || u.email;
+  if(umM) umM.textContent = u.email || '';
+
+  if(typeof fillProfile === 'function') fillProfile();
+
+  if(u.avatar){
+    document.querySelectorAll('[data-avatar]').forEach(function(el){
+      el.style.backgroundImage = 'url("' + u.avatar + '")';
+      el.textContent = '';
+      el.classList.add('has');
+    });
+  } else {
+    var ini = (u.name || u.email).slice(0,1).toUpperCase();
+    var big = document.getElementById('meAv');
+    if(big) big.textContent = ini;
+    backfillAvatar();
+  }
+}
+
+/* 账号里没有头像、但本机存过一张：多半是上次保存被体积限制挡下了。
+   这里压到 200px 静默补传一次，用户不用重新裁一遍。
+   每个浏览器会话只试一次，避免反复打接口。 */
+function backfillAvatar(){
+  var local = '';
+  try { local = localStorage.getItem('ytlib-avatar') || ''; } catch(e) {}
+  if (!local) return;
+  if (!window.LibAuth || !LibAuth.isLoggedIn()) return;
+
+  var tried = '';
+  try { tried = sessionStorage.getItem('ytlib-avatar-pushed') || ''; } catch(e) {}
+  if (tried === '1') return;
+  try { sessionStorage.setItem('ytlib-avatar-pushed', '1'); } catch(e) {}
+
+  var im = new Image();
+  im.onload = function(){
+    var size = 200;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    var g = cv.getContext('2d');
+    g.drawImage(im, 0, 0, size, size);
+    var url = cv.toDataURL('image/webp', .82);
+    if (url.length > 60000) url = cv.toDataURL('image/webp', .7);
+
+    LibAuth.API('/auth/profile', { avatar: url }).then(function(d){
+      if (d && d.user && LibAuth.set) LibAuth.set(d.user);
+    }).catch(function(){});
+  };
+  im.onerror = function(){};
+  im.src = local;
+}
+
+document.addEventListener('lib-auth', paintMe);
+document.addEventListener('DOMContentLoaded', paintMe);
+paintMe();
+
+/* 退出登录 */
+function doLogout(){
+  if(window.LibAuth) LibAuth.logout();
+  try{ localStorage.removeItem('ytlib-avatar'); localStorage.removeItem('ytlib-name'); }catch(e){}
+  location.reload();
+}
+
+/* 点卡片进详情（排除取消按钮） */
+document.getElementById('favGrid').addEventListener('click', function(e){
+  if(e.target.closest('.unfav')) return;
+  var card=e.target.closest('.card');
+  if(card) location.href = './A4-资源详情页.html?id=' + card.getAttribute('data-id');
+});
+</script>
+
+<!-- ============ 头像裁切 ============ -->
+<input type="file" id="avFile" accept="image/*" hidden onchange="loadAvatar(this)">
+<div class="crop-mask" id="cropMask" onclick="if(event.target===this)closeCrop()">
+  <div class="crop-box" role="dialog" aria-modal="true" aria-label="调整头像">
+    <div class="crop-h"><span>调整头像</span><button onclick="closeCrop()" aria-label="关闭">×</button></div>
+    <div class="crop-stage"><canvas id="cropCanvas" width="260" height="260"></canvas></div>
+    <div class="crop-bar"><span>缩放</span><input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" oninput="setZoom(+this.value)"></div>
+    <div class="crop-f"><button onclick="closeCrop()">取消</button><button class="pri" onclick="applyCrop()">使用这张</button></div>
+  </div>
+</div>
+<script>
+/* ---- 我的：改显示名 ---- */
+function editName(){
+  var b=document.getElementById('meName'), i=document.getElementById('meNameInput');
+  i.value=b.textContent.trim();
+  b.classList.add('hidden'); i.classList.remove('hidden');
+  i.focus(); i.select();
+}
+function commitName(){
+  var b=document.getElementById('meName'), i=document.getElementById('meNameInput');
+  var v=(i.value||'').trim().slice(0,16);
+  if(v.length>=2) b.textContent=v;
+  i.classList.add('hidden'); b.classList.remove('hidden');
+  try{ localStorage.setItem('ytlib-name', b.textContent.trim()); }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var i=document.getElementById('meNameInput');
+  if(!i) return;
+  i.addEventListener('blur', commitName);
+  i.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ e.preventDefault(); commitName(); }
+    if(e.key==='Escape'){ i.classList.add('hidden'); document.getElementById('meName').classList.remove('hidden'); }
+  });
+});
+</script>
+<script>
+/* ---- 头像：选图 → 拖动缩放 → 圆形裁切输出 256px ---- */
+var CROP = {img:null, cover:1, z:1, x:0, y:0, N:260, R:0.42};
+function pickAvatar(){ var f=document.getElementById('avFile'); if(f) f.click(); }
+function loadAvatar(inp){
+  var file = inp.files && inp.files[0]; if(!file) return;
+  var rd = new FileReader();
+  rd.onload = function(ev){
+    var im = new Image();
+    im.onload = function(){
+      var N = CROP.N, cover = N / Math.min(im.width, im.height);
+      CROP.img = im; CROP.cover = cover; CROP.z = 1;
+      CROP.x = (N - im.width * cover) / 2;
+      CROP.y = (N - im.height * cover) / 2;
+      document.getElementById('cropZoom').value = 1;
+      drawCrop();
+      document.getElementById('cropMask').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+    im.src = ev.target.result;
+  };
+  rd.readAsDataURL(file);
+  inp.value = '';
+}
+function clampCrop(){
+  var N=CROP.N, R=CROP.R*N, k=CROP.cover*CROP.z, c=N/2;
+  var w=CROP.img.width*k, h=CROP.img.height*k;
+  CROP.x = Math.min(c-R, Math.max(c+R-w, CROP.x));
+  CROP.y = Math.min(c-R, Math.max(c+R-h, CROP.y));
+}
+function drawCrop(){
+  var cv=document.getElementById('cropCanvas'); if(!cv||!CROP.img) return;
+  var g=cv.getContext('2d'), N=CROP.N, c=N/2, R=CROP.R*N, k=CROP.cover*CROP.z;
+  g.clearRect(0,0,N,N);
+  g.drawImage(CROP.img, CROP.x, CROP.y, CROP.img.width*k, CROP.img.height*k);
+  g.save();
+  g.beginPath(); g.rect(0,0,N,N); g.arc(c,c,R,0,Math.PI*2,true);
+  g.fillStyle='rgba(6,6,8,.66)'; g.fill();
+  g.restore();
+  g.beginPath(); g.arc(c,c,R,0,Math.PI*2);
+  g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=1.2; g.stroke();
+}
+function setZoom(z){
+  var N=CROP.N, c=N/2, k0=CROP.cover*CROP.z, k1=CROP.cover*z;
+  CROP.x = c-(c-CROP.x)*(k1/k0);
+  CROP.y = c-(c-CROP.y)*(k1/k0);
+  CROP.z = z; clampCrop(); drawCrop();
+}
+function closeCrop(){
+  document.getElementById('cropMask').classList.remove('open');
+  document.body.style.overflow='';
+}
+/* 按目标尺寸重新裁一遍圆形头像。
+   头像在站内最大只显示到 88px，256 其实是过剩的。 */
+function encodeAvatar(size, q){
+  var N=CROP.N, R=CROP.R*N, c=N/2, k=CROP.cover*CROP.z;
+  var out=document.createElement('canvas'); out.width=out.height=size;
+  var g=out.getContext('2d'), s=size/(2*R);
+  g.beginPath(); g.arc(size/2,size/2,size/2,0,Math.PI*2); g.clip();
+  g.drawImage(CROP.img,(CROP.x-(c-R))*s,(CROP.y-(c-R))*s,CROP.img.width*k*s,CROP.img.height*k*s);
+  return out.toDataURL('image/webp', q);
+}
+
+function applyCrop(){
+  if(!CROP.img) return;
+
+  /* 边压边量，够用就停。
+     头像在站内最大显示 88px，200px 已经覆盖 2x 屏，无需 256。
+     以前固定 256/q.9，细节多的插画 base64 会到 40–60KB，
+     撞上当时 32KB 的请求体上限，连接被直接掐断 —— 本机看着换了，
+     换页面还是首字母。现在压到 24KB 以内，并逐档退让兜底。 */
+  var url = '';
+  var steps = [[200, .84], [168, .78], [144, .72], [120, .68]];
+  for (var i = 0; i < steps.length; i++) {
+    url = encodeAvatar(steps[i][0], steps[i][1]);
+    if (url.length <= 24000) break;
+  }
+
+  document.querySelectorAll('[data-avatar]').forEach(function(el){
+    el.style.backgroundImage='url("'+url+'")';
+    el.classList.add('has');
+  });
+  try{ localStorage.setItem('ytlib-avatar', url); }catch(e){}
+  closeCrop();
+
+  /* 同时写进账号，换设备/换浏览器也能看到同一个头像 */
+  if(window.LibAuth){
+    LibAuth.API('/auth/profile', { avatar: url })
+      .then(function(d){
+        if(d && d.user && LibAuth.set) LibAuth.set(d.user);
+        var msg = document.getElementById('pfMsg');
+        if(msg){ msg.style.color = ''; msg.textContent = '头像已更新'; setTimeout(function(){ msg.textContent = ''; }, 2200); }
+      })
+      .catch(function(e){
+        var msg = document.getElementById('pfMsg');
+        if(!msg) return;
+        msg.style.color = 'var(--bad, #E5484D)';
+        msg.textContent = (e && e.code === 'avatar_too_large') ? '头像文件太大，换一张或再裁小一点'
+                       : (e && e.code === 'bad_avatar') ? '这个图片格式不支持，换 JPG / PNG 试试'
+                       : '头像只保存在本机（服务未连接）';
+      });
+  }
+}
+function restoreAvatar(){
+  var url=null; try{ url=localStorage.getItem('ytlib-avatar'); }catch(e){}
+  if(!url) return;
+  document.querySelectorAll('[data-avatar]').forEach(function(el){
+    el.style.backgroundImage='url("'+url+'")'; el.classList.add('has');
+  });
+}
+/* 拖动 */
+(function(){
+  var cv=document.getElementById('cropCanvas'); if(!cv) return;
+  var drag=null;
+  cv.addEventListener('pointerdown',function(e){
+    if(!CROP.img) return;
+    drag={x:e.clientX,y:e.clientY,ox:CROP.x,oy:CROP.y};
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    CROP.x=drag.ox+(e.clientX-drag.x);
+    CROP.y=drag.oy+(e.clientY-drag.y);
+    clampCrop(); drawCrop();
+  });
+  cv.addEventListener('pointerup',function(){ drag=null; });
+  cv.addEventListener('pointercancel',function(){ drag=null; });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && document.getElementById('cropMask').classList.contains('open')) closeCrop();
+  });
+  restoreAvatar();
+})();
+</script>
+<script src="./auth.js"></script>
+<script src="./inbox.js"></script>
+<footer class="sfoot">
+  <div class="sfoot-in">
+    <b>July LIB</b>
+    <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+    <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+    <a href="./A12-合集.html">合集</a>
+    <a href="./A10-交流区.html">交流区</a>
+    <a href="./A1-首页-V3.html#license">授权说明</a>
+    <span class="sp"></span>
+    <a href="mailto:contact@example.com">contact@example.com</a>
+    <a href="./A10-交流区.html">B站 / 微信</a>
+    <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,174 @@
+.circular-gallery {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.circular-gallery[data-pointer] {
+  cursor: pointer;
+}
+
+.circular-gallery[data-dragging] {
+  cursor: grabbing;
+}
+
+.circular-gallery-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.circular-gallery-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.circular-gallery-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.circular-gallery-caption {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(90%, 36rem);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.circular-gallery-caption-text {
+  margin: 0;
+  line-height: 1.5;
+  opacity: 0.65;
+}
+
+.circular-gallery-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.circular-gallery-close[data-visible] {
+  opacity: 0.8;
+  pointer-events: auto;
+}
+
+.circular-gallery-close:hover {
+  opacity: 1;
+}
+
+.circular-gallery-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.circular-gallery-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================
+   原生移植版补充（circular-gallery-native.js）
+   ========================================================== */
+
+/* 展开态的「查看详情」链接：说明文字下方一行。
+   注意 pointer-events 是继承属性 —— 父级 .circular-gallery-caption 是 none，
+   这里必须显式打开，否则链接永远点不中（点击会穿透到 canvas）。 */
+.circular-gallery-caption-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 10px;           /* 放大可点区域，别让 12px 的字难点中 */
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: var(--accent-text);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  pointer-events: none;         /* 默认关闭，展开态由 JS / data-open 打开 */
+  transition: border-color .15s ease;
+}
+.circular-gallery-caption[data-open] .circular-gallery-caption-link,
+.circular-gallery-caption-link[data-enabled] {
+  pointer-events: auto;
+}
+.circular-gallery-caption-link:hover { border-bottom-color: currentColor; }
+.circular-gallery-caption-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* WebGL2 不可用时的降级条带 */
+.circular-gallery--fallback { cursor: default; }
+.circular-gallery-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 4%;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.circular-gallery-fallback figure {
+  position: relative;
+  flex: 0 0 auto;
+  margin: 0;
+  height: 62%;
+  scroll-snap-align: center;
+}
+.circular-gallery-fallback img {
+  display: block;
+  height: 100%;
+  width: auto;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.circular-gallery-fallback figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -26px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.circular-gallery-fallback a { position: absolute; inset: 0; }

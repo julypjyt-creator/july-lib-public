@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交流区 · July LIB</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+/* hidden 属性的 display:none 优先级太低，会被 .bform{display:flex} 盖掉，
+   留言框「登录才能发」的切换就失效了 —— 这里给条硬规则 */
+[hidden]{display:none!important}
+
+/* ===== 深色（默认）===== */
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;--surface3:#1E1E24;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;
+--num:var(--text3);
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;
+--accent-line:#FF5C2844;--accent-text:#FF8A5F;--ok:#5DCAA5;--ok-soft:#5DCAA522;--accent-dim:#FF5C2866;
+--on-accent:#fff;
+--topbar-bg:rgba(10,10,12,.9);
+--radius:4px;
+}
+/* ===== 浅色 · 莫兰迪 ===== */
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;--surface3:#E8E4DD;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;
+--num:#6F889C;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;
+--accent-line:#5F7A9133;--accent-text:#49657C;--ok:#3E8E72;--ok-soft:#3E8E7222;--accent-dim:#5F7A9166;
+--on-accent:#fff;
+--topbar-bg:rgba(250,248,245,.92);
+}
+
+html{-webkit-font-smoothing:antialiased;scrollbar-gutter:stable}
+body{background:var(--bg);color:var(--text);
+  /* 与首页、详情页保持同一条字体回退链。
+     之前这里是 "Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB",...
+     多了 Helvetica 和 Hiragino，中文会落到不同字面，导致同一个 13.5px
+     在这页看起来比别的页面小一圈 —— 导航栏两页对比尤其明显。 */
+  font-family:"Helvetica Neue","PingFang SC",-apple-system,system-ui,sans-serif;
+  font-size:14px;line-height:1.6;min-height:100vh}
+a{color:inherit}
+button{font-family:inherit}
+::selection{background:var(--accent-soft);color:var(--accent-text)}
+
+/* ================= 顶栏 ================= */
+.topbar{position:sticky;top:0;z-index:300;background:var(--topbar-bg);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{height:60px;padding:0 28px;display:flex;align-items:center;gap:32px}
+.logo{font-size:15px;font-weight:500;letter-spacing:.14em;white-space:nowrap;color:var(--text);
+  text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.logo b{color:var(--accent);font-weight:inherit}
+.nav{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{position:relative;color:var(--text2);text-decoration:none;font-size:13.5px;padding:7px 13px;
+  border-radius:var(--radius);transition:.16s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.nav a:hover{color:var(--text);background:var(--surface2)}
+.nav a.on{color:var(--text);background:var(--surface3)}
+.nav a.on::after{content:"";position:absolute;left:13px;right:13px;bottom:1px;height:1.5px;background:var(--accent)}
+.nav .cnt{font-size:10.5px;color:var(--num);font-variant-numeric:tabular-nums;font-weight:400}
+
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.iconbtn{width:34px;height:34px;border:1px solid transparent;background:transparent;border-radius:var(--radius);
+  color:var(--text2);cursor:pointer;display:grid;place-items:center;transition:.16s;position:relative;text-decoration:none}
+.iconbtn:hover{background:var(--surface2);color:var(--text);border-color:var(--line)}
+.divider-v{width:1px;height:20px;background:var(--line);margin:0 4px}
+.btn-login{padding:7px 16px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);
+  border:none;font-size:13px;cursor:pointer;transition:.16s;text-decoration:none;display:inline-block}
+.btn-login:hover{background:var(--accent-hover)}
+.setbtn{font-size:13px;line-height:1;filter:grayscale(.25)}
+.setbtn:hover{filter:none}
+
+/* ---- 用户菜单 ---- */
+.uavwrap{position:relative;display:flex;align-items:center}
+.uav{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);border:none;
+  font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.03em;cursor:pointer;
+  display:grid;place-items:center;position:relative;transition:.16s;background-size:cover;background-position:center}
+.uav:hover{background-color:var(--accent-hover)}
+.uav-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;
+  background:#5DCAA5;border:2px solid var(--bg)}
+.umenu{position:absolute;top:calc(100% + 14px);right:0;width:208px;background:var(--surface);
+  border:1px solid var(--line2);border-radius:6px;padding:6px;z-index:420;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(-6px) scale(.98);
+  pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+html[data-theme="light"] .umenu{box-shadow:0 14px 36px rgba(90,78,66,.16)}
+.umenu.open{opacity:1;transform:none;pointer-events:auto}
+.um-head{padding:7px 9px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.um-head b{display:block;font-size:12.5px;font-weight:500}
+.um-head em{display:block;font-style:normal;font-size:10.5px;color:var(--text3);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu a,.umenu button{display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:none;border:none;color:var(--text2);font-family:inherit;font-size:12.5px;
+  padding:8px 9px;border-radius:4px;text-align:left;cursor:pointer;transition:.14s;text-decoration:none}
+.umenu a:hover,.umenu button:hover{background:var(--surface2);color:var(--text)}
+.um-admin{color:var(--accent-text)!important}
+.um-admin:hover{background:var(--accent-soft)!important}
+.um-admin span{color:var(--accent-dim);font-size:11px}
+.um-sep{height:1px;background:var(--line);margin:5px 0}
+
+/* ---- 设置弹层 ---- */
+.setpop{position:fixed;top:64px;right:26px;width:268px;z-index:400;background:var(--surface);
+  border:1px solid var(--line2);border-radius:8px;
+  box-shadow:0 18px 44px rgba(0,0,0,.34),0 2px 8px rgba(0,0,0,.18);
+  opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:opacity .16s ease,transform .16s ease;overflow:hidden}
+html[data-theme="light"] .setpop{box-shadow:0 16px 40px rgba(90,78,66,.16),0 2px 8px rgba(90,78,66,.08)}
+.setpop.open{opacity:1;transform:none;pointer-events:auto}
+.sp-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 11px;
+  border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;letter-spacing:.03em}
+.sp-x{background:none;border:none;color:var(--text3);font-size:16px;line-height:1;cursor:pointer;padding:0 2px;transition:.15s}
+.sp-x:hover{color:var(--accent)}
+.sp-body{padding:12px 10px 8px}
+.sp-label{font-size:10.5px;color:var(--text3);letter-spacing:.09em;padding:0 4px 8px}
+.sp-opt{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;
+  border-radius:6px;padding:9px;cursor:pointer;text-align:left;transition:.15s;margin-bottom:4px}
+.sp-opt:hover{background:var(--surface2);border-color:var(--line)}
+.sp-opt.on{border-color:var(--accent-line);background:var(--accent-soft)}
+.sp-txt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.sp-txt b{font-size:12.5px;font-weight:500;color:var(--text)}
+.sp-txt em{font-size:10.5px;font-style:normal;color:var(--text3)}
+.sp-tick{font-size:12px;color:var(--accent);opacity:0;transition:.15s}
+.sp-opt.on .sp-tick{opacity:1}
+.sw2{width:38px;height:30px;border-radius:4px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+  gap:1px;overflow:hidden;border:1px solid var(--line2);flex-shrink:0}
+.sw2 i{display:block}
+.sw2.d i:nth-child(1){background:#0A0A0C}.sw2.d i:nth-child(2){background:#1E1E24}
+.sw2.d i:nth-child(3){background:#FF5C28}.sw2.d i:nth-child(4){background:#8E8D8F}
+.sw2.l i:nth-child(1){background:#FAF8F5}.sw2.l i:nth-child(2){background:#E8E4DD}
+.sw2.l i:nth-child(3){background:#5F7A91}.sw2.l i:nth-child(4){background:#C7D2B7}
+.sp-foot{border-top:1px solid var(--line);padding:9px 14px;font-size:10.5px;color:var(--text3)}
+
+/* ================= 页面 ================= */
+.wrap{max-width:1120px;margin:0 auto;padding:42px 28px 100px}
+
+.hero{margin-bottom:30px}
+/* COMMUNITY 与「交流区」同字号：32px 下 letter-spacing 收到 .06em，
+   绝对值仍是 1.9px 左右，跟原来 10.5px×.18em 的字距手感一致，
+   放大后不会散成一排空格。 */
+.eyebrow{font-size:32px;line-height:1.2;letter-spacing:.06em;color:var(--accent);margin-bottom:8px;font-weight:500}
+.hero h1{font-size:32px;line-height:1.25;font-weight:500;letter-spacing:-.02em;margin-bottom:12px}
+.hero p{font-size:14px;color:var(--text2);line-height:1.9;max-width:620px}
+/* hero 下方的 B 站主页入口：胶囊按钮，强调色淡底描边，深/浅主题自适应 */
+.hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bili-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px;border-radius:999px;
+  border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-text);
+  font-size:12.5px;text-decoration:none;transition:.16s;white-space:nowrap}
+.bili-btn:hover{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.bili-btn svg{flex:0 0 auto}
+.bili-btn .arr{font-size:11px;opacity:.75;transition:transform .16s,opacity .16s}
+.bili-btn:hover .arr{transform:translate(2px,-2px);opacity:1}
+
+/* 卡片 */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+/* 卡片标题（公告 / 联系方式）：11px 在深色底上偏小，
+   提到 16px 明显高于 13px 正文，靠字号立层级、靠 color 压住重量。
+   字距同步收到 .06em，16×.06≈1px，与原来 11×.1 的绝对间距一致。 */
+.cl{font-size:16px;letter-spacing:.06em;color:var(--text2)}
+.cn{font-size:11px;color:var(--num);font-variant-numeric:tabular-nums}
+.cact{margin-left:auto;background:none;border:none;color:var(--text3);font-size:11.5px;cursor:pointer;
+  padding:2px 6px;border-radius:3px;transition:.15s}
+.cact:hover{color:var(--accent);background:var(--accent-soft)}
+.cbody{padding:18px 16px}
+
+.duo{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start;margin-bottom:16px}
+
+/* 公告 */
+.ntext{font-size:14px;line-height:1.95;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.ntext.ph{color:var(--text3);font-size:13px}
+.nmeta{margin-top:14px;font-size:11px;color:var(--text3);display:flex;gap:8px;align-items:center}
+.nmeta .sep{opacity:.5}
+.nedit{padding:14px 16px 16px;border-top:1px solid var(--line);background:var(--surface2)}
+.nedit textarea{width:100%;min-height:110px;resize:vertical;background:var(--surface);border:1px solid var(--line);
+  border-radius:5px;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.8;color:var(--text);
+  outline:none;transition:border-color .15s}
+.nedit textarea:focus{border-color:var(--accent)}
+.nact{display:flex;align-items:center;gap:8px;margin-top:10px}
+.nact .msg{font-size:11px;color:var(--text3);margin-right:auto}
+.nact .msg.bad{color:#E24B4A}
+/* 联系方式编辑区：三行输入 + 说明 */
+.cfld{margin-bottom:10px}
+.cfld label{display:block;font-size:11px;color:var(--text3);margin-bottom:4px}
+.cinp{width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:7px 9px;color:var(--text);font-size:12.5px;font-family:inherit}
+.cinp:focus{border-color:var(--accent);outline:none}
+
+/* 按钮 */
+.btn{font-family:inherit;font-size:12px;padding:7px 14px;border-radius:5px;cursor:pointer;transition:.15s;
+  background:var(--surface);border:1px solid var(--line);color:var(--text2)}
+.btn:hover{border-color:var(--line2);color:var(--text)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* 联系 */
+.ct{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ct:last-of-type{border-bottom:none}
+/* 只锁第一个 span（B站/微信/邮箱 这个标签列）。
+   值也可能是 span（B站填的是昵称而非 UID 时不可点），
+   用 .ct > span 会把它一起压成 44px，长昵称就被逐字折行或截成一个字。 */
+.ct > span:first-child{width:44px;flex:0 0 44px;font-size:11px;color:var(--text3);letter-spacing:.06em}
+/* B站昵称、邮箱这类值可能很长。不锁成一行会被逐字折成好几行，
+   把卡片撑高还挤乱对齐 —— 统一单行 + 省略号，完整内容放 title 里。
+   min-width:0 是必须的，flex 子项默认不会收缩到内容宽度以下。 */
+.ct a,.ct .cval{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct a{color:var(--text);text-decoration:none;border-bottom:1px solid transparent;transition:.15s}
+.ct a:hover{color:var(--accent-text);border-color:var(--accent-line)}
+/* B 站那一行：昵称 + 「主页 ↗」可点；昵称过长时只省略昵称，箭头始终露出 */
+.ct a.ct-bili{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.ct a.ct-bili .ct-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct .ct-go{flex:0 0 auto;font-style:normal;font-size:11px;color:var(--text3);letter-spacing:.02em;transition:color .15s}
+.ct a.ct-bili:hover .ct-go{color:var(--accent-text)}
+.cp{background:var(--surface2);border:1px solid var(--line);border-radius:4px;color:var(--text);
+  font-size:13px;padding:5px 10px;cursor:pointer;transition:.15s;font-variant-numeric:tabular-nums}
+.cp:hover{border-color:var(--accent-line);color:var(--accent-text)}
+.hint{margin-top:12px;font-size:11.5px;line-height:1.8;color:var(--text3)}
+
+/* 留言板 */
+.bform{display:flex;gap:10px;padding:16px}
+/* 这里必须用 background-color 而不是 background 简写 ——
+   简写会把下面的 background-size/position 一起重置成默认值，
+   头像就会按原始尺寸铺在圆形里，只露出左上角一小块。 */
+.av{width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:grid;place-items:center;
+  background-color:var(--accent-soft);color:var(--accent-text);font-size:12px;font-weight:600;
+  background-size:cover;background-position:center;background-repeat:no-repeat;text-transform:uppercase}
+.has-av{color:transparent!important}
+.bin{flex:1;min-width:0}
+.bin textarea{width:100%;min-height:76px;resize:vertical;background:var(--surface2);border:1px solid var(--line);
+  border-radius:5px;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.8;color:var(--text);
+  outline:none;transition:border-color .15s}
+.bin textarea:focus{border-color:var(--accent)}
+.bin textarea::placeholder{color:var(--text3)}
+.bact{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:8px}
+.bcnt{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
+.blogin{padding:18px 16px;font-size:12.5px;color:var(--text3)}
+.blogin a{color:var(--accent-text);text-decoration:none;border-bottom:1px solid var(--accent-line)}
+
+.blist{padding:0 16px}
+.bitem{display:flex;gap:10px;padding:16px 0;border-top:1px solid var(--line);border-radius:5px}
+/* 从「我的消息」跳转过来时整条闪一下底色，否则一屏十几楼找不到是哪条 */
+.britem{border-radius:5px;transition:background .5s}
+.bhit{background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-line)}
+.bitem:first-child{border-top:none}
+.bitem .av{width:30px;height:30px;flex:0 0 30px;font-size:11px;background-color:var(--surface2);color:var(--text2)}
+.bbody{flex:1;min-width:0}
+.bmeta{display:flex;align-items:baseline;gap:8px;font-size:11.5px;color:var(--text3)}
+.bmeta b{font-weight:500;color:var(--text2);font-size:12.5px}
+.bdel{margin-left:auto;background:none;border:0;color:var(--text3);font-size:11.5px;cursor:pointer;
+  opacity:0;transition:.15s;padding:0}
+.bitem:hover .bdel{opacity:1}
+@media(hover:none){.bdel{opacity:1}}
+.bdel:hover{color:#E24B4A}
+.btext{margin-top:4px;font-size:13.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.bempty{padding:0 16px 20px;font-size:12.5px;color:var(--text3)}
+
+/* ---------- 楼层号 / 回复 / 楼中楼 ----------
+   楼层号用等宽数字，避免 #10 和 #1 宽度不一致导致右侧时间列对不齐。
+   配色克制：用 text3 底 + text2 字，不用强调橙 —— 它是编号不是操作入口，
+   比用户名还亮会抢注意力。 */
+.bfloor{font-size:10.5px;color:var(--text2);font-variant-numeric:tabular-nums;
+  background:var(--surface2);border:1px solid var(--line);border-radius:3px;
+  padding:0 4px;letter-spacing:.02em;line-height:1.6}
+.breply{background:none;border:0;color:var(--text3);font-size:11.5px;cursor:pointer;
+  padding:0;opacity:0;transition:.15s}
+.bitem:hover .breply,.britem:hover .breply{opacity:1}
+.breply:hover{color:var(--accent-text)}
+
+/* 点赞：和「回复/删除」不同，它常驻可见 —— 赞数是公开信息，
+   藏到 hover 才出现等于手机上永远看不到。默认用 text3 压着，
+   点过才上强调色。 */
+.blike{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;
+  color:var(--text3);font-size:11.5px;line-height:1.6;cursor:pointer;
+  font-variant-numeric:tabular-nums;transition:color .15s}
+.blike svg{width:12px;height:12px;flex:0 0 12px;fill:none;stroke:currentColor;stroke-width:1.8;
+  transition:fill .15s,stroke .15s}
+.blike:hover{color:var(--accent-text)}
+.blike.on{color:var(--accent-text)}
+.blike.on svg{fill:currentColor;stroke:currentColor}
+.blike .n:empty{display:none}
+.blike.busy{opacity:.55;pointer-events:none}
+
+/* 楼内回复区：左侧一道竖线，表示「属于上一楼」 */
+.breps{margin-top:10px;padding-left:14px;border-left:2px solid var(--line);
+  display:flex;flex-direction:column;gap:13px}
+.britem{display:flex;gap:9px}
+/* 楼内头像比主楼小一号，但字母要够大 —— 22px 圆配 9.5px 字太小了 */
+.av-s{width:24px;height:24px;flex:0 0 24px;font-size:11px}
+.bt-s{margin-top:2px;font-size:12.5px;line-height:1.75}
+.bto{color:var(--text3)}
+.bto b{font-weight:500;color:var(--accent-text);font-size:inherit}
+.bmore{align-self:flex-start;background:none;border:0;padding:2px 0;margin-top:-2px;
+  color:var(--accent-text);font-size:12px;cursor:pointer}
+.bmore:hover{text-decoration:underline}
+
+/* 回复输入框 */
+.rform{margin-top:10px;padding-left:12px}
+.rta{width:100%;min-height:60px;resize:vertical;background:var(--surface2);
+  border:1px solid var(--line);border-radius:5px;padding:8px 10px;
+  font-family:inherit;font-size:12.5px;line-height:1.7;color:var(--text);outline:none;transition:border-color .15s}
+.rta:focus{border-color:var(--accent)}
+.rta::placeholder{color:var(--text3)}
+.ract{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.rcancel{background:none;border:0;color:var(--text3);font-size:12px;cursor:pointer;padding:5px 8px}
+.rcancel:hover{color:var(--text)}
+.rs{padding:5px 14px;font-size:12px}
+
+/* 登录提示条（auth.js 的 requireLogin 会往 body 里插一个 .toast，
+   本页原来没有这条样式，不补的话未登录点点赞会弹出一个没样式的裸条） */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);z-index:950;
+  display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line2);
+  border-radius:6px;padding:10px 14px;font-size:12.5px;color:var(--text);
+  box-shadow:0 18px 44px rgba(0,0,0,.45);opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s}
+html[data-theme="light"] .toast{box-shadow:0 16px 36px rgba(90,78,66,.18)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast b{font-weight:500}
+.toast a{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;font-size:12px}
+
+/* 窄屏：楼中楼本来就要缩进，再把 13px 间距收一点，
+   否则 390px 宽的手机上每条回复只剩不到 300px 可用宽度 */
+@media(max-width:520px){
+  .breps{padding-left:10px;gap:11px}
+  .rform{padding-left:10px}
+  .bitem{gap:8px}
+  .bmeta{gap:6px}
+}
+@media(max-width:860px){
+  .topbar-in{gap:14px;padding:0 16px}
+  /* 窄屏把导航项收紧一点，七项才有机会全部露出来 */
+  .nav a{padding:7px 9px;font-size:12.5px}
+  .nav .cnt{font-size:9.5px}
+  .wrap{padding:28px 16px 70px}
+  .hero h1{font-size:26px}
+  .eyebrow{font-size:26px;letter-spacing:.07em}
+  .duo{grid-template-columns:1fr}
+}
+</style>
+<script src="./theme.js"></script>
+<link rel="stylesheet" href="./nav-mobile.css">
+<link rel="stylesheet" href="./nav-more.css">
+<script src="./nav-mobile.js" defer></script>
+<link rel="stylesheet" href="./site-foot.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="./A3-顶部导航+完整筛选框.html">July <b>LIB</b></a>
+    <nav class="nav">
+      <a href="./A1-首页-V3.html">首页</a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=outfit" data-nav="outfit">服设<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=oc" data-nav="oc">OC 资产<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=illust" data-nav="illust">插画<span class="cnt">0</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=other" data-nav="other">其他<span class="cnt">0</span></a>
+      <a href="./A12-合集.html">合集</a>
+      <a href="./A10-交流区.html" class="on">交流区</a>
+      <a href="./A13-取色器.html">取色器</a>
+      <div class="nav-more">
+        <button class="nav-more-btn" type="button" aria-haspopup="true">更多</button>
+        <div class="nav-more-menu">
+          <a href="./A3-顶部导航+完整筛选框.html?m=wall" data-nav="wall">壁纸<span class="cnt">0</span></a>
+          <a href="./A3-顶部导航+完整筛选框.html?m=arch" data-nav="arch">建筑装修<span class="cnt">0</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="topbar-right">
+      <a class="iconbtn" href="./A9-搜索结果.html" aria-label="搜索" title="搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </a>
+      <div class="divider-v"></div>
+      <a class="iconbtn" id="favTop" href="./A8-我的.html?tab=fav" aria-label="我的收藏" title="我的收藏">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg>
+      </a>
+      <button class="iconbtn setbtn" id="setbtn" aria-label="外观设置" title="外观设置" onclick="toggleSettings(event)">⚙️</button>
+      <a class="btn-login" id="loginbtn" href="./A6-登录.html">登录</a>
+      <div class="uavwrap">
+        <button class="uav" id="uav" onclick="toggleUserMenu(event)" title="我的账号">JY<span class="uav-dot"></span></button>
+        <div class="umenu" id="umenu">
+          <div class="um-head"><b id="umName">—</b><em id="umMail">—</em></div>
+          <a href="./A11-我的消息.html" title="别人回复你的消息"><span>我的消息</span><span class="umi-count" data-inbox-count hidden>0</span></a>
+          <a href="./A8-我的.html?tab=profile">个人资料</a>
+          <a href="./A8-我的.html">我的收藏</a>
+          <a class="um-admin" href="./A5-管理后台.html">管理后台<span>→</span></a>
+          <div class="um-sep"></div>
+          <button onclick="doLogout()">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="setpop" id="setpop">
+  <div class="sp-head"><span>外观设置</span><button class="sp-x" onclick="closeSettings()" aria-label="关闭">×</button></div>
+  <div class="sp-body">
+    <div class="sp-label">配色方案</div>
+    <button class="sp-opt" data-theme-opt="dark" onclick="setTheme('dark',this)">
+      <span class="sw2 d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sp-txt"><b>深色</b><em>默认 · 暗底高对比</em></span><span class="sp-tick">✓</span>
+    </button>
+    <button class="sp-opt" data-theme-opt="light" onclick="setTheme('light',this)">
+      <span class="sw2 l" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="sp-txt"><b>浅色 · 莫兰迪</b><em>白底 · 雾蓝主色</em></span><span class="sp-tick">✓</span>
+    </button>
+  </div>
+  <div class="sp-foot">偏好会记住，下次打开自动应用</div>
+</div>
+
+<main class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">COMMUNITY</div>
+    <h1>交流区</h1>
+    <p>这里放近况、想法和联系方式。想合作、想约稿，或者只是想聊两句，直接留言就行——登录后能看到自己的留言。</p>
+    <!-- B 站主页：桌面新标签打开网页版；手机点击由 bili-home.js 跳 App 主页（没装回落网页版） -->
+    <div class="hero-acts">
+      <a class="bili-btn" href="https://space.bilibili.com/your-uid?spm_id_from=333.1007.0.0" target="_blank" rel="noopener" data-bili-home title="打开我的 B 站主页">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="7.2" width="18.8" height="12.2" rx="3.4"/><path d="M7.6 3.2 12 6.9l4.4-3.7"/><path d="M8.2 12.4v2.4M15.8 12.4v2.4"/></svg>
+        <span>B 站主页</span><span class="arr">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="duo">
+
+    <!-- 公告 -->
+    <section class="card" id="noticeCard">
+      <div class="ch">
+        <span class="cl">公告</span>
+        <button class="cact" id="noticeEdit" onclick="editNotice()" hidden>编辑</button>
+      </div>
+      <div class="cbody">
+        <div class="ntext ph" id="noticeText">还没有公告。</div>
+        <div class="nmeta" id="noticeMeta" hidden></div>
+      </div>
+      <div class="nedit" id="noticeBox" hidden>
+        <textarea id="noticeInput" maxlength="2000" placeholder="写点什么，比如最近在画什么、接了哪些稿、什么时候恢复更新…"></textarea>
+        <div class="nact">
+          <span class="msg" id="noticeMsg"></span>
+          <button class="btn" onclick="cancelNotice()">取消</button>
+          <button class="btn pri" id="noticeSave" onclick="saveNotice()">发布</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联系方式 -->
+    <aside class="card" id="contactCard">
+      <div class="ch">
+        <span class="cl">联系方式</span>
+        <button class="cact" id="contactEdit" onclick="editContact()" hidden>编辑</button>
+      </div>
+      <div class="cbody" id="contactBody"><!-- JS 渲染 --></div>
+      <div class="nedit" id="contactBox" hidden>
+        <div class="cfld">
+          <label>B站</label>
+          <input class="cinp" id="ctBili" placeholder="UID（纯数字）或主页完整链接；留空则不显示这一行">
+        </div>
+        <div class="cfld">
+          <label>微信</label>
+          <input class="cinp" id="ctWechat" placeholder="微信号">
+        </div>
+        <div class="cfld">
+          <label>邮箱</label>
+          <input class="cinp" id="ctEmail" placeholder="name@example.com；留空则不显示">
+        </div>
+        <div class="cfld">
+          <label>说明</label>
+          <textarea id="ctNote" rows="2" placeholder="比如加好友要备注什么、回复时效"></textarea>
+        </div>
+        <div class="nact">
+          <span class="msg" id="contactMsg"></span>
+          <button class="btn" onclick="cancelContact()">取消</button>
+          <button class="btn pri" id="contactSave" onclick="saveContact()">保存</button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- 留言板 -->
+  <section class="card" id="boardCard">
+    <div class="ch">
+      <span class="cl">留言板</span>
+      <span class="cn" id="boardN">0</span>
+    </div>
+
+    <div class="bform" id="boardForm" hidden>
+      <div class="av" id="boardMeAv">·</div>
+      <div class="bin">
+        <textarea id="boardText" maxlength="800" placeholder="想说点什么…（⌘/Ctrl + Enter 发送）"></textarea>
+        <div class="bact">
+          <span class="bcnt" id="boardCnt">0/800</span>
+          <button class="btn pri" id="boardSend" onclick="postBoard()" disabled>发布</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="blogin" id="boardLogin">登录后可以留言 · <a href="./A6-登录.html">去登录</a></div>
+
+    <div class="blist" id="boardList"></div>
+    <div class="bempty" id="boardEmpty">还没有留言，来占个沙发。</div>
+  </section>
+
+</main>
+
+<script src="./search-data.js"></script>
+<script src="./assets-api.js"></script>
+<script src="./auth.js"></script>
+<script src="./inbox.js"></script>
+<script src="./bili-home.js"></script>
+<script>
+/* ============================================================
+   交流区：公告 + 留言板
+   ------------------------------------------------------------
+   公告只有一条，超管能改（服务端按 config.edit 校验）。
+   留言板登录可发，本人或超管能删。
+   头像按 hash 懒加载（和详情页评论区同一套）。
+   ============================================================ */
+
+function escH(v){
+  return String(v).replace(/[&<>"]/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+  });
+}
+
+/* ---------- 头像 ---------- */
+var AV_CACHE = {}, AV_WAIT = {};
+function paintAvatars(root){
+  var nodes = (root || document).querySelectorAll('[data-avh]');
+  for (var i = 0; i < nodes.length; i++) {
+    (function(el){
+      var h = el.getAttribute('data-avh');
+      if (!h) return;
+      if (AV_CACHE[h] !== undefined) { if (AV_CACHE[h]) applyAv(el, AV_CACHE[h]); return; }
+      if (AV_WAIT[h]) { AV_WAIT[h].push(el); return; }
+      AV_WAIT[h] = [el];
+      fetch('/api/avatar?h=' + encodeURIComponent(h), { credentials:'same-origin' })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          AV_CACHE[h] = (d && d.avatar) || '';
+          (AV_WAIT[h] || []).forEach(function(e){ if (AV_CACHE[h]) applyAv(e, AV_CACHE[h]); });
+          delete AV_WAIT[h];
+        })
+        .catch(function(){ AV_CACHE[h] = ''; delete AV_WAIT[h]; });
+    })(nodes[i]);
+  }
+}
+function applyAv(el, url){
+  if (!url) return;
+  el.style.backgroundImage = 'url("' + url + '")';
+  el.classList.add('has-av');
+}
+
+/* ---------- 文案工具 ---------- */
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function when(ts){
+  var t = ts || 0, d = new Date(t), diff = Date.now() - t;
+  if (!t) return '';
+  if (diff < 60e3) return '刚刚';
+  if (diff < 3600e3) return Math.floor(diff / 60e3) + ' 分钟前';
+  if (diff < 86400e3) return Math.floor(diff / 3600e3) + ' 小时前';
+  if (diff < 7 * 86400e3) return Math.floor(diff / 86400e3) + ' 天前';
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function fullTime(ts){
+  if (!ts) return '';
+  var d = new Date(ts);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())
+    + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function initial(name){ var s = String(name || '?').trim(); return s ? s.charAt(0).toUpperCase() : '?'; }
+
+/* ---------- 公告 ---------- */
+var NOTICE = null;
+
+function renderNotice(){
+  var box = document.getElementById('noticeText');
+  var meta = document.getElementById('noticeMeta');
+  if (!box) return;
+
+  if (!NOTICE) {
+    box.className = 'ntext ph';
+    box.textContent = '还没有公告。';
+    if (meta) meta.hidden = true;
+    return;
+  }
+  box.className = 'ntext';
+  box.textContent = NOTICE.text;
+  if (meta) {
+    meta.hidden = false;
+    meta.innerHTML = '<span>' + escH(NOTICE.name || '我') + '</span>'
+      + '<span class="sep">·</span><span>' + when(NOTICE.at) + '</span>'
+      + '<span class="sep">·</span><span>' + fullTime(NOTICE.at) + '</span>';
+  }
+}
+
+function loadNotice(){
+  fetch('/api/notice', { credentials:'same-origin', cache:'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ NOTICE = (d && d.notice) || null; renderNotice(); })
+    .catch(function(){ renderNotice(); });
+}
+
+function editNotice(){
+  var box = document.getElementById('noticeBox');
+  var input = document.getElementById('noticeInput');
+  if (!box || !input) return;
+  input.value = NOTICE ? NOTICE.text : '';
+  box.hidden = false;
+  input.focus();
+}
+
+function cancelNotice(){
+  var box = document.getElementById('noticeBox');
+  if (box) box.hidden = true;
+  var msg = document.getElementById('noticeMsg');
+  if (msg) { msg.className = 'msg'; msg.textContent = ''; }
+}
+
+function saveNotice(){
+  var input = document.getElementById('noticeInput');
+  var btn = document.getElementById('noticeSave');
+  var msg = document.getElementById('noticeMsg');
+  var text = (input && input.value || '').trim();
+  if (!text) {
+    if (msg) { msg.className = 'msg bad'; msg.textContent = '公告不能为空'; }
+    if (input) input.focus();
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.textContent = '发布中…'; }
+  LibAuth.API('/notice', { text: text }).then(function(d){
+    NOTICE = (d && d.notice) || { text: text, at: Date.now() };
+    renderNotice();
+    cancelNotice();
+    if (btn) { btn.disabled = false; btn.textContent = '发布'; }
+  }).catch(function(e){
+    if (msg) { msg.className = 'msg bad'; msg.textContent = (e && e.code === 'forbidden') ? '没有发布权限' : '发布失败，稍后再试'; }
+    if (btn) { btn.disabled = false; btn.textContent = '发布'; }
+  });
+}
+
+/* ---------- 联系方式 ----------
+   以前三个值是写死在 HTML 里的，改一次要动代码。现在从 /api/contact 读，
+   超管在页面上直接改。字段可以留空 —— 留空那一行就不显示，不会留个空标签。 */
+var CONTACT = null;
+
+/* 站长的 B 站主页：联系方式里填昵称（线上填的就是昵称）时也指向这里 */
+var BILI_HOME = 'https://space.bilibili.com/your-uid?spm_id_from=333.1007.0.0';
+
+/* B站那一栏：填纯数字当 UID 拼主页，填完整链接就原样用，填昵称也照样可点（指向站长的 B 站主页） */
+function biliLink(v){
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^\d+$/.test(v)) return 'https://space.bilibili.com/' + v;
+  return BILI_HOME;
+}
+
+function renderContact(){
+  var box = document.getElementById('contactBody');
+  if (!box) return;
+  var c = CONTACT || {};
+  var rows = [];
+
+  if (c.bilibili) {
+    var href = biliLink(c.bilibili);
+    rows.push('<div class="ct"><span>B站</span>'
+      + '<a class="ct-bili" href="' + escH(href) + '" target="_blank" rel="noopener" data-bili-home title="' + escH(c.bilibili) + ' · 打开 B 站主页">'
+      + '<span class="ct-name">' + escH(c.bilibili) + '</span><i class="ct-go">主页 ↗</i></a>'
+      + '</div>');
+  }
+  if (c.wechat) {
+    rows.push('<div class="ct"><span>微信</span>'
+      + '<button class="cp" data-wx="' + escH(c.wechat) + '" '
+      + 'onclick="copyText(this.getAttribute(\'data-wx\'), this)" title="点击复制微信号">'
+      + escH(c.wechat) + '</button></div>');
+  }
+  if (c.email) {
+    rows.push('<div class="ct"><span>邮箱</span>'
+      + '<a href="mailto:' + escH(c.email) + '" title="' + escH(c.email) + '">' + escH(c.email) + '</a></div>');
+  }
+  if (!rows.length) {
+    rows.push('<div class="ct"><span>—</span>'
+      + '<span style="color:var(--text3)">还没有填联系方式</span></div>');
+  }
+  if (c.note) rows.push('<p class="hint">' + escH(c.note) + '</p>');
+
+  box.innerHTML = rows.join('');
+}
+
+function loadContact(){
+  fetch('/api/contact', { credentials: 'same-origin', cache: 'default' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ CONTACT = (d && d.contact) || null; renderContact(); })
+    .catch(function(){ renderContact(); });
+}
+
+function editContact(){
+  if (!CONTACT) CONTACT = {};
+  var set = function(id, v){ var el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('ctBili', CONTACT.bilibili);
+  set('ctWechat', CONTACT.wechat);
+  set('ctEmail', CONTACT.email);
+  set('ctNote', CONTACT.note);
+
+  var box = document.getElementById('contactBox');
+  if (box) box.hidden = false;
+  var f = document.getElementById('ctBili');
+  if (f) f.focus();
+}
+
+function cancelContact(){
+  var box = document.getElementById('contactBox');
+  if (box) box.hidden = true;
+  var m = document.getElementById('contactMsg');
+  if (m) { m.className = 'msg'; m.textContent = ''; }
+}
+
+function saveContact(){
+  var btn = document.getElementById('contactSave');
+  var msg = document.getElementById('contactMsg');
+  var val = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+
+  var body = {
+    bilibili: val('ctBili'),
+    wechat: val('ctWechat'),
+    email: val('ctEmail'),
+    note: val('ctNote')
+  };
+
+  if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+  LibAuth.API('/contact', body).then(function(d){
+    CONTACT = (d && d.contact) || body;
+    renderContact();
+    cancelContact();
+    if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+  }).catch(function(e){
+    if (msg) {
+      msg.className = 'msg bad';
+      msg.textContent = e.code === 'forbidden' ? '没有修改权限'
+        : e.code === 'bad_email' ? '邮箱格式不对'
+        : '保存失败，稍后再试';
+    }
+    if (btn) { btn.disabled = false; btn.textContent = '保存'; }
+  });
+}
+
+/* ---------- 留言板 ----------
+   两层结构（仿 B 站）：主楼 + 楼内回复。
+   楼层号按时间正序（最早一楼），显示时最新主楼排最上面。
+   楼内回复默认只露前 2 条，多的折叠。 */
+var BOARD = [];
+var BOARD_SENDING = false;
+var BOARD_OPEN = {};      /* 展开状态：主楼 id → true。默认收起，记住用户手点过的 */
+var REPLY_TO = null;      /* 当前正在回复的目标：{ parentId, name } */
+
+var REPLY_SHOW = 3;       /* 收起时楼内露几条。3 条足够看清对话走向，再多就折 */
+
+function boardHtmlMain(p){
+  var replies = p.replies || [];
+  var open = !!BOARD_OPEN[p.id];
+  var shown = open ? replies : replies.slice(0, REPLY_SHOW);
+  var more = replies.length - shown.length;
+
+  var h = '<div class="bitem" id="b_' + escH(p.id) + '">'
+    + '<div class="av"' + (p.avh ? ' data-avh="' + escH(p.avh) + '"' : '') + '>' + escH(initial(p.name)) + '</div>'
+    + '<div class="bbody">'
+    +   '<div class="bmeta"><b>' + escH(p.name) + '</b>'
+    +     '<span class="bfloor">#' + p.floor + '</span>'
+    +     '<span>' + when(p.at) + '</span>'
+    +     likeHtml(p)
+    +     '<button class="breply" onclick="startReply(\'' + escH(p.id) + '\',\'' + escH(p.name).replace(/'/g, "\\'") + '\')">回复</button>'
+    +     (p.canDelete ? '<button class="bdel" onclick="delBoard(\'' + escH(p.id) + '\')">删除</button>' : '')
+    +   '</div>'
+    +   '<div class="btext">' + escH(p.text) + '</div>';
+
+  /* 楼内回复区 */
+  if (replies.length) {
+    h += '<div class="breps' + (open ? ' open' : '') + '">';
+    h += shown.map(boardHtmlReply).join('');
+    if (more > 0 || open) {
+      h += '<button class="bmore" onclick="toggleReplies(\'' + escH(p.id) + '\')">'
+        + (open ? '收起回复' : '展开 ' + more + ' 条回复')
+        + '</button>';
+    }
+    h += '</div>';
+  }
+
+  /* 回复输入框（点「回复」才出现） */
+  if (REPLY_TO && REPLY_TO.parentId === p.id) {
+    h += '<div class="rform">'
+      + '<textarea class="rta" id="rta_' + escH(p.id) + '" maxlength="800" '
+      + 'placeholder="回复 @' + escH(REPLY_TO.name) + '…"></textarea>'
+      + '<div class="ract">'
+      +   '<button class="rcancel" onclick="cancelReply()">取消</button>'
+      +   '<button class="btn pri rs" onclick="sendReply(\'' + escH(p.id) + '\',this)">回复</button>'
+      + '</div></div>';
+  }
+
+  h += '</div></div>';
+  return h;
+}
+
+function boardHtmlReply(r){
+  return '<div class="britem" id="b-' + escH(r.id) + '">'
+    + '<div class="av av-s"' + (r.avh ? ' data-avh="' + escH(r.avh) + '"' : '') + '>' + escH(initial(r.name)) + '</div>'
+    + '<div class="bbody">'
+    +   '<div class="bmeta"><b>' + escH(r.name) + '</b>'
+    +     (r.replyTo ? '<span class="bto">回复 <b>' + escH(r.replyTo) + '</b></span>' : '')
+    +     '<span>' + when(r.at) + '</span>'
+    +     likeHtml(r)
+    +     '<button class="breply" onclick="replyToReply(\'' + escH(r.parentId) + '\',\'' + escH(r.name).replace(/'/g, "\\'") + '\')">回复</button>'
+    +     (r.canDelete ? '<button class="bdel" onclick="delBoard(\'' + escH(r.id) + '\')">删除</button>' : '')
+    +   '</div>'
+    +   '<div class="btext bt-s">' + escH(r.text) + '</div>'
+    + '</div></div>';
+}
+
+/* ---------- 点赞 ----------
+   主楼和楼内回复都能点。数据在服务端（留言自己的 likedBy），
+   所有人看到同一个数；这里只负责画和发请求。
+   乐观更新：先按预期结果画，请求回来再以服务端为准校正 ——
+   网络慢的时候按钮不会「点了没反应」。 */
+var LIKE_BUSY = {};
+
+var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+function likeHtml(p){
+  var on = !!p.liked, cnt = p.likes || 0;
+  return '<button class="blike' + (on ? ' on' : '') + '" data-like="' + escH(p.id) + '"'
+    + ' aria-pressed="' + (on ? 'true' : 'false') + '"'
+    + ' title="' + (on ? '取消点赞' : '点赞') + '"'
+    + ' onclick="likeBoard(\'' + escH(p.id) + '\',this)">'
+    + HEART + '<span class="n">' + (cnt ? cnt : '') + '</span></button>';
+}
+
+function findPost(id){
+  for (var i = 0; i < BOARD.length; i++) {
+    if (BOARD[i].id === id) return BOARD[i];
+    var rs = BOARD[i].replies || [];
+    for (var j = 0; j < rs.length; j++) if (rs[j].id === id) return rs[j];
+  }
+  return null;
+}
+
+function paintLike(btn, liked, likes){
+  if (!btn) return;
+  btn.classList.toggle('on', !!liked);
+  btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  btn.title = liked ? '取消点赞' : '点赞';
+  var n = btn.querySelector('.n');
+  if (n) n.textContent = likes ? String(likes) : '';
+}
+
+/* 列表可能已经重画过（回复、展开），所以按 id 全局找一遍按钮再刷 */
+function repaintLike(id){
+  var p = findPost(id);
+  if (!p) return;
+  var btns = document.querySelectorAll('[data-like="' + id + '"]');
+  for (var i = 0; i < btns.length; i++) paintLike(btns[i], p.liked, p.likes || 0);
+}
+
+function likeBoard(id, btn){
+  if (!window.LibAuth || !LibAuth.isLoggedIn()) {
+    if (window.requireLogin) requireLogin('登录后才能点赞');
+    else location.href = './login.html';
+    return;
+  }
+  if (LIKE_BUSY[id]) return;
+
+  var p = findPost(id);
+  if (!p) return;
+
+  var want = !p.liked;
+  var prev = { liked: !!p.liked, likes: p.likes || 0 };
+
+  LIKE_BUSY[id] = true;
+  if (btn) btn.classList.add('busy');
+
+  p.liked = want;
+  p.likes = Math.max(0, prev.likes + (want ? 1 : -1));
+  repaintLike(id);
+
+  LibAuth.API('/board/like', { id: id, liked: want }).then(function (d) {
+    p.liked = !!(d && d.liked);
+    p.likes = (d && d.likes) || 0;
+    repaintLike(id);
+  }).catch(function (e) {
+    /* 失败回滚，别让界面上留一个假的赞 */
+    p.liked = prev.liked;
+    p.likes = prev.likes;
+    repaintLike(id);
+    if (e && e.code === 'no_post') loadBoard();   /* 这条已经被删了 */
+    else if (e && e.code === 'unauthorized' && window.requireLogin) requireLogin('登录后才能点赞');
+  }).then(function () {
+    delete LIKE_BUSY[id];
+    var btns = document.querySelectorAll('[data-like="' + id + '"]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('busy');
+  });
+}
+
+function renderBoard(){
+  var list = document.getElementById('boardList');
+  var empty = document.getElementById('boardEmpty');
+  var n = document.getElementById('boardN');
+  if (!list) return;
+
+  var totalReplies = 0;
+  BOARD.forEach(function(p){ totalReplies += (p.replies || []).length; });
+
+  if (n) n.textContent = BOARD.length + (totalReplies ? ' · ' + totalReplies + ' 回复' : '');
+
+  list.innerHTML = BOARD.map(boardHtmlMain).join('');
+
+  if (empty) empty.style.display = BOARD.length ? 'none' : 'block';
+  paintAvatars(list);
+
+  /* 回复框出现后自动聚焦，省一次点击 */
+  if (REPLY_TO) {
+    var ta = document.getElementById('rta_' + REPLY_TO.parentId);
+    if (ta) { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }
+  }
+}
+
+function loadBoard(){
+  fetch('/api/board', { credentials:'same-origin', cache:'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ BOARD = (d && d.posts) || []; renderBoard(); focusFromQuery(); })
+    .catch(function(){ BOARD = []; renderBoard(); });
+}
+
+/* 从「我的消息」点过来时 URL 带 ?b=<留言id>#b-<留言id>。
+   若是楼内回复，光有锚点不够 —— 那一楼的回复区可能是收起的，
+   元素根本不在 DOM 里。所以先把它所在的主楼展开，再滚过去。 */
+function focusFromQuery(){
+  var q = '';
+  try { q = new URLSearchParams(location.search).get('b') || ''; } catch(e) {}
+  var id = q || String(location.hash || '').replace(/^#b-/, '');
+  if (!id) return;
+
+  var top = BOARD.filter(function(p){ return p.id === id; })[0];
+  if (!top) {
+    /* 不在主楼里，去各楼内回复里翻，找到后展开它所属的主楼 */
+    BOARD.forEach(function(p){
+      (p.replies || []).forEach(function(r){ if (r.id === id) top = p; });
+    });
+    if (top) BOARD_OPEN[top.id] = true;
+  }
+  if (top && !BOARD_OPEN[top.id]) {
+    BOARD_OPEN[top.id] = true;
+    renderBoard();      /* 展开后 DOM 变了，下面再定位 */
+  }
+
+  setTimeout(function(){
+    var el = document.getElementById('b-' + id) || document.getElementById('b_' + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior:'smooth', block:'center' });
+    el.classList.add('bhit');
+    setTimeout(function(){ el.classList.remove('bhit'); }, 2400);
+  }, 60);
+}
+
+function paintBoardForm(){
+  var LA = window.LibAuth;
+  var me = LA && LA.current ? LA.current() : null;
+  var form = document.getElementById('boardForm');
+  var login = document.getElementById('boardLogin');
+  if (!form || !login) return;
+
+  if (me) {
+    form.hidden = false;
+    login.hidden = true;
+    var av = document.getElementById('boardMeAv');
+    if (av) {
+      av.textContent = initial(me.name || me.email);
+      if (me.avatar) {
+        av.style.backgroundImage = 'url("' + me.avatar + '")';
+        av.classList.add('has-av');
+      } else {
+        av.style.backgroundImage = '';
+        av.classList.remove('has-av');
+      }
+    }
+    /* 公告与联系方式的编辑入口只给有权限的人（服务端仍会校验） */
+    var canEdit = !!(LibAuth.can && LibAuth.can('config.edit'));
+    var eb = document.getElementById('noticeEdit');
+    if (eb) eb.hidden = !canEdit;
+    var cb = document.getElementById('contactEdit');
+    if (cb) cb.hidden = !canEdit;
+  } else {
+    /* 登录态还没跟服务端对过账（checked=false）时先别催登录：
+       缓存可能是空的，等 ready 回来再定，免得已登录的人看到「去登录」 */
+    var pending = !!(LA && LA.checked && !LA.checked());
+    form.hidden = true;
+    login.hidden = pending;
+    var nb = document.getElementById('noticeEdit');
+    if (nb) nb.hidden = true;
+    var cb2 = document.getElementById('contactEdit');
+    if (cb2) cb2.hidden = true;
+  }
+}
+
+function boardErr(e){
+  var d = (e && e.data) || {};
+  if (e.code === 'too_soon') return '太频繁，' + (d.retryAfter || 8) + ' 秒后再试';
+  if (e.code === 'too_long') return '最多 800 字';
+  if (e.code === 'unauthorized') return '登录后再试';
+  if (e.code === 'empty') return '写点什么再发';
+  if (e.code === 'reply_full') return '这楼回复满了，另起一楼吧';
+  if (e.code === 'no_post') return '这楼已被删除';
+  return '发送失败，稍后再试';
+}
+
+function postBoard(){
+  if (BOARD_SENDING) return;
+  var ta = document.getElementById('boardText');
+  var btn = document.getElementById('boardSend');
+  var text = (ta && ta.value || '').trim();
+  if (!text) return;
+
+  if (!window.LibAuth || !LibAuth.isLoggedIn()) {
+    location.href = './login.html';
+    return;
+  }
+
+  BOARD_SENDING = true;
+  if (btn) { btn.disabled = true; btn.textContent = '发布中…'; }
+
+  LibAuth.API('/board', { text: text }).then(function(){
+    if (ta) ta.value = '';
+    var cnt = document.getElementById('boardCnt');
+    if (cnt) cnt.textContent = '0/800';
+    if (btn) btn.textContent = '已发布';
+    loadBoard();
+  }).catch(function(e){
+    if (btn) btn.textContent = boardErr(e);
+  }).then(function(){
+    BOARD_SENDING = false;
+    if (btn) setTimeout(function(){
+      btn.textContent = '发布';
+      btn.disabled = !(ta && ta.value.trim());
+    }, 1600);
+  });
+}
+
+function delBoard(id){
+  if (!confirm('删除这条留言？楼内回复也会一并删除。')) return;
+  LibAuth.API('/board/delete', { id: id }).then(function(){
+    delete BOARD_OPEN[id];
+    if (REPLY_TO && REPLY_TO.parentId === id) REPLY_TO = null;
+    loadBoard();
+  }).catch(function(){});
+}
+
+/* ---------- 楼内回复 ---------- */
+function startReply(parentId, name){
+  if (!window.LibAuth || !LibAuth.isLoggedIn()) { location.href = './login.html'; return; }
+  REPLY_TO = { parentId: parentId, name: name };
+  BOARD_OPEN[parentId] = true;      /* 回复时自动展开这一楼，否则看不到输入框 */
+  renderBoard();
+}
+
+function replyToReply(parentId, name){ startReply(parentId, name); }
+
+function cancelReply(){
+  REPLY_TO = null;
+  renderBoard();
+}
+
+function toggleReplies(id){
+  BOARD_OPEN[id] = !BOARD_OPEN[id];
+  renderBoard();
+}
+
+function sendReply(parentId, btn){
+  var ta = document.getElementById('rta_' + parentId);
+  var text = (ta && ta.value || '').trim();
+  if (!text) return;
+
+  if (btn) { btn.disabled = true; btn.textContent = '发送中…'; }
+
+  LibAuth.API('/board', {
+    text: text,
+    parentId: parentId,
+    replyTo: REPLY_TO ? REPLY_TO.name : null
+  }).then(function(){
+    REPLY_TO = null;
+    BOARD_OPEN[parentId] = true;
+    loadBoard();
+  }).catch(function(e){
+    if (btn) { btn.textContent = boardErr(e); btn.disabled = false; }
+  });
+}
+
+function copyText(text, btn){
+  var done = function(){
+    if (!btn) return;
+    var old = btn.textContent;
+    btn.textContent = '已复制';
+    setTimeout(function(){ btn.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else fallback();
+
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) {}
+    ta.remove();
+  }
+}
+
+/* ---------- 顶栏交互 ---------- */
+var umenu = document.getElementById('umenu');
+var uav = document.getElementById('uav');
+var setpop = document.getElementById('setpop');
+var setbtn = document.getElementById('setbtn');
+
+function toggleUserMenu(e){ if (e) e.stopPropagation(); umenu.classList.toggle('open'); }
+function closeUserMenu(){ umenu.classList.remove('open'); }
+function doLogout(){
+  closeUserMenu();
+  if (window.LibAuth) LibAuth.logout();
+  else location.reload();
+}
+
+function toggleSettings(e){ if (e) e.stopPropagation(); setpop.classList.toggle('open'); }
+function closeSettings(){ setpop.classList.remove('open'); }
+/* 主题统一交给 theme.js（LibTheme）：全站同键 + 跨页实时同步 */
+function setTheme(t, btn){ LibTheme.set(t); }
+LibTheme.onChange(function(t){
+  document.querySelectorAll('.sp-opt').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-theme-opt') === t);
+  });
+});
+
+document.addEventListener('click', function(e){
+  if (umenu.classList.contains('open') && !umenu.contains(e.target) && !uav.contains(e.target)) closeUserMenu();
+  if (setpop.classList.contains('open') && !setpop.contains(e.target) && !setbtn.contains(e.target)) closeSettings();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') {
+    if (umenu.classList.contains('open')) closeUserMenu();
+    if (setpop.classList.contains('open')) closeSettings();
+    cancelNotice();
+  }
+});
+
+/* ---------- 输入框计数 ---------- */
+(function(){
+  var ta = document.getElementById('boardText');
+  if (!ta) return;
+  var btn = document.getElementById('boardSend');
+  var cnt = document.getElementById('boardCnt');
+  ta.addEventListener('input', function(){
+    if (cnt) cnt.textContent = ta.value.length + '/800';
+    if (btn && !BOARD_SENDING) btn.disabled = !ta.value.trim();
+  });
+  ta.addEventListener('keydown', function(e){
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); postBoard(); }
+  });
+})();
+
+/* 当前主题的勾选状态 */
+(function(){
+  var t = document.documentElement.getAttribute('data-theme') || 'dark';
+  var b = document.querySelector('.sp-opt[data-theme-opt="' + t + '"]');
+  if (b) b.classList.add('on');
+})();
+
+document.addEventListener('DOMContentLoaded', function(){
+  loadNotice();
+  loadContact();
+  loadBoard();
+  paintBoardForm();
+
+  /* 顶部导航的分类计数。
+     这个页面本身用不到资源列表，但导航里的数字是写在 HTML 里的 0，
+     不主动拉一次数据就会一直显示 0，和首页对不上。
+     assets-api.js 拿到数据后会自己把 .nav a .cnt 全部刷一遍，这里只负责触发。 */
+  if (window.LibAssets) LibAssets.load().catch(function () {});
+});
+document.addEventListener('lib-auth', function(){
+  paintBoardForm();
+  loadBoard();   /* 登录/退出后删除按钮与「我的」标记会变 */
+});
+/* 首屏 /api/auth/me 成功是静默写缓存，不派发 lib-auth —— 补画一次，
+   否则刚登录完打开本页，留言框会一直停在「登录后可以留言」 */
+if (window.LibAuth && LibAuth.ready) {
+  LibAuth.ready.then(function(){ paintBoardForm(); });
+}
+</script>
+<footer class="sfoot">
+  <div class="sfoot-in">
+    <b>July LIB</b>
+    <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+    <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+    <a href="./A12-合集.html">合集</a>
+    <a href="./A10-交流区.html">交流区</a>
+    <a href="./A1-首页-V3.html#license">授权说明</a>
+    <span class="sp"></span>
+    <a href="mailto:contact@example.com">contact@example.com</a>
+    <a href="./A10-交流区.html">B站 / 微信</a>
+    <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+  </div>
+</footer>
+</body>
+</html>

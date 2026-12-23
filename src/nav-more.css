@@ -1,0 +1,101 @@
+/* ============================================================
+   nav-more.css — 顶栏「更多」收纳菜单
+   ------------------------------------------------------------
+   一级导航只留主力分区（服设 / OC 资产 / 插画 / 其他）+ 合集 / 交流区；
+   壁纸、建筑装修这些小分区收进「更多」下拉。
+
+   桌面：hover / focus-within / .open 展开；链接保留原页的 data-nav
+        或 data-m，计数仍由 assets-api.js 照常填；按钮用 :has(a.on)
+        跟随高亮（如资源库选到壁纸/建筑装修、归档区页）。
+   窄屏（≤860px）：.nav-more 与 .nav-more-menu 用 display:contents 拆平，
+        链接直接成为第二行横向滚动的普通项，不做浮层 —— 避免被
+        overflow-x:auto 的 .nav 裁掉。
+   ============================================================ */
+
+.nav-more{position:relative;display:inline-flex;align-items:center}
+
+.nav-more-btn{
+  appearance:none;-webkit-appearance:none;border:0;background:none;margin:0;
+  font-family:inherit;font-size:13px;line-height:inherit;letter-spacing:inherit;
+  color:var(--text2);padding:7px 12px;border-radius:var(--radius,6px);
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  cursor:pointer;transition:.16s;
+}
+.nav-more-btn:hover,.nav-more.open .nav-more-btn{color:var(--text);background:var(--surface2)}
+.nav-more-btn::after{
+  content:"";display:block;width:4px;height:4px;
+  border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;
+  transform:translateY(-2px) rotate(45deg);opacity:.65;margin-left:2px;
+  transition:transform .16s;
+}
+.nav-more:hover .nav-more-btn::after,.nav-more:focus-within .nav-more-btn::after,
+.nav-more.open .nav-more-btn::after{transform:translateY(1px) rotate(-135deg)}
+/* 当前所在分区被收进菜单（资源库选壁纸/建筑装修）时按钮跟着高亮 */
+.nav-more:has(.nav-more-menu a.on) .nav-more-btn{color:var(--text);background:var(--surface3,var(--surface2))}
+
+.nav-more-menu{
+  display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);
+  margin-top:4px;min-width:156px;padding:6px;flex-direction:column;gap:2px;
+  background:var(--surface2,var(--surface));border:1px solid var(--line2,var(--line));
+  border-radius:10px;
+  box-shadow:0 18px 44px -14px rgba(0,0,0,.55),0 4px 12px -6px rgba(0,0,0,.35);
+  z-index:140;
+}
+.nav-more:hover .nav-more-menu,.nav-more:focus-within .nav-more-menu,
+.nav-more.open .nav-more-menu{display:flex}
+/* 按钮与菜单之间的 4px 空档用透明伪元素桥接，鼠标移过去不掉 hover */
+.nav-more-menu::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+
+.nav-more-menu a{
+  display:flex!important;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 10px!important;border-radius:6px;
+  font-size:12.5px!important;line-height:1.5;
+  color:var(--text2)!important;text-decoration:none;white-space:nowrap;
+  background:none!important;transition:.14s;
+}
+.nav-more-menu a:hover,.nav-more-menu a.on{color:var(--text)!important;background:var(--surface3,var(--surface2))!important}
+.nav-more-menu a .cnt{font-size:10.5px;color:var(--num,var(--text3));margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* 导航多了一项「取色器」后，1320 以下收起各分区件数（与资源库页 1240 断点同思路、
+   提前一点）：桌面 1024 / 1100 这类窄桌面，搜索框与登录按钮才不会再盖住最后一个菜单项。
+   只影响计数数字，分类名与「更多」里的入口都在。 */
+@media (max-width:1320px){
+  .nav .cnt{display:none}
+  /* 窄桌面把左右内边距从 10~13px 压到 8px：1024 下 8 个导航项 + 搜索框 / 登录按钮不再互压 */
+  .nav{gap:0!important}
+  .nav a,.nav .nav-more-btn{padding-left:8px!important;padding-right:8px!important}
+}
+
+/* 桌面：资源库页 .nav 自己开了 overflow-x:auto 作横滚，展开菜单那一刻放开，
+   否则绝对定位的菜单会被滚动容器裁掉；同时去掉 .nav a.on 的下划线 */
+@media (min-width:861px){
+  /* 宽桌面导航若仍差几像素（900–1024 加搜索框），让 .nav 自己横滚，别盖到右侧按钮上；
+     悬停「更多」时放开裁切，下拉菜单照常露出 */
+  .nav{overflow-x:auto!important;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav:has(.nav-more:hover),.nav:has(.nav-more:focus-within),.nav:has(.nav-more.open){overflow:visible!important}
+  .nav-more-menu a::after{display:none!important}
+}
+
+/* 窄屏：拆平为普通横滑项 */
+@media (max-width:860px){
+  .nav-more{display:contents}
+  .nav-more-btn{display:none}
+  /* 窄屏必须压过上面 :hover / :focus-within / .open 的 display:flex：
+     触摸「壁纸」时 :hover 生效，菜单会从拆平（contents）瞬间变回
+     position:absolute 浮层，菜单项跑位 → 抬手时 click 落到别的链接上
+     （点壁纸却跳合集）。同样选择器写一遍放这里，同名同权重靠后胜出。 */
+  .nav-more-menu,
+  .nav-more:hover .nav-more-menu,
+  .nav-more:focus-within .nav-more-menu,
+  .nav-more.open .nav-more-menu{
+    display:contents;position:static;transform:none;margin:0;padding:0;
+    border:0;border-radius:0;box-shadow:none;background:none;min-width:0;
+  }
+  .nav-more-menu::before{display:none}
+  .nav-more-menu a{padding:7px 11px!important;font-size:12.5px!important;line-height:1.5}
+  .nav-more-menu a .cnt{font-size:9.5px;margin-left:0}
+}
+@media (max-width:380px){
+  .nav-more-menu a{padding:7px 9px!important;font-size:12px!important}
+}

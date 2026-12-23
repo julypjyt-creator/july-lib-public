@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script src="./theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="July LIB 为什么存在：共享 AIGC 素材、分级授权、给做视频的人一份干净可用的原料。">
+<title>首页 · July LIB（V3 混合版）</title>
+<script>document.documentElement.className += ' js';</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+/* ===== 深色（默认）—— 与站点同一套变量 ===== */
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;--surface3:#1E1E24;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;
+--num:var(--text3);
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;
+--accent-line:#FF5C2844;--accent-text:#FF8A5F;--ok:#5DCAA5;--ok-soft:#5DCAA522;--accent-dim:#FF5C2866;
+--on-accent:#fff;
+--topbar-bg:rgba(10,10,12,.82);
+--warn:#E0A94A;--warn-soft:#E0A94A14;--warn-line:#E0A94A40;
+--radius:4px;
+--mx:50%;--my:20%;
+}
+/* ===== 浅色 · 莫兰迪 ===== */
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;--surface3:#E8E4DD;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;
+--num:#6F889C;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;
+--accent-line:#5F7A9133;--accent-text:#49657C;--ok:#3E8E72;--ok-soft:#3E8E7222;--accent-dim:#5F7A9166;
+--on-accent:#fff;
+--topbar-bg:rgba(250,248,245,.86);
+--warn:#B4802A;--warn-soft:#B4802A10;--warn-line:#B4802A38;
+}
+html{-webkit-font-smoothing:antialiased;scrollbar-gutter:stable;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Helvetica Neue","PingFang SC",-apple-system,system-ui,sans-serif;font-size:14px;line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+button{font-family:inherit}
+
+/* ================= 背景层：光斑 + 网格 + 鼠标聚光（V2） ================= */
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bgfx .glow{position:absolute;border-radius:50%;filter:blur(130px)}
+.bgfx .g1{width:680px;height:680px;left:-220px;top:-280px;background:radial-gradient(circle,var(--accent) 0%,transparent 68%);opacity:.34}
+.bgfx .g2{width:560px;height:560px;right:-200px;top:42%;background:radial-gradient(circle,var(--accent-dim) 0%,transparent 68%);opacity:.3}
+.bgfx .grid{position:absolute;inset:0;opacity:.42;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 0%,transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 0%,transparent 78%)}
+.bgfx .spot{position:absolute;inset:0;
+  background:radial-gradient(460px circle at var(--mx) var(--my),var(--accent-soft),transparent 72%)}
+html[data-theme="light"] .bgfx .g1{opacity:.16}
+html[data-theme="light"] .bgfx .g2{opacity:.14}
+html[data-theme="light"] .bgfx .grid{opacity:.7}
+
+/* 阅读进度条 */
+.prog{position:fixed;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-text));z-index:400;transition:width .08s linear}
+
+/* ================= 顶栏 ================= */
+.topbar{position:sticky;top:0;z-index:300;background:var(--topbar-bg);backdrop-filter:blur(22px);border-bottom:1px solid var(--line)}
+.topbar-in{padding:0 28px;height:60px;display:flex;align-items:center;gap:32px}
+.logo.tw{display:inline-block;text-decoration:none;white-space:nowrap;color:var(--text);font-size:20px;font-weight:700;letter-spacing:-.012em;line-height:1.1}
+.logo.tw b{color:var(--accent);font-weight:inherit}
+.nav{display:flex;gap:2px;flex:1;min-width:0}
+.nav a{position:relative;color:var(--text2);text-decoration:none;font-size:13.5px;padding:7px 13px;border-radius:var(--radius);transition:.16s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.nav a:hover{color:var(--text);background:var(--surface2)}
+.nav a.on{color:var(--text);background:var(--surface3)}
+.nav a.on::after{content:"";position:absolute;left:13px;right:13px;bottom:1px;height:1.5px;background:var(--accent)}
+.nav .cnt{font-size:10.5px;color:var(--num);font-variant-numeric:tabular-nums}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.searchtrig{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;background:transparent;border:1px solid var(--line);border-radius:var(--radius);color:var(--text3);font-size:12.5px;cursor:pointer;transition:.16s;white-space:nowrap}
+.searchtrig:hover{border-color:var(--line2);color:var(--text2);background:var(--surface2)}
+.searchtrig svg{flex:0 0 14px}
+.searchtrig kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10px;line-height:1;border:1px solid var(--line);border-radius:3px;padding:2px 4px;color:var(--text3)}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;border:1px solid transparent;background:none;border-radius:var(--radius);color:var(--text2);cursor:pointer;transition:.16s;font-size:14px}
+.iconbtn:hover{background:var(--surface2);color:var(--text);border-color:var(--line)}
+.uav{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--surface3);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;position:relative;display:grid;place-items:center;font-family:inherit;letter-spacing:.03em;transition:.16s;background-size:cover;background-position:center}
+.uav:hover{border-color:var(--accent-line)}
+.uav-dot{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--ok);border:2px solid var(--bg)}
+
+/* ---- 登录态（与资源库同一套 auth.js） ---- */
+.btn-login{padding:7px 16px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);border:none;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:none;transition:.16s;white-space:nowrap}
+.btn-login:hover{background:var(--accent-hover)}
+.uavwrap{position:relative;display:flex;align-items:center}
+.umenu{position:absolute;top:calc(100% + 14px);right:0;width:208px;background:var(--surface);
+  border:1px solid var(--line2);border-radius:6px;padding:6px;z-index:420;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(-6px) scale(.98);
+  pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+html[data-theme="light"] .umenu{box-shadow:0 14px 36px rgba(90,78,66,.16)}
+.umenu.open{opacity:1;transform:none;pointer-events:auto}
+.um-head{padding:7px 9px 10px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.um-head b{display:block;font-size:12.5px;font-weight:500}
+.um-head em{display:block;font-style:normal;font-size:10.5px;color:var(--text3);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu a,.umenu button{display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:none;border:none;color:var(--text2);font-family:inherit;font-size:12.5px;
+  padding:8px 9px;border-radius:4px;text-align:left;cursor:pointer;transition:.14s;text-decoration:none}
+.umenu a:hover,.umenu button:hover{background:var(--surface2);color:var(--text)}
+.um-admin{color:var(--accent-text)!important}
+.um-admin:hover{background:var(--accent-soft)!important}
+.um-admin span{color:var(--accent-dim);font-size:11px}
+.um-sep{height:1px;background:var(--line);margin:5px 0}
+.divider-v{width:1px;height:20px;background:var(--line);margin:0 4px}
+
+/* ---- 导航里的「注册登录」 ---- */
+.nav-signin{flex:0 0 auto;margin-left:6px;padding:6px 13px;border-radius:99px;
+  border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-text);
+  font-size:12.5px;text-decoration:none;white-space:nowrap;cursor:pointer;transition:.16s}
+.nav-signin:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ---- 轻提示 ---- */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);z-index:950;
+  display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line2);
+  border-radius:6px;padding:10px 14px;font-size:12.5px;color:var(--text);box-shadow:0 18px 44px rgba(0,0,0,.45);
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+html[data-theme="light"] .toast{box-shadow:0 16px 36px rgba(90,78,66,.18)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast b{font-weight:500}
+.toast a{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.toast .tk{color:var(--ok)}
+
+/* ================= 版心与章节头（V1 版式） ================= */
+.home{max-width:1180px;margin:0 auto;padding:0 28px 110px}
+.sec{padding:76px 0 0}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:26px}
+.sec-h .idx{font-size:11px;letter-spacing:.14em;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.sec-h h2{font-size:22px;font-weight:600;letter-spacing:-.01em}
+/* 「从这三个板块开始」：React Bits SplitText —— 逐字从下方升起 + 光标排斥 */
+.sec-h--split{align-items:center}
+.sec-h h2.split-h{font-size:38px;line-height:1.2;font-weight:700;letter-spacing:0;padding-bottom:2px;min-width:0}
+.sec-h .sub{font-size:12.5px;color:var(--text3);margin-left:auto}
+
+/* ================= Hero（V2 大胆版） ================= */
+.hero{padding:56px 0 0;position:relative}
+.hero .meta{display:flex;align-items:center;gap:14px;font-size:10.5px;letter-spacing:.18em;color:var(--text3);text-transform:uppercase}
+.hero .meta .v{border:1px solid var(--accent-line);color:var(--accent-text);border-radius:99px;padding:2px 9px;letter-spacing:.14em}
+.hero .meta .ln{flex:1;height:1px;background:var(--line)}
+.hero h1{font-size:clamp(38px,7.2vw,96px);font-weight:700;letter-spacing:-.04em;line-height:1.04;margin:26px 0 26px}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent) 0%,var(--accent-text) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:16px;line-height:1.85;color:var(--text2);max-width:660px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:var(--radius);font-size:14px;text-decoration:none;cursor:pointer;transition:.18s;border:1px solid var(--line2);background:transparent;color:var(--text)}
+.btn:hover{border-color:var(--text3);background:var(--surface2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500;box-shadow:0 10px 34px -12px var(--accent)}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover);transform:translateY(-1px)}
+.btn .ar{transition:transform .18s}
+.btn:hover .ar{transform:translateX(4px)}
+/* B 站主页按钮：强调色淡底描边，和「去交流区留言」区分开；图标是 B 站小电视 */
+.btn.bili:hover{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-text)}
+.btn .bili-ic{flex:0 0 auto}
+
+/* 超大数字条 · Magic Bento
+   ------------------------------------------------------------
+   卡片骨架、追光边框、聚光、点击波、星尘、倾斜磁吸、入场交错
+   全在 magic-bento.css + magic-bento-native.js 里，这里只写
+   「巨型数字」这一层内容排版，并把官方紫灰换成站点中性色。 */
+.magic-bento{
+  --mb-surface:linear-gradient(180deg,var(--surface2) 0%,var(--surface) 100%);
+  --mb-edge:var(--line);
+  --mb-tile:linear-gradient(180deg,var(--surface3) 0%,var(--surface2) 100%);
+  --mb-ink:var(--text);
+  --mb-muted:var(--text2);
+  --mb-faint:var(--text3);
+  --mb-line:var(--line2);
+  --mb-well:var(--surface2);
+  --mb-well-edge:var(--line);
+  --mb-ring:var(--surface);
+  --mb-shadow:0 24px 48px -30px rgba(0,0,0,.7),0 8px 18px -14px rgba(0,0,0,.5);
+}
+html[data-theme="light"] .magic-bento{
+  --mb-shadow:0 24px 48px -34px rgba(48,44,40,.22),0 8px 18px -16px rgba(48,44,40,.14);
+}
+#heroStats{margin-top:64px}
+.magic-bento__content.hs{padding:24px 26px;justify-content:space-between;gap:10px}
+.hs-num{display:block;font-size:clamp(40px,5.4vw,68px);font-weight:700;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;line-height:1;transition:color .22s ease}
+.hs-num i{font-style:normal;font-size:13px;font-weight:400;color:var(--text3);margin-left:5px;letter-spacing:0}
+.hs-lab{display:block;font-size:11.5px;color:var(--text3);letter-spacing:.02em;line-height:1.6}
+.hs-week{color:var(--accent-text);letter-spacing:0}
+/* 指针进卡：数字染强调色（沿用原 .stat:hover b 的手感） */
+.magic-bento__card[data-active] .hs-num{color:var(--accent-text)}
+
+/* 跑马灯 */
+.mq{margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:13px 0}
+.mq .track{display:inline-flex;animation:mq 34s linear infinite}
+.mq:hover .track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq span{display:inline-flex;align-items:center;gap:30px;padding-right:30px;font-size:12px;letter-spacing:.16em;color:var(--text2);text-transform:uppercase}
+.mq i{font-style:normal;color:var(--accent);font-size:10px}
+
+/* 页内目录 */
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.toc a{font-size:12px;color:var(--text2);text-decoration:none;padding:6px 14px;border:1px solid var(--line);border-radius:99px;transition:.16s}
+.toc a:hover{color:var(--text);border-color:var(--accent-line);background:var(--accent-soft)}
+
+/* ================= 快速入口（V1 三卡） ================= */
+.entries{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.entry{position:relative;display:block;text-decoration:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);transition:border-color .2s,transform .2s}
+.entry:hover{border-color:var(--accent-line);transform:translateY(-2px)}
+.entry .mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:112px 112px;gap:2px;background:var(--line);overflow:hidden}
+.entry .mosaic i{display:block;background-size:cover;background-position:center;background-color:var(--surface3);transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.entry:hover .mosaic i{transform:scale(1.04)}
+.entry .cap{display:block;padding:14px 16px 15px;text-decoration:none;color:inherit}
+.entry .cap .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.entry .cap h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.entry .cap p{font-size:11.5px;color:var(--text3);margin-top:5px}
+.entry .cap .go{flex:0 0 auto;font-size:11.5px;color:var(--text3);border:1px solid var(--line);border-radius:99px;padding:3px 10px;transition:.18s}
+.entry:hover .cap .go{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+.entry .tag{position:absolute;left:10px;top:10px;z-index:2;font-size:10.5px;padding:2px 8px;border-radius:99px;background:rgba(10,10,12,.72);color:#fff;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1)}
+/* 滚轴版图片区。高度由 JS 按后台配置写进 inline style，这里只给兜底值 */
+.entry .stage{position:relative;height:160px;background:var(--surface2);border-bottom:1px solid var(--line)}
+.entry .hint{position:absolute;right:10px;top:10px;z-index:2;font-size:10.5px;padding:2px 8px;border-radius:99px;background:rgba(10,10,12,.55);color:rgba(255,255,255,.72);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s;pointer-events:none}
+.entry:hover .hint{opacity:1}
+
+/* ================= Print Deck（3D 翻卡相片墙） ================= */
+/* 三板块入口与作品展示区共用。卡片按图片真实宽高比出卡：横图出横向相片卡，竖图出竖卡。 */
+.pd{position:relative;overflow:hidden;isolation:isolate;background:var(--surface2)}
+.pd-bg{position:absolute;inset:-6%;z-index:0;pointer-events:none;will-change:transform}
+.pd-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;filter:blur(22px) saturate(.9)}
+.pd-bg img.on{opacity:.72}
+.pd::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,transparent 52%,var(--bg) 132%)}
+.pd-surface{position:absolute;inset:0;z-index:2;width:100%;height:100%;background:none;border:0;cursor:pointer;padding:0}
+.pd-deck{position:absolute;z-index:3;inset:0;transform-style:preserve-3d;touch-action:pan-y}
+.pd-print{position:absolute;left:50%;top:50%;display:block;padding:var(--rim,6px);background:var(--pd-paper,#F4F1EA);border:0;border-radius:2px;
+  box-shadow:0 1px 1px rgba(35,50,59,.14),0 6px 10px -5px rgba(25,35,40,.28),0 20px 40px -12px rgba(8,10,16,.6),inset 0 -1px #a59b88;
+  will-change:transform,opacity;cursor:pointer;backface-visibility:hidden}
+.pd-aperture{display:block;overflow:hidden;height:100%;position:relative;background:#abb8bc}
+.pd-aperture img{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block;-webkit-user-select:none;user-select:none}
+.pd-print::before{position:absolute;z-index:2;inset:0;content:"";pointer-events:none;
+  background:linear-gradient(137deg,rgba(255,255,255,.2),transparent 39%,transparent 68%,rgba(247,206,148,.06));opacity:var(--sheen,.62)}
+.pd-print::after{content:"";position:absolute;inset:0;z-index:1;background:#182931;opacity:var(--shade,0);pointer-events:none}
+.pd-aperture::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent calc(var(--glide,0%) - 14%),rgba(255,249,223,.62) var(--glide,0%),rgba(255,250,222,.16) calc(var(--glide,0%) + 5%),transparent calc(var(--glide,0%) + 28%));
+  opacity:var(--gleam,0);mix-blend-mode:screen}
+html[data-theme="light"] .pd-print{--pd-paper:#FFFDF8}
+/* 三板块入口里的舞台：比滚轴版高，卡片才放得下横图 */
+.entry .stage.pd{height:220px;border-bottom:1px solid var(--line)}
+.entry .now{position:absolute;left:10px;bottom:10px;z-index:6;max-width:calc(100% - 20px);font-size:10.5px;padding:2px 8px;border-radius:99px;
+  background:rgba(10,10,12,.62);color:rgba(255,255,255,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+html[data-theme="light"] .entry .now{background:rgba(250,248,245,.82);color:var(--text2);border-color:var(--line2)}
+/* 作品展示区：舞台占满宽度，保留原有的提示条与前后按钮 */
+.showcase .stage.pd{height:460px;border:1px solid var(--line);border-radius:8px}
+@media (max-width:900px){
+  .entry .stage.pd{height:200px}
+  .showcase .stage.pd{height:360px}
+}
+
+/* ================= 取色器（首页入口） ================= */
+.cp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);border:1px solid var(--line);
+  border-radius:8px;background:var(--surface);overflow:hidden}
+.cp-txt{padding:28px 30px 30px;min-width:0}
+.cp-txt h3{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.45}
+.cp-txt p{margin-top:10px;font-size:13.5px;line-height:1.85;color:var(--text2);max-width:540px}
+.cp-txt p b{color:var(--text);font-weight:500}
+.cp-steps{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:9px;counter-reset:cp}
+.cp-steps li{position:relative;padding-left:30px;font-size:12.5px;line-height:1.7;color:var(--text2);counter-increment:cp}
+.cp-steps li::before{content:counter(cp);position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:50%;
+  border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-text);
+  font-size:10.5px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.cp-steps b{color:var(--text);font-weight:500;margin-right:8px}
+.cp-cta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:26px}
+.cp-hint{font-size:11.5px;color:var(--text3)}
+.cp-sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:center;
+  padding:28px 30px;background:var(--surface2);border-left:1px solid var(--line)}
+.cp-sw a{display:block;aspect-ratio:1/1;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);
+  transition:transform .16s,box-shadow .16s}
+.cp-sw a:hover{transform:scale(1.07);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 0 2px var(--surface),0 0 0 4px var(--text)}
+@media (max-width:900px){
+  .cp{grid-template-columns:1fr}
+  .cp-txt{padding:22px 20px 24px}
+  .cp-sw{padding:18px 20px 22px;border-left:none;border-top:1px solid var(--line)}
+}
+
+/* ================= 01 为什么做（V1 三栏） ================= */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+.why .item{padding:24px 26px 6px 0;border-right:1px solid var(--line)}
+.why .item:nth-child(2){padding-left:26px}
+.why .item:last-child{padding-left:26px;padding-right:0;border-right:none}
+.why .n{font-size:11px;letter-spacing:.14em;color:var(--text3);font-variant-numeric:tabular-nums}
+.why h3{font-size:16px;font-weight:600;margin:10px 0 10px;letter-spacing:-.01em}
+.why p{font-size:13px;line-height:1.85;color:var(--text2)}
+.why p b{color:var(--text);font-weight:500}
+
+/* ================= 02 授权（V1 左 tab + 右详情） ================= */
+.lic{display:grid;grid-template-columns:268px 1fr;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.lic .tabs{border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:2px;background:var(--surface2)}
+.lic .tab{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:none;background:none;border-radius:var(--radius);cursor:pointer;text-align:left;color:var(--text2);transition:.14s}
+.lic .tab:hover{background:var(--surface3);color:var(--text)}
+.lic .tab.on{background:var(--surface);color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+.lic .tab .code{flex:0 0 26px;height:26px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:var(--radius);font-size:12px;font-weight:600;color:var(--text2)}
+.lic .tab.on .code{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+.lic .tab .nm{flex:1;min-width:0;font-size:13px}
+.lic .tab .nm small{display:block;font-size:10.5px;color:var(--text3);margin-top:1px}
+.lic .tab .ct{font-size:11px;color:var(--num);font-variant-numeric:tabular-nums}
+.lic .pane{padding:22px 24px 24px;min-height:238px;display:flex;flex-direction:column}
+.lic .pane .ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lic .pane .ph h3{font-size:17px;font-weight:600}
+.lic .pane .ph em{font-style:normal;font-size:11.5px;color:var(--text3);font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.lic .pane .sum{margin-top:8px;font-size:13.5px;color:var(--text)}
+.axes{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.ax{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:4px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--text2)}
+.ax.y{border-color:var(--ok-soft);background:var(--ok-soft);color:var(--ok)}
+.ax.n{color:var(--text3)}
+.ax.must{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-text)}
+.ax i{font-style:normal;font-size:10px;opacity:.9}
+.lic .pane .hint{margin-top:16px;font-size:12.5px;color:var(--text3);line-height:1.8}
+.lic .pane .foot{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--text3)}
+
+/* 分布条 */
+.dist{margin-top:22px}
+.dist .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface2)}
+.dist .bar i{display:block;transition:width .7s cubic-bezier(.2,.8,.3,1)}
+.dist .bar .sA{background:var(--ok)}
+.dist .bar .sB{background:var(--accent)}
+.dist .bar .sC{background:var(--accent-dim)}
+.dist .bar .sD{background:var(--line2)}
+.dist .lg{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:11.5px;color:var(--text2)}
+.dist .lg span{display:inline-flex;align-items:center;gap:6px}
+.dist .lg u{width:8px;height:8px;border-radius:2px;display:inline-block;text-decoration:none}
+.dist .lg b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.dist .cap{margin-top:10px;font-size:12px;color:var(--text3)}
+
+/* 提示块 */
+.callout{display:flex;gap:12px;margin-top:22px;padding:15px 17px;border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:8px}
+.callout .ic{flex:0 0 16px;color:var(--warn);margin-top:2px}
+.callout h4{font-size:13px;font-weight:600;margin-bottom:4px}
+.callout p{font-size:12.5px;line-height:1.85;color:var(--text2)}
+.callout code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--text);background:var(--surface2);padding:1px 5px;border-radius:3px}
+
+/* ================= 03 未来（V1 左文 + 右竖时间线） ================= */
+.future{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:start}
+.future p{font-size:15.5px;line-height:1.9;color:var(--text2);margin-bottom:16px}
+.future p b{color:var(--text);font-weight:500}
+.future .cta{margin-top:22px}
+.road{position:relative;padding-left:22px}
+.road::before{content:"";position:absolute;left:5px;top:7px;bottom:9px;width:1px;background:var(--line2)}
+.road .step{position:relative;padding-bottom:22px}
+.road .step:last-child{padding-bottom:0}
+.road .step::before{content:"";position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;border:1px solid var(--line2);background:var(--bg)}
+.road .step.now::before{border-color:var(--accent);background:var(--accent)}
+.road .step h4{font-size:14px;font-weight:600}
+.road .step h4 em{font-style:normal;font-size:11px;letter-spacing:.1em;color:var(--text3);margin-right:8px;font-weight:400}
+.road .step p{font-size:14px;color:var(--text3);line-height:1.75;margin:4px 0 0}
+.road .step.now h4 em{color:var(--accent-text)}
+
+/* ================= FAQ（V1 简洁手风琴） ================= */
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;align-items:center;gap:12px;font-size:13.5px;transition:.14s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:var(--accent-text)}
+.faq summary .q{flex:1}
+.faq summary .pm{flex:0 0 14px;color:var(--text3);font-size:15px;line-height:1;transition:transform .2s}
+.faq details[open] summary .pm{transform:rotate(45deg);color:var(--accent-text)}
+.faq .a{padding:0 0 18px;font-size:13px;line-height:1.9;color:var(--text2);max-width:760px}
+.faq .a code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--text);background:var(--surface2);padding:1px 5px;border-radius:3px}
+
+/* ---- FAQ「ComfyUI 换装」条：三步卡片 / 指令示例 / 说明图 ---- */
+.faq .how .lead{margin-bottom:14px}
+.faq .how .lead b{color:var(--text)}
+.faq .how .soft{color:var(--text3);font-size:12.5px}
+.faq .how .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.faq .how .st{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px 14px}
+.faq .how .st .n{display:block;font:700 11px/1 Arial;letter-spacing:.12em;color:var(--accent-text);margin-bottom:8px}
+.faq .how .st h4{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.5}
+.faq .how .st p{font-size:12.5px;line-height:1.8;color:var(--text2)}
+.faq .how .st code{font-size:11px}
+.faq .how .prompt{margin:14px 0 0;background:var(--surface2);border-left:2px solid var(--accent);border-radius:2px;padding:11px 14px;font-size:12.5px;line-height:1.85;color:var(--text2)}
+.faq .how .prompt em{font-style:normal;color:var(--text3);display:block;font-size:11px;letter-spacing:.06em;margin-bottom:4px}
+.faq .how .prompt span{color:var(--text)}
+.faq .how figure{margin:18px 0 0}
+.faq .how .shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface2)}
+.faq .how figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--text3)}
+.faq .how figcaption .act{color:var(--accent-text);text-decoration:none;border-bottom:1px solid var(--accent-line);padding-bottom:1px;white-space:nowrap}
+.faq .how figcaption .act:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.faq .how .others{margin:16px 0 0;padding-top:14px;border-top:1px dashed var(--line2);font-size:12.5px;line-height:1.85}
+.faq .how .others b{color:var(--text)}
+@media(max-width:760px){.faq .how .steps{grid-template-columns:1fr}}
+
+/* ================= 页脚（V1 一行） ================= */
+.foot{margin-top:84px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:11.5px;color:var(--text3)}
+.foot a{color:var(--text3);text-decoration:none;border-bottom:1px solid transparent}
+.foot a:hover{color:var(--text2);border-bottom-color:var(--line2)}
+.foot .sp{margin-left:auto}
+
+/* ================= 动效 ================= */
+.js .rv{opacity:0;transform:translateY(18px);filter:blur(5px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.3,1),filter .65s ease}
+.js .rv.in{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transform:none;filter:none;transition:none}
+  .mq .track{animation:none}
+}
+
+/* ================= 作品展示（Circular Gallery） ================= */
+.showcase{position:relative}
+.showcase .stage{position:relative;width:100%;height:460px}
+.showcase .hint{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:14px;font-size:11.5px;color:var(--text3)}
+.showcase .hint .ops{display:flex;gap:6px}
+.showcase .hint button{font:inherit;font-size:11.5px;color:var(--text2);background:var(--surface2);
+  border:1px solid var(--line);border-radius:4px;width:28px;height:26px;cursor:pointer;transition:.14s}
+.showcase .hint button:hover{color:var(--text);border-color:var(--line2)}
+
+/* ================= 最近上新（实时接口，失败整块隐藏） ================= */
+.ln-more{margin-left:auto;font-size:12px;color:var(--accent-text);text-decoration:none;border-bottom:1px solid var(--accent-line);padding-bottom:1px;white-space:nowrap;transition:.18s}
+.ln-more:hover{color:var(--text);border-color:var(--line2)}
+.ln-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.ln-card{position:relative;display:block;text-decoration:none;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;scroll-snap-align:start;transition:border-color .2s,transform .2s}
+.ln-card:hover{border-color:var(--accent-line);transform:translateY(-2px)}
+.ln-thumb{aspect-ratio:4/5;background:var(--surface3);overflow:hidden}
+.ln-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.ln-card:hover .ln-thumb img{transform:scale(1.04)}
+.ln-lic{position:absolute;right:8px;top:8px;font-size:10px;line-height:1;padding:4px 7px;border-radius:99px;background:rgba(10,10,12,.72);color:#EDECEA;backdrop-filter:blur(6px);letter-spacing:.04em}
+.ln-cap{padding:9px 10px 10px}
+.ln-t{display:block;font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln-sub{display:block;margin-top:2px;font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){
+  .ln-track{grid-auto-columns:150px}
+}
+@media (max-width:560px){
+  .ln-track{grid-auto-columns:132px}
+  .ln-more{font-size:11.5px}
+}
+
+/* ================= 窄屏 ================= */
+@media (max-width:900px){
+  .sec-h h2.split-h{font-size:30px}
+  .entries,.why{grid-template-columns:1fr}
+  .why .item{padding:22px 0 6px;border-right:none;border-bottom:1px solid var(--line)}
+  .why .item:nth-child(2),.why .item:last-child{padding-left:0}
+  .magic-bento__content.hs{padding:20px 20px}
+  .lic{grid-template-columns:1fr}
+  .lic .tabs{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto}
+  .lic .tab{min-width:150px}
+  .future{grid-template-columns:1fr;gap:26px}
+  .showcase .stage{height:360px}
+  .searchtrig span,.searchtrig kbd{display:none}
+}
+@media (max-width:560px){
+  .showcase .stage{height:290px}
+  .showcase .hint{font-size:11px}
+  /* 「作者喜欢 · 15 件」在窄屏会被 margin-left:auto 顶出屏幕，挪到标题下一行 */
+  .showcase .sec-h{flex-wrap:wrap;row-gap:6px}
+  .showcase .sec-h .sub{margin-left:0;flex:0 0 100%}
+  /* 窄屏 hero：38px 下第二行放不下，em「当原料」会被拆成两行（当 / 原料）。
+     降到 34px 正好两行放下；再给 em 兜底 nowrap，任何宽度都不会拆词。 */
+  .home{padding-left:20px;padding-right:20px}
+  .hero h1{font-size:32px}
+  .hero h1 em{white-space:nowrap}
+}
+
+/* 窄屏：4 张 hero 数字卡压成 2×2（引擎在窄屏按 1 列 × 176px 排，4 张要占近一屏） */
+@media (max-width:560px){
+  #heroStats{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:112px!important;gap:10px!important;margin-top:34px}
+  #heroStats .magic-bento__content.hs{padding:12px 13px;gap:2px}
+  #heroStats .hs-num{font-size:30px}
+  #heroStats .hs-num i{font-size:11px;margin-left:3px}
+  #heroStats .hs-lab{font-size:10px;line-height:1.4}
+}
+</style>
+<link rel="stylesheet" href="./nav-mobile.css">
+<link rel="stylesheet" href="./nav-more.css">
+<link rel="stylesheet" href="./circular-gallery.css">
+<link rel="stylesheet" href="./magic-bento.css">
+<script src="./nav-mobile.js" defer></script>
+<link rel="stylesheet" href="./site-foot.css">
+</head>
+<body>
+
+<div class="bgfx" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="spot"></div>
+</div>
+<div class="prog" id="prog"></div>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="logo tw" href="#">July <b>LIB</b></a>
+    <nav class="nav">
+      <a href="#" class="on">首页</a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=outfit">服设<span class="cnt">672</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=oc">OC 资产<span class="cnt">225</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=illust">插画<span class="cnt">58</span></a>
+      <a href="./A3-顶部导航+完整筛选框.html?m=other">其他<span class="cnt">68</span></a>
+      <a href="./A12-合集.html">合集</a>
+      <a href="./A10-交流区.html">交流区</a>
+      <a href="./A13-取色器.html">取色器</a>
+      <div class="nav-more">
+        <button class="nav-more-btn" type="button" aria-haspopup="true">更多</button>
+        <div class="nav-more-menu">
+          <a href="./A3-顶部导航+完整筛选框.html?m=wall">壁纸<span class="cnt">10</span></a>
+          <a href="./A3-顶部导航+完整筛选框.html?m=arch">建筑装修<span class="cnt">9</span></a>
+        </div>
+      </div>
+    </nav>
+    <script>
+    /* 首屏件数：先用上次成功拉到的值顶上（缓存 7 天）。
+       页面里的数字是构建时注入的兜底快照，会落后于线上实际数量；
+       直接显示兜底值、等 /api/stats 回来再改，肉眼就是「数字突然变一下」。
+       有缓存时这里同步换一次，等接口回来通常已经是同一个数，不会跳。
+       脚本放在 nav 之后、首屏绘制之前，所以看不到旧值闪一下。 */
+    (function () {
+      var s = null;
+      try { s = JSON.parse(localStorage.getItem('ytlib-stats') || 'null'); } catch (e) {}
+      if (!s || !s.byModule || !(Date.now() - (s.at || 0) < 7 * 864e5)) return;
+      window.__LIB_STATS_CACHE = s;
+      document.querySelectorAll('.nav a .cnt').forEach(function (el) {
+        var m = /[?&]m=([a-z]+)/.exec(el.parentNode.getAttribute('href') || '');
+        if (m && s.byModule[m[1]] != null) el.textContent = s.byModule[m[1]];
+      });
+    })();
+    </script>
+    <div class="topbar-right">
+      <button class="searchtrig" onclick="alert('演示页：搜索面板在正式页里（⌘K）')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span>搜索标题 · 标签 · 描述</span><kbd>⌘K</kbd>
+      </button>
+      <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" title="切换深色 / 浅色">◐</button>
+      <a class="btn-login" href="./A6-登录.html">登录</a>
+      <div class="uavwrap">
+        <button class="uav" id="uav" onclick="toggleUserMenu(event)" title="">JY<span class="uav-dot"></span></button>
+        <div class="umenu" id="umenu">
+          <div class="um-head"><b id="umName">—</b><em id="umMail">—</em></div>
+          <a href="./A11-我的消息.html" title="别人回复你的消息"><span>我的消息</span><span class="umi-count" data-inbox-count hidden>0</span></a>
+          <a href="./A8-我的.html?tab=profile">个人资料</a>
+          <a href="./A8-我的.html">我的收藏</a>
+          <a class="um-admin" href="./A5-管理后台.html" data-perm="admin.enter">管理后台<span>→</span></a>
+          <div class="um-sep"></div>
+          <button onclick="doLogout()">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="home">
+
+  <!-- ============ Hero（V2 大胆版：巨型标题 + 巨数字 + 跑马灯） ============ -->
+  <section class="hero">
+    <div class="meta">
+      <span>July LIB / About</span>
+      <span class="ln"></span>
+      <span>Est. 2026 · Shanghai</span>
+    </div>
+    <h1>把 AIGC 素材摊开<br>给想做二创的人<em>当原料</em></h1>
+    <p class="lead">
+      这里是我自己做的 AIGC 素材库 —— 服设、OC 资产、插画、壁纸，每一件都标了授权档位。
+      登录就能下原图，拿去做二创、剪视频、做参考，不用先来问一句。
+    </p>
+    <div class="cta">
+      <a class="btn pri" href="#start">开始逛素材 <span class="ar">→</span></a>
+      <a class="btn" href="./A10-交流区.html">去交流区留言</a>
+      <!-- B 站主页：桌面新标签打开网页版；手机点击由 bili-home.js 跳 App 主页（没装回落网页版） -->
+      <a class="btn bili" href="https://space.bilibili.com/your-uid?spm_id_from=333.1007.0.0" target="_blank" rel="noopener" data-bili-home title="打开我的 B 站主页">
+        <svg class="bili-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="7.2" width="18.8" height="12.2" rx="3.4"/><path d="M7.6 3.2 12 6.9l4.4-3.7"/><path d="M8.2 12.4v2.4M15.8 12.4v2.4"/></svg>
+        B 站主页 <span class="ar">↗</span>
+      </a>
+    </div>
+
+    <!-- Magic Bento：卡片骨架与全部动效由 magic-bento-native.js 注入，
+         列数随宽度自动降级（4 → 2）。不带 rv —— 入场交错由引擎自己管。 -->
+    <div class="magic-bento" id="heroStats"
+         data-magic-bento
+         data-columns="4" data-row-height="176" data-gap="12" data-radius="16"
+         data-theme="auto" data-glow="#FF5C28" data-autohide="false"
+         data-spotlight="true" data-border-glow="true" data-stars="true"
+         data-tilt="true" data-magnetism="true" data-click="true" data-intro="true"
+         data-spotlight-radius="340" data-particles="26">
+      <div class="magic-bento__cell">
+        <div class="magic-bento__card" data-selectable>
+          <div class="magic-bento__content hs">
+            <b class="hs-num"><span data-count="1033">1033</span><i>件</i></b>
+            <span class="hs-lab">已发布素材<span class="hs-week" id="hsWeek"></span></span>
+          </div>
+        </div>
+      </div>
+      <div class="magic-bento__cell">
+        <div class="magic-bento__card" data-selectable>
+          <div class="magic-bento__content hs">
+            <b class="hs-num"><span data-count="93">93</span><i>%</i></b>
+            <span class="hs-lab">可二创 · 943 件（A / B / C 档）</span>
+          </div>
+        </div>
+      </div>
+      <div class="magic-bento__cell">
+        <div class="magic-bento__card" data-selectable>
+          <div class="magic-bento__content hs">
+            <b class="hs-num"><span data-count="5">5</span><i>档</i></b>
+            <span class="hs-lab">授权分级 · A–E 每件标清</span>
+          </div>
+        </div>
+      </div>
+      <div class="magic-bento__cell">
+        <div class="magic-bento__card" data-selectable>
+          <div class="magic-bento__content hs">
+            <b class="hs-num"><span data-count="0">0</span><i>元</i></b>
+            <span class="hs-lab">下载不收费，署名即可</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mq" aria-hidden="true">
+      <div class="track" id="mqTrack"></div>
+    </div>
+
+    <nav class="toc rv">
+      <a href="#why">01 为什么做</a>
+      <a href="#license">02 版权与授权</a>
+      <a href="#future">03 未来期望</a>
+      <a href="#works">04 作品展示</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+  </section>
+
+  <!-- ============ 快速入口（V1 三卡） ============ -->
+  <section class="sec" id="start">
+    <div class="sec-h sec-h--split">
+      <span class="idx">GO</span>
+      <h2 class="split-h" data-split-text="从这三个板块开始" data-split-effect="rise"
+          data-split-delay="140" data-split-duration="1.1" data-split-trigger="view"
+          data-split-hover="repel">从这三个板块开始</h2>
+      <span class="sub">点进去就是完整筛选列表</span>
+    </div>
+    <div class="entries" id="entries"></div>
+  </section>
+
+  <!-- ============ 最近上新（实时接口，失败整块不显示） ============ -->
+  <section class="sec" id="latest" hidden>
+    <div class="sec-h">
+      <span class="idx">NEW</span>
+      <h2>最近上新</h2>
+      <a class="ln-more" href="./index.html">看全部 →</a>
+    </div>
+    <div class="ln-track" id="latestTrack"></div>
+  </section>
+
+  <!-- ============ 取色器（首页入口） ============ -->
+  <section class="sec" id="picker">
+    <div class="sec-h">
+      <span class="idx">TOOL</span>
+      <h2>按颜色找服设</h2>
+      <a class="ln-more" href="./A13-取色器.html">打开取色器 →</a>
+    </div>
+    <div class="cp rv">
+      <div class="cp-txt">
+        <h3>想要什么颜色的服设，直接选颜色</h3>
+        <p>取色器会读每件服设的配色，选<b>一种或两种颜色</b>，再选要看 <b>10 / 20 / 50</b> 张，
+          它把配色最接近的排在前面 —— 不用自己一张张翻着挑。</p>
+        <ol class="cp-steps">
+          <li><b>选颜色</b>调色板、HEX、吸管都行，还能再加第二种颜色</li>
+          <li><b>选张数</b>看最接近的前 10 / 20 / 50 张</li>
+          <li><b>看结果</b>每张都标了匹配度和命中的颜色</li>
+        </ol>
+        <div class="cp-cta">
+          <a class="btn pri" href="./A13-取色器.html">打开取色器 <span class="ar">→</span></a>
+          <span class="cp-hint">也可以直接点色块，带这个颜色进取色器</span>
+        </div>
+      </div>
+      <div class="cp-sw" aria-label="常用色，点一下带进取色器">
+        <a href="./A13-取色器.html?c1=C93A3A&amp;n=20" style="background:#C93A3A" title="用 #C93A3A 找服设" aria-label="用 #C93A3A 找服设"></a>
+        <a href="./A13-取色器.html?c1=E8735A&amp;n=20" style="background:#E8735A" title="用 #E8735A 找服设" aria-label="用 #E8735A 找服设"></a>
+        <a href="./A13-取色器.html?c1=E08A3C&amp;n=20" style="background:#E08A3C" title="用 #E08A3C 找服设" aria-label="用 #E08A3C 找服设"></a>
+        <a href="./A13-取色器.html?c1=E3C15A&amp;n=20" style="background:#E3C15A" title="用 #E3C15A 找服设" aria-label="用 #E3C15A 找服设"></a>
+        <a href="./A13-取色器.html?c1=7FA35B&amp;n=20" style="background:#7FA35B" title="用 #7FA35B 找服设" aria-label="用 #7FA35B 找服设"></a>
+        <a href="./A13-取色器.html?c1=2F6B55&amp;n=20" style="background:#2F6B55" title="用 #2F6B55 找服设" aria-label="用 #2F6B55 找服设"></a>
+        <a href="./A13-取色器.html?c1=6E9BD1&amp;n=20" style="background:#6E9BD1" title="用 #6E9BD1 找服设" aria-label="用 #6E9BD1 找服设"></a>
+        <a href="./A13-取色器.html?c1=3D5A8A&amp;n=20" style="background:#3D5A8A" title="用 #3D5A8A 找服设" aria-label="用 #3D5A8A 找服设"></a>
+        <a href="./A13-取色器.html?c1=8B6BC9&amp;n=20" style="background:#8B6BC9" title="用 #8B6BC9 找服设" aria-label="用 #8B6BC9 找服设"></a>
+        <a href="./A13-取色器.html?c1=D98BA6&amp;n=20" style="background:#D98BA6" title="用 #D98BA6 找服设" aria-label="用 #D98BA6 找服设"></a>
+        <a href="./A13-取色器.html?c1=E8D5C4&amp;n=20" style="background:#E8D5C4" title="用 #E8D5C4 找服设" aria-label="用 #E8D5C4 找服设"></a>
+        <a href="./A13-取色器.html?c1=2B2B33&amp;n=20" style="background:#2B2B33" title="用 #2B2B33 找服设" aria-label="用 #2B2B33 找服设"></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 为什么做（V1 三栏） ============ -->
+  <section class="sec" id="why">
+    <div class="sec-h">
+      <span class="idx">01</span>
+      <h2>为什么做这样的一个网站</h2>
+    </div>
+    <div class="why">
+      <div class="item rv">
+        <div class="n">01 / SHARE</div>
+        <h3>把素材共享出去，给创作者一个入口</h3>
+        <p>做了这么多 AIGC 素材，一直散在硬盘和聊天记录里，别人想用却找不到门。<b>所以有了这个站：能看、能搜、能直接下原图。</b></p>
+      </div>
+      <div class="item rv">
+        <div class="n">02 / CLEAN</div>
+        <h3>版权干净，不给使用者留坑</h3>
+        <p>素材基本都是我的原创，<b>每一件都标了授权档位</b>。哪些能商用、哪些能二创、哪些只能自己看，一眼分清 —— 用的人不必担心踩到版权问题。</p>
+      </div>
+      <div class="item rv">
+        <div class="n">03 / COMMUNITY</div>
+        <h3>希望它长成一个小型 AIGC 素材社区</h3>
+        <p>如果越来越多的 up 主从这里拿原料、也把作品放回来，<b>这里会变成一个能互相供给的素材库</b>，而不只是我一个人的货架。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 版权与授权（V1） ============ -->
+  <section class="sec" id="license">
+    <div class="sec-h">
+      <span class="idx">02</span>
+      <h2>版权与授权</h2>
+      <span class="sub">点档位看条款要点 · 数字为库内实际件数</span>
+    </div>
+
+    <div class="lic rv">
+      <div class="tabs" id="licTabs"></div>
+      <div class="pane" id="licPane"></div>
+    </div>
+
+    <div class="dist rv">
+      <div class="bar" id="distBar"></div>
+      <div class="lg" id="distLg"></div>
+      <div class="cap">A / B / C 三档都允许二次创作，合计 943 件（91%）；D 档为个人欣赏，不允许二创与商用。</div>
+    </div>
+
+    <div class="callout rv">
+      <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v5M12 17h.01"/><path d="M10.3 3.9L1.8 18.2A2 2 0 003.5 21h17a2 2 0 001.7-2.8L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+      <div>
+        <h4>有一小部分是二创，仅供参考</h4>
+        <p>
+          服设、OC 资产基本都是我的原创素材。另有约 <b>96 件</b>是基于已有动漫 / 小说作品的二创 ——
+          壁纸里的<code>死神</code><code>银魂</code><code>死亡笔记</code><code>命运石之门</code>，插画里的<code>椎名真白</code>，其他里的<code>凡人修仙传 Q 版</code>。
+          这类图<b>仅供参考</b>，请不要当作可以自由使用的素材。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 未来期望（V1） ============ -->
+  <section class="sec" id="future">
+    <div class="sec-h">
+      <span class="idx">03</span>
+      <h2>未来期望</h2>
+    </div>
+    <div class="future">
+      <div class="rv">
+        <p>这个站现在是<b>一个人在维护的素材库</b>：我把图传上来、把授权标清楚、把下载做顺。</p>
+        <p>如果社区真的做大了，<b>我会升级硬件配套、优化浏览与下载体验</b> —— 让它撑得住更多人、更多图、更快的原图分发。</p>
+        <p>所以<b>你的建议很重要</b>：哪里不好用、缺什么功能、想要什么素材，都可以直接私聊我，或者留在交流区。我都会看。</p>
+        <div class="cta">
+          <a class="btn pri" href="./A10-交流区.html">去交流区留言 <span class="ar">→</span></a>
+          <a class="btn bili" href="https://space.bilibili.com/your-uid?spm_id_from=333.1007.0.0" target="_blank" rel="noopener" data-bili-home title="打开我的 B 站主页">
+            <svg class="bili-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="7.2" width="18.8" height="12.2" rx="3.4"/><path d="M7.6 3.2 12 6.9l4.4-3.7"/><path d="M8.2 12.4v2.4M15.8 12.4v2.4"/></svg>
+            B 站找我 <span class="ar">↗</span>
+          </a>
+          <a class="btn" href="mailto:contact@example.com?subject=July%20LIB%20建议">邮件私聊我</a>
+        </div>
+      </div>
+      <div class="road rv">
+        <div class="step now">
+          <h4><em>NOW</em>素材库</h4>
+          <p><span id="rdTotal">1033</span> 件素材上线，授权分级、标签筛选、原图下载跑通。</p>
+        </div>
+        <div class="step">
+          <h4><em>NEXT</em>小型社区</h4>
+          <p>交流区、评论、共创投稿 —— 让用素材的人也能把作品放回来。</p>
+        </div>
+        <div class="step">
+          <h4><em>LATER</em>硬件与体验升级</h4>
+          <p>社区做起来之后升级服务器与带宽配套，优化浏览、检索与下载速度。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 作品展示（Circular Gallery） ============ -->
+  <section class="sec showcase" id="works">
+    <div class="sec-h">
+      <span class="idx">04</span>
+      <h2>作品展示</h2>
+      <span class="sub">作者喜欢 · 15 件</span>
+    </div>
+    <div class="stage" id="gallery"></div>
+    <div class="hint">
+      <span>点击空白 / 拖拽 / 方向键切换 · 点击当前卡片看详情</span>
+      <span class="ops">
+        <button type="button" id="galleryPrev" aria-label="上一张">‹</button>
+        <button type="button" id="galleryNext" aria-label="下一张">›</button>
+      </span>
+    </div>
+  </section>
+
+  <!-- ============ FAQ（V1） ============ -->
+  <section class="sec" id="faq">
+    <div class="sec-h">
+      <span class="idx">FAQ</span>
+      <h2>常见问题</h2>
+    </div>
+    <div class="faq rv">
+      <details open>
+        <summary><span class="q">这些素材我能不能直接拿去用？</span><span class="pm">+</span></summary>
+        <div class="a">看每件素材详情页上的授权档位。<code>A / B / C</code> 三档允许二次创作：B、C 需要署名，C 只能非商用、且衍生作品要同样开放；<code>D</code> 档只能自己看。</div>
+      </details>
+      <details>
+        <summary><span class="q">想在 ComfyUI 或其他 AI 软件里给角色穿上这些衣服，怎么弄？</span><span class="pm">+</span></summary>
+        <div class="a how">
+          <p class="lead">这些服设 PNG 可以<b>直接当穿搭参考图</b>用 —— 不用抠图、不用透明背景、也不用训练 LoRA。只要软件支持<b>多图编辑</b>（两张图一起输入），就能把服设套到自己的角色身上。下面以 <b>Qwen-Image-Edit-2511</b> 工作流为例，<span class="soft">换成其他具备图片编辑功能的工作流，做法一样。</span></p>
+
+          <div class="steps">
+            <div class="st">
+              <span class="n">01</span>
+              <h4>选一套衣服</h4>
+              <p>整张 PNG 直接用就行。一张图里有多套时，用「裁剪图像」框住目标穿搭，从领口留到鞋底，保留袖口和裤脚。</p>
+            </div>
+            <div class="st">
+              <span class="n">02</span>
+              <h4>角色放图一，服设放图二</h4>
+              <p>以 Qwen-Image-Edit-2511 为例，用两个「加载图像」节点：<code>image1</code> 接角色图（换整套尽量用全身图），<code>image2</code> 接服设图。<span class="soft">换其他图片编辑工作流时，找到对应的两个图像输入即可。</span></p>
+            </div>
+            <div class="st">
+              <span class="n">03</span>
+              <h4>写换装指令，点「运行」</h4>
+              <p>指令里写清要保留什么、只换什么，再把服装的颜色和款式描述一遍。跑完先看脸和发型，再对照服设检查细节。</p>
+            </div>
+          </div>
+
+          <div class="prompt">
+            <em>指令示例（单套裁图）</em>
+            <span>保留图一角色的五官、发型、姿势、画风和背景，只替换服装。让角色穿上图二的黑白棋盘格针织开衫、米白圆领内搭、姜黄色灯芯绒阔腿裤和米白帆布鞋。忽略图二的人物、文字和背景。</span>
+          </div>
+
+          <figure>
+            <picture>
+              <source media="(min-width: 760px)" srcset="./assets/faq-comfyui/JulyLIB-ComfyUI-16x9.webp">
+              <img class="shot" src="./assets/faq-comfyui/JulyLIB-ComfyUI.webp" loading="lazy" width="1080" height="1920"
+                   alt="ComfyUI 换装三步：框选想穿的一套，角色图接 image1，服设图接 image2，输入换装指令后运行。">
+            </picture>
+            <figcaption>
+              <span>图文版含可一键复制的提示词 · 两种用法（整张 / 单套裁图）</span>
+              <a class="act" href="./assets/faq-comfyui/guide.html" target="_blank" rel="noopener">查看完整使用指南 →</a>
+            </figcaption>
+          </figure>
+
+          <p class="others"><b>工作流和软件都不限。</b>Qwen-Image-Edit-2511 只是其中一个例子，任何具备图片编辑能力、能同时输入「角色图 + 参考图」的工作流或软件都适用 —— 把角色放主图、服设放参考图，指令照上面的写法改服装描述即可。效果不理想时，把图二换成单套裁图；材质不清楚可以再接一张局部特写，注明「只参考纹理」。</p>
+          <p class="soft" style="margin-top:10px">使用前请核对作品页的授权，按要求署名并注明修改。</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="q">能不能拿这些图去训练 AI 模型？</span><span class="pm">+</span></summary>
+        <div class="a">只有 <code>A</code> 档（开放共享）允许训练。<code>B / C / D</code> 全部禁止用于训练、微调或蒸馏 —— 这一条单独写进条款，不随「可二创」自动放行。</div>
+      </details>
+      <details>
+        <summary><span class="q">壁纸里那些动漫角色图能用吗？</span><span class="pm">+</span></summary>
+        <div class="a">那部分是基于已有作品的二创，<b>仅供参考</b>。想用在自己的视频或项目里，请自行判断版权风险，或直接换用原创素材。</div>
+      </details>
+      <details>
+        <summary><span class="q">一定要登录才能下载吗？</span><span class="pm">+</span></summary>
+        <div class="a">游客可以直接下压缩后的浏览版；<b>原图需要登录</b>（邮箱验证码即可）。登录后收藏与下载记录会跨设备同步。</div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="sfoot">
+  <div class="sfoot-in">
+    <b>July LIB</b>
+    <span class="tag">视觉物料档案 · 插画 / 服设 / OC</span>
+    <a href="./A3-顶部导航+完整筛选框.html">资源库</a>
+    <a href="./A12-合集.html">合集</a>
+    <a href="./A10-交流区.html">交流区</a>
+    <a href="./A1-首页-V3.html#license">授权说明</a>
+    <span class="sp"></span>
+    <a href="mailto:contact@example.com">contact@example.com</a>
+    <a href="./A10-交流区.html">B站 / 微信</a>
+    <a class="icp" href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备XXXXXXXX号-1</a>
+  </div>
+</footer>
+
+</main>
+
+<script src="license.js"></script>
+<script src="auth.js"></script>
+<script src="inbox.js"></script>
+<script src="./bili-home.js"></script>
+<!-- 动效：滚轴参数与开关来自管理后台「动效与交互 → 首页滚轴」的已发布配置 -->
+<script src="reactbits-native.js"></script>
+<script src="circular-carousel.js"></script>
+<script src="motion-config.js"></script>
+<script src="./print-deck-native.js"></script>
+<script>
+/* ============================================================
+   首页三卡的图片：取自线上 /api/assets（2026-12-10 快照），每分区 12 张。
+   只挑横版（宽高比 1.55~1.95，基本 16:9）—— 滚轴卡片按 16:9 裁切，
+   竖图会被裁掉大半，动态里看不出内容。已剔除椎名真白等二创。
+   ============================================================ */
+var HOME = {"outfit": [{"id": "a_mx70or16cd132e", "t": "大小姐 05", "img": "https://cdn.example.com/public/web/mx70oqm910795660a004.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxdemhque7090f", "t": "有点甜 08", "img": "https://cdn.example.com/public/web/mxdemhjw7cb5ec7209c0.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxeqb6znf5611a", "t": "常见色系搭配-日常系服饰 10", "img": "https://cdn.example.com/public/web/mxeqb6pl36af37440be4.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx70rl62dd12d5", "t": "环游全球 06", "img": "https://cdn.example.com/public/web/mx70rkp88a08ac8e5bcb.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71ig7f979190", "t": "礼服（第二期） 04", "img": "https://cdn.example.com/public/web/mx71ifxeab4570fd0b17.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxgzx8fwf2a76b", "t": "礼服 05", "img": "https://cdn.example.com/public/web/mxgzx85b3eda0460d517.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71429r07e94c", "t": "帽子系列 18", "img": "https://cdn.example.com/public/web/mx7141pf537df56f11ea.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxecfzj97d5558", "t": "色系搭配-日常风 05", "img": "https://cdn.example.com/public/web/mxecfz7344795b705b10.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxb9zbm25264a2", "t": "慵懒系日常 08", "img": "https://cdn.example.com/public/web/mxb9zbfk370ca36d5f45.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx6z6xnt1ad674", "t": "圣诞节系列", "img": "https://cdn.example.com/public/web/mx6z6x7v4d21a7b66be0.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx70kcl0691c92", "t": "中式", "img": "https://cdn.example.com/public/web/mx70kc5w7731e05636b5.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx70xvkh59fdf0", "t": "色彩系列-蓝色 30", "img": "https://cdn.example.com/public/web/mx70xv57be59d1cec1cc.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}], "oc": [{"id": "a_mx67b5bx36a2f0", "t": "贵族大小姐", "img": "https://cdn.example.com/public/web/mx67b501ae5fcd04e2ad.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71e8ap16be5b", "t": "发型库（白发） 38", "img": "https://cdn.example.com/public/web/mx71e7vi91422997c7cd.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx769gw2600816", "t": "中式发型 05", "img": "https://cdn.example.com/public/web/mx769gp12fd9d657effa.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx652ae48c2317", "t": "白发少女", "img": "https://cdn.example.com/public/web/mx652a4f9d059fdabeb3.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx67qv92ae1379", "t": "文艺少女", "img": "https://cdn.example.com/public/web/mx67quvu21a4019ee297.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx64kygw2753f5", "t": "发型设计", "img": "https://cdn.example.com/public/web/mx64kyapdd4021dabfc0.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx681ccrd6bc55", "t": "JK少女", "img": "https://cdn.example.com/public/web/mx681c24c824f11b5fee.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx5sx1dl81c235", "t": "白发少女冬季圣诞主题装束四视图", "img": "https://cdn.example.com/public/web/mx5sx11m7f5798ee1820.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxd9s4a66e3828", "t": "四视图资产 06", "img": "https://cdn.example.com/public/web/mxd9s3zgc9c75d4989c3.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx65mk0waf2cb8", "t": "白发少女四视图", "img": "https://cdn.example.com/public/web/mx65mjsp7510523b0b01.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx74pgpe183727", "t": "四视图 06", "img": "https://cdn.example.com/public/web/mx74pgh6094cb82be06d.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx672vbi9ab24f", "t": "黑发少女居家服", "img": "https://cdn.example.com/public/web/mx672v1t3e5163200842.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}], "illust": [{"id": "a_mx71ape777c14e", "t": "童话世界 10", "img": "https://cdn.example.com/public/web/mx71aoznc1d0a35096bf.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71asm5175e75", "t": "童话世界 16", "img": "https://cdn.example.com/public/web/mx71as4z81b4c1068c31.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71aqyj65c983", "t": "童话世界 13", "img": "https://cdn.example.com/public/web/mx71aqiaac494896ae41.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71ariea46dfe", "t": "童话世界 14", "img": "https://cdn.example.com/public/web/mx71ar2qf86251b8ee89.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71as0v36eeb9", "t": "童话世界 15", "img": "https://cdn.example.com/public/web/mx71arm85bac174eb799.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71aqed7ac6e9", "t": "童话世界 12", "img": "https://cdn.example.com/public/web/mx71aq06e62f9fbdf533.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71aovg2703b6", "t": "童话世界 09", "img": "https://cdn.example.com/public/web/mx71aoh4c1b9b92cafc5.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mx71amyp63b767", "t": "童话世界 05", "img": "https://cdn.example.com/public/web/mx71ammsd85d908221d1.webp?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxe32e2pb75239", "t": "漫画家的分镜练习 02", "img": "https://cdn.example.com/public/web/mxe32dl0231fbd92f1f9.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxe32eud5e03e9", "t": "漫画家的分镜练习 04", "img": "https://cdn.example.com/public/web/mxe32ekm566193044485.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxe32egoe0d86f", "t": "漫画家的分镜练习 03", "img": "https://cdn.example.com/public/web/mxe32e6if550ac8722c7.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}, {"id": "a_mxe32dej3428aa", "t": "漫画家的分镜练习 01", "img": "https://cdn.example.com/public/web/mxe32d1e40e659ea21c0.jpg?x-oss-process=image/resize,w_600/format,webp/quality,q_82"}]};
+
+var MODULES = [
+  { key: 'outfit', name: '服设', desc: '角色服装设定 · 配色 / 款式 / 系列', cnt: 672 },
+  { key: 'oc',     name: 'OC 资产', desc: '原创角色设定 · 发型 / 四视图 / 表情', cnt: 225 },
+  { key: 'illust', name: '插画', desc: '单张插画 · 练习 / 氛围 / 构图参考', cnt: 58 }
+];
+
+/* 全站分区（导航顺序）。首页数字全部由 /api/stats 实时覆盖，
+   这里的值只是接口挂掉时的兜底。 */
+var MOD_ORDER = ['outfit', 'oc', 'illust', 'wall', 'arch', 'other'];
+var MOD_NAME = { outfit: '服设', oc: 'OC 资产', illust: '插画', wall: '壁纸', arch: '建筑装修', other: '其他' };
+
+var LIC_COUNT = { A: 1, B: 248, C: 694, D: 90, E: 0 };
+var TOTAL = 1033;
+
+/* 缓存有值就先用起来：授权分布 / 总数 / 快速入口卡的件数都跟着走，
+   否则首屏 hero 和入口卡还是兜底值，接口回来又整片跳一次。 */
+(function () {
+  var s = window.__LIB_STATS_CACHE;
+  if (!s) return;
+  Object.keys(s.byLicense || {}).forEach(function (k) { LIC_COUNT[k] = s.byLicense[k]; });
+  if (s.total) TOTAL = s.total;
+  if (s.byModule) MODULES.forEach(function (m) {
+    if (s.byModule[m.key] != null) m.cnt = s.byModule[m.key];
+  });
+
+  /* Hero 数字条和正文那处首屏直接显示 HTML 里的 data-count，
+     不经过 TOTAL 变量；光改 TOTAL 它们还是兜底值，所以这里单独刷一遍。
+     setStat / derivableOf 是同一个 script 里的函数声明，已经提升，可以直接调。
+     授权分布下面那句「合计 N 件」归 paintDist() 管（它会按 LIC_COUNT 重算），
+     这里不用插手。 */
+  paintHeroCards(s);
+
+  var rT = document.getElementById('rdTotal');
+  if (rT) rT.textContent = TOTAL;
+})();
+
+/* ---------- 主题：统一走 theme.js（LibTheme），全站同一个存储键，
+   在任意页面切换，其它已打开的页面也会跟着变 ---------- */
+function setTheme(t) { LibTheme.set(t); }
+function toggleTheme() { LibTheme.toggle(); }
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* ---------- 登录态：与资源库共用 auth.js（同一份 localStorage + 服务端会话） ---------- */
+function toast(html, ms) {
+  var t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    document.body.appendChild(t);
+  }
+  t.innerHTML = html;
+  t.classList.add('on');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function () { t.classList.remove('on'); }, ms || 2800);
+}
+
+function toggleUserMenu(e) {
+  if (e) e.stopPropagation();
+  var m = document.getElementById('umenu');
+  if (m) m.classList.toggle('open');
+}
+function closeUserMenu() {
+  var m = document.getElementById('umenu');
+  if (m) m.classList.remove('open');
+}
+function doLogout() {
+  closeUserMenu();
+  if (window.LibAuth) {
+    LibAuth.logout().then(function () {
+      toast('<b>已退出登录</b>', 2200);
+    });
+  }
+}
+document.addEventListener('click', function (e) {
+  var m = document.getElementById('umenu');
+  var a = document.getElementById('uav');
+  if (!m || !m.classList.contains('open')) return;
+  if (m.contains(e.target) || (a && a.contains(e.target))) return;
+  closeUserMenu();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeUserMenu();
+});
+/* 登录态变化时（本站其它标签页登录/退出）同步刷新 */
+document.addEventListener('lib-auth', function () {
+  if (window.LibAuth) LibAuth.refresh();
+});
+
+/* ---------- 快速入口（三卡）：图片区是 3D 翻卡相片墙 ---------- */
+/* 动效总开关来自后台「动效与交互」（motion-config.js）。
+   后台关掉、脚本没加载出来、或者系统开了「减少动态效果」时，
+   回退成原来的 2×2 拼图 —— 卡片外壳（标题 / 件数 / 进入）两种模式完全一样。 */
+var DECKS = [];
+
+function pdEnabled() {
+  var MC = window.MotionConfig;
+  var pub = MC && MC.state ? MC.state().published : null;
+  if (pub && pub.enabled === false) return false;
+  if (pub && pub.respectReducedMotion !== false && window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  return typeof window.PrintDeck === 'function';
+}
+
+function paintEntries() {
+  var box = document.getElementById('entries');
+  DECKS.forEach(function (d) { try { d.destroy(); } catch (e) {} });
+  DECKS = [];
+
+  var on = pdEnabled();
+  var href = './A3-顶部导航+完整筛选框.html?m=';
+
+  box.innerHTML = MODULES.map(function (m) {
+    var list = (HOME && HOME[m.key]) || [];
+    var media;
+    if (on) {
+      media = '<div class="stage pd" data-m="' + m.key + '" tabindex="0"></div>'
+        + '<span class="now" data-now="' + m.key + '"></span>';
+    } else {
+      media = '<div class="mosaic">' + [0, 1, 2, 3].map(function (i) {
+        var it = list[i];
+        return '<i' + (it ? ' style="background-image:url(\'' + esc(it.img) + '\')" title="' + esc(it.t) + '"' : '') + '></i>';
+      }).join('') + '</div>';
+    }
+    /* 外壳用 div：翻卡内部是 button，不能嵌在 <a> 里（交互内容不可嵌套） */
+    return '<div class="entry rv">'
+      + '<span class="tag">' + m.cnt + ' 件</span>'
+      + media
+      + '<a class="cap" href="' + href + m.key + '"><div class="row"><h3>' + m.name + '</h3>'
+      + '<span class="go">进入 →</span></div><p>' + m.desc + '</p></a></div>';
+  }).join('');
+
+  if (!on) return;
+  MODULES.forEach(function (m, k) {
+    var el = box.querySelector('.stage[data-m="' + m.key + '"]');
+    var list = (HOME && HOME[m.key]) || [];
+    if (!el || !list.length) return;
+    var now = box.querySelector('[data-now="' + m.key + '"]');
+    DECKS.push(new PrintDeck(el, {
+      items: list.map(function (x) {
+        return { image: x.img, text: x.t, alt: x.t };
+      }),
+      ariaLabel: m.name + ' 作品预览',
+      spread: 0.84,
+      autoplay: 5,
+      delay: k * 1.7,            /* 三个实例错峰，不会同时翻 */
+      onChange: function (item) { if (now) now.textContent = item.text; },
+      onOpen: function () { location.href = href + m.key; }
+    }));
+  });
+}
+
+/* ---------- 跑马灯（V2） ---------- */
+function paintMarquee() {
+  var mod = MOD_ORDER.filter(function (k) { return cntOf(k) > 0; });
+  var items = mod.map(function (k) { return MOD_NAME[k] + ' ' + cntOf(k); });
+  items.push('可二创 ' + derivableOf() + ' 件', '下载 0 元', 'A / B / C 三档可二创', '原图登录即下');
+  var one = items.map(function (t) { return '<span>' + t + '<i>✦</i></span>'; }).join('');
+  document.getElementById('mqTrack').innerHTML = one + one;   /* 两份才能无缝循环 */
+}
+
+/* ---------- 实时数字 ---------- */
+function cntOf(k) { return (LIVE && LIVE.byModule && LIVE.byModule[k]) || 0; }
+/* Hero 数字条：件数（+近 7 天新增）/ 可二创占比+件数。
+   第 3 张卡是静态的「5 档授权分级」，不再由接口改。 */
+function paintHeroCards(s) {
+  if (!s) return;
+  var cells = document.querySelectorAll('#heroStats .magic-bento__cell');
+  if (cells[0]) {
+    setStat(cells[0], (typeof TOTAL === 'number' && TOTAL) ? TOTAL : s.total);
+    var wk = cells[0].querySelector('.hs-week');
+    if (wk) wk.textContent = s.weekNew ? ' 近 7 天 +' + s.weekNew : '';
+  }
+  if (cells[1]) {
+    var dv = (typeof s.derivable === 'number') ? s.derivable : derivableOf();
+    var tot = (typeof s.total === 'number' && s.total) ? s.total : TOTAL;
+    setStat(cells[1], tot ? Math.round(dv / tot * 100) : 0);
+    var lab = cells[1].querySelector('.hs-lab');
+    if (lab) lab.textContent = '可二创 · ' + dv + ' 件（A / B / C 档）';
+  }
+}
+function derivableOf() {
+  if (LIVE && typeof LIVE.derivable === 'number') return LIVE.derivable;
+  return (LIC_COUNT.A || 0) + (LIC_COUNT.B || 0) + (LIC_COUNT.C || 0);
+}
+var LIVE = null;
+
+/* 接口返回后覆盖页面上的所有数字。失败就保持写死的兜底值，页面照常显示。 */
+function applyLive(s) {
+  if (!s || !s.byModule || !s.total) return;
+  LIVE = s;
+  TOTAL = s.total;
+  Object.keys(s.byLicense || {}).forEach(function (k) { LIC_COUNT[k] = s.byLicense[k]; });
+
+  /* 停掉还在跑的滚动动画，下面直接落终值 */
+  COUNT_TOKEN++;
+
+  /* 动画被掐断后，静态卡（5 档 / 0 元）也会停在半路数字上；
+     先把全部 [data-count] 落回自己的终值，paintHeroCards 再刷 0/1 两张动态卡 */
+  document.querySelectorAll('#heroStats [data-count]').forEach(function (el) {
+    el.textContent = el.getAttribute('data-count');
+  });
+
+  /* 导航件数。接口里没有的分区（目前建筑装修是 0 件）也要刷成 0，
+     否则会留着写死的旧数字。 */
+  document.querySelectorAll('.nav a .cnt').forEach(function (el) {
+    var m = /[?&]m=([a-z]+)/.exec(el.parentNode.getAttribute('href') || '');
+    if (m && MOD_ORDER.indexOf(m[1]) >= 0) el.textContent = s.byModule[m[1]] || 0;
+  });
+
+  /* Hero 数字条：总数(+近 7 天新增) / 可二创占比 */
+  paintHeroCards(s);
+
+  /* 快速入口卡 */
+  MODULES.forEach(function (m) {
+    if (s.byModule[m.key] == null) return;
+    m.cnt = s.byModule[m.key];
+  });
+  document.querySelectorAll('.entry').forEach(function (el) {
+    var m = /[?&]m=([a-z]+)/.exec(el.getAttribute('href') || '');
+    var t = el.querySelector('.tag');
+    if (m && t && MOD_ORDER.indexOf(m[1]) >= 0) t.textContent = (s.byModule[m[1]] || 0) + ' 件';
+  });
+
+  /* 授权档位 + 分布条 + 跑马灯重画 */
+  paintLicTabs();
+  paintLicPane();
+  paintDist();
+  paintMarquee();
+
+  /* 正文里「1033 件素材上线」那句跟着走，否则导航说 1233、正文还写 1033。
+     （授权分布下面那句由 paintDist() 自己按 LIC_COUNT 重算，不在这里管） */
+  var rT = document.getElementById('rdTotal');
+  if (rT) rT.textContent = TOTAL;
+
+  /* 存一份给下次首屏用：只在拿到真数据时写，接口失败不写脏值。
+     这样再进首页时 nav / hero / 入口卡首屏就是对的，不会被兜底值拖一下。 */
+  try {
+    localStorage.setItem('ytlib-stats', JSON.stringify({
+      at: Date.now(),
+      total: s.total,
+      derivable: derivableOf(),
+      byModule: s.byModule,
+      byLicense: s.byLicense || {}
+    }));
+  } catch (e) {}
+}
+
+function setStat(stat, n) {
+  if (!stat) return;
+  var b = stat.querySelector('b span[data-count]');
+  if (!b) return;
+  b.setAttribute('data-count', n);
+  b.textContent = n;
+}
+
+/* ---------- 授权档位（V1） ---------- */
+var LIC_CUR = 'C';
+function paintLicTabs() {
+  var T = window.LibLicense.TIERS;
+  document.getElementById('licTabs').innerHTML = T.map(function (t) {
+    return '<button class="tab' + (t.code === LIC_CUR ? ' on' : '') + '" onclick="pickLic(\'' + t.code + '\')">'
+      + '<span class="code">' + t.code + '</span>'
+      + '<span class="nm">' + esc(t.name) + '<small>' + esc(t.summary) + '</small></span>'
+      + '<span class="ct">' + (LIC_COUNT[t.code] || 0) + '</span></button>';
+  }).join('');
+}
+function paintLicPane() {
+  var t = window.LibLicense.get(LIC_CUR);
+  if (!t) return;
+  var ax = window.LibLicense.axesText(t.code) || [];
+  var chips = ax.map(function (a) {
+    var cls = a.must ? 'must' : (a.ok ? 'y' : 'n');
+    var mark = a.must ? '必' : (a.ok ? '✓' : '✕');
+    return '<span class="ax ' + cls + '"><i>' + mark + '</i>' + a.k + '</span>';
+  }).join('');
+  if (!ax.length) chips = '<span class="ax must"><i>约</i>按合同逐案约定</span>';
+  var n = LIC_COUNT[t.code] || 0;
+  document.getElementById('licPane').innerHTML =
+    '<div class="ph"><h3>' + t.code + ' · ' + esc(t.name) + '</h3><em>' + esc(t.en) + '</em></div>'
+    + '<div class="sum">' + esc(t.summary) + '</div>'
+    + '<div class="axes">' + chips + '</div>'
+    + '<div class="hint">' + esc(t.hint) + '</div>'
+    + '<div class="foot"><span>库内 ' + n + ' 件</span>'
+    + (t.code === 'E' ? '<span>· 有需要直接邮件私聊</span>' : '<span>· 完整条款见每件素材的详情页</span>')
+    + '</div>';
+}
+function pickLic(code) {
+  LIC_CUR = code;
+  paintLicTabs();
+  paintLicPane();
+}
+
+/* ---------- 分布条 ---------- */
+function paintDist() {
+  var total = TOTAL || 1;
+  var segs = [
+    { k: 'A', c: 'var(--ok)', n: LIC_COUNT.A },
+    { k: 'B', c: 'var(--accent)', n: LIC_COUNT.B },
+    { k: 'C', c: 'var(--accent-dim)', n: LIC_COUNT.C },
+    { k: 'D', c: 'var(--line2)', n: LIC_COUNT.D }
+  ];
+  document.getElementById('distBar').innerHTML = segs.map(function (s) {
+    return '<i class="s' + s.k + '" style="width:' + (s.n / total * 100).toFixed(2) + '%" title="' + s.k + ' 档 ' + s.n + ' 件"></i>';
+  }).join('');
+  document.getElementById('distLg').innerHTML = segs.map(function (s) {
+    var nm = window.LibLicense.get(s.k).name;
+    return '<span><u style="background:' + s.c + '"></u>' + s.k + ' · ' + nm + ' <b>' + s.n + '</b> 件</span>';
+  }).join('');
+  var cap = document.querySelector('.dist .cap');
+  if (cap) {
+    var d = derivableOf();
+    cap.textContent = 'A / B / C 三档都允许二次创作，合计 ' + d + ' 件（'
+      + Math.round(d / total * 100) + '%）；D 档为个人欣赏，不允许二创与商用。';
+  }
+}
+
+/* ---------- 数字滚动 ---------- */
+/* token 用来让「实时接口回来后直接落终值」能打断还在跑的动画。
+   否则动画的兜底定时器会把接口值覆盖回写死的旧数字。 */
+var COUNT_TOKEN = 0;
+function countUp() {
+  var token = ++COUNT_TOKEN;
+  var els = document.querySelectorAll('[data-count]');
+  for (var i = 0; i < els.length; i++) {
+    (function (el) {
+      var to = Number(el.getAttribute('data-count'));
+      if (!to) return;
+      var t0 = null, dur = 900;
+      function step(ts) {
+        if (token !== COUNT_TOKEN) return;
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(to * e);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      setTimeout(function () { if (token === COUNT_TOKEN) el.textContent = to; }, 1100);
+    })(els[i]);
+  }
+}
+
+/* ---------- 出场动效 ---------- */
+function watchReveal() {
+  var els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) {
+    for (var i = 0; i < els.length; i++) els[i].classList.add('in');
+    return;
+  }
+  var io = new IntersectionObserver(function (ents) {
+    ents.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: .05 });
+  for (var j = 0; j < els.length; j++) io.observe(els[j]);
+  setTimeout(function () {
+    var rest = document.querySelectorAll('.rv:not(.in)');
+    for (var k = 0; k < rest.length; k++) rest[k].classList.add('in');
+  }, 1800);
+}
+
+/* ---------- 鼠标聚光 + 阅读进度 ---------- */
+(function () {
+  var root = document.documentElement;
+  window.addEventListener('mousemove', function (e) {
+    root.style.setProperty('--mx', e.clientX + 'px');
+    root.style.setProperty('--my', e.clientY + 'px');
+  }, { passive: true });
+  var prog = document.getElementById('prog');
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (h > 0 ? (window.scrollY / h * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
+/* ---------- 最近上新：GET /api/latest?limit=6（卡片字段极简） ---------- */
+function paintLatest() {
+  var sec = document.getElementById('latest');
+  var track = document.getElementById('latestTrack');
+  if (!sec || !track || !window.fetch) return;
+  fetch('/api/latest?limit=6', { headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var items = (d && d.items) || [];
+      if (!items.length) return;
+      track.innerHTML = items.map(function (it) {
+        var lic = it.license ? '<span class="ln-lic">' + esc(it.license) + ' 档</span>' : '';
+        var sub = (MOD_NAME[it.module] || '素材') + (it.license ? ' · 授权 ' + esc(it.license) : '');
+        return '<a class="ln-card" href="./work.html?id=' + encodeURIComponent(it.id) + '">' +
+          '<div class="ln-thumb">' +
+            (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async">' : '') +
+          '</div>' + lic +
+          '<div class="ln-cap"><span class="ln-t">' + esc(it.title) + '</span>' +
+          '<span class="ln-sub">' + esc(sub) + '</span></div></a>';
+      }).join('');
+      sec.hidden = false;
+    })
+    .catch(function () {});
+}
+
+/* ---------- 启动 ---------- */
+paintEntries();
+paintMarquee();
+paintLicTabs();
+paintLicPane();
+paintDist();
+paintLatest();
+watchReveal();
+countUp();
+
+/* 实时数字：接口挂了或本地直接打开（file://）就保持兜底值，不报错 */
+fetch('/api/stats', { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' } })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(applyLive)
+  .catch(function () {});
+</script>
+<script src="magic-bento-native.js"></script>
+<script>
+/* ---------- Hero 数字条：Magic Bento ----------
+   引擎在 DOMContentLoaded 时自动扫描 [data-magic-bento] 并初始化，
+   所以 data-glow 必须在这个 inline script 里（同步、DOMContentLoaded 之前）写好，
+   否则首屏会用引擎默认色而不是当前主题的强调色。 */
+(function () {
+  var el = document.getElementById('heroStats');
+  if (!el) return;
+
+  function accentOf() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+    return (v || '').trim() || '#FF5C28';
+  }
+  el.setAttribute('data-glow', accentOf());
+
+  function bento() { return el.__magicBento ? el.__magicBento : null; }
+
+  function sync() {
+    var b = bento();
+    if (b) b.set({ theme: 'auto', glowColor: accentOf() });
+  }
+  if (window.LibTheme) LibTheme.onChange(sync);
+
+  /* load 之后再补一次：字体和布局稳定了再量尺寸 */
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      sync();
+      var b = bento();
+      if (b) b.refresh();
+    }, 60);
+  });
+})();
+</script>
+<script>
+/* ---------- 04 作品展示：Print Deck 3D 翻卡 ----------
+   选图口径不变：带「作者喜欢」标签、避开上方三卡已用的图、
+   剔除二创（壁纸/其他）与 D 档（仅自己看），按 下载×3 + 收藏×5 排序，
+   模块配额 服设 7 / OC 5 / 插画 3，同系列最多 2 张。授权全在 B / C 档。 */
+(function () {
+  var stage = document.getElementById('gallery');
+  if (!stage || typeof PrintDeck !== 'function') return;
+
+  var ITEMS = [{"image":"https://cdn.example.com/public/web/mx71480565a21dd61717.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"帽子系列 27","alt":"帽子系列 27","description":"服设 · C 档","href":"./A4-资源详情页.html?id=a_mx7148jqfe0848","id":"a_mx7148jqfe0848","module":"outfit","license":"C"},{"image":"https://cdn.example.com/public/web/mx67i6vk6fdf50b69dd8.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"少女的制服","alt":"少女的制服","description":"OC 资产 · C 档","href":"./A4-资源详情页.html?id=a_mx67i74da6f5dc","id":"a_mx67i74da6f5dc","module":"oc","license":"C"},{"image":"https://cdn.example.com/public/web/mx5r5keg472e26d36e0a.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"少女与胶片","alt":"少女与胶片","description":"插画 · C 档","href":"./A4-资源详情页.html?id=a_mx5r5n298ec77d","id":"a_mx5r5n298ec77d","module":"illust","license":"C"},{"image":"https://cdn.example.com/public/web/mx70xy3o44d8c6b751c0.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"色彩系列-蓝色 35","alt":"色彩系列-蓝色 35","description":"服设 · C 档","href":"./A4-资源详情页.html?id=a_mx70xyp48e55a9","id":"a_mx70xyp48e55a9","module":"outfit","license":"C"},{"image":"https://cdn.example.com/public/web/mx65sdyu3f9816afbb5b.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"白发少女四视图","alt":"白发少女四视图","description":"OC 资产 · C 档","href":"./A4-资源详情页.html?id=a_mx65seaba0d36c","id":"a_mx65seaba0d36c","module":"oc","license":"C"},{"image":"https://cdn.example.com/public/web/mx7c9ip4e1c239b5740d.jpg?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"插画练习 01","alt":"插画练习 01","description":"插画 · B 档","href":"./A4-资源详情页.html?id=a_mx7c9izd89da9c","id":"a_mx7c9izd89da9c","module":"illust","license":"B"},{"image":"https://cdn.example.com/public/web/mx5xlvu99a44b2a10c9a.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"秋季少女日常穿搭三套","alt":"秋季少女日常穿搭三套","description":"服设 · C 档","href":"./A4-资源详情页.html?id=a_mx5xlwa59da6c4","id":"a_mx5xlwa59da6c4","module":"outfit","license":"C"},{"image":"https://cdn.example.com/public/web/mx5sak8n8ed17f262769.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"少女四视图模型","alt":"少女四视图模型","description":"OC 资产 · C 档","href":"./A4-资源详情页.html?id=a_mx5sakm6b0d73b","id":"a_mx5sakm6b0d73b","module":"oc","license":"C"},{"image":"https://cdn.example.com/public/web/mx5r1qgd1646942c9f66.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"屋顶","alt":"屋顶","description":"插画 · C 档","href":"./A4-资源详情页.html?id=a_mx5r204o8726b9","id":"a_mx5r204o8726b9","module":"illust","license":"C"},{"image":"https://cdn.example.com/public/web/mxeqb5acc7fff84acc39.jpg?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"常见色系搭配-日常系服饰 05","alt":"常见色系搭配-日常系服饰 05","description":"服设 · B 档","href":"./A4-资源详情页.html?id=a_mxeqb5f6cf0baa","id":"a_mxeqb5f6cf0baa","module":"outfit","license":"B"},{"image":"https://cdn.example.com/public/web/mx651ksob9c28cde7682.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"蓝色小礼服少女","alt":"蓝色小礼服少女","description":"OC 资产 · C 档","href":"./A4-资源详情页.html?id=a_mx651l518b20e1","id":"a_mx651l518b20e1","module":"oc","license":"C"},{"image":"https://cdn.example.com/public/web/mxecfybbe6e5c98c16d5.jpg?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"色系搭配-日常风 03","alt":"色系搭配-日常风 03","description":"服设 · B 档","href":"./A4-资源详情页.html?id=a_mxecfylpf83596","id":"a_mxecfylpf83596","module":"outfit","license":"B"},{"image":"https://cdn.example.com/public/web/mx64q0n7e3655b6ccd1b.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"发型设计","alt":"发型设计","description":"OC 资产 · B 档","href":"./A4-资源详情页.html?id=a_mx64q0twca5c6a","id":"a_mx64q0twca5c6a","module":"oc","license":"B"},{"image":"https://cdn.example.com/public/web/mx70xr65496ba3fa2118.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"色彩系列-蓝色 23","alt":"色彩系列-蓝色 23","description":"服设 · C 档","href":"./A4-资源详情页.html?id=a_mx70xrof579903","id":"a_mx70xrof579903","module":"outfit","license":"C"},{"image":"https://cdn.example.com/public/web/mx6z68u355aeb41c40e2.webp?x-oss-process=image/resize,w_900/format,webp/quality,q_82","text":"圣诞节系列","alt":"圣诞节系列","description":"服设 · C 档","href":"./A4-资源详情页.html?id=a_mx6z69910ac487","id":"a_mx6z69910ac487","module":"outfit","license":"C"}];
+
+  var deck;
+  try {
+    deck = new PrintDeck(stage, {
+      items: ITEMS,
+      ariaLabel: '作品展示',
+      spread: 0.84,
+      autoplay: 7,
+      onOpen: function (item) { if (item.href) location.href = item.href; }
+    });
+  } catch (e) { return; }
+
+  var prev = document.getElementById('galleryPrev');
+  var next = document.getElementById('galleryNext');
+  if (prev) prev.addEventListener('click', function () { deck.prev(); });
+  if (next) next.addEventListener('click', function () { deck.next(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+/* ============================================================
+   license-tip.css — 授权等级角标与说明浮层（图库页 / 搜索页共用）
+   ------------------------------------------------------------
+   配套 license-tip.js。这里只放「问号角标 + 浮层 + 卡片授权徽章」，
+   与页面布局无关的那部分；选项排版（.lic-opt 等）留在各自页面。
+
+   颜色全部走主题变量，深浅色切换自动跟随。
+   ============================================================ */
+
+/* ---- 带圈问号角标 ---- */
+.qmark{position:absolute;top:50%;right:12px;transform:translateY(-50%);width:14px;height:14px;
+  display:grid;place-items:center;cursor:help;color:var(--text3);transition:color .15s;z-index:2}
+.qmark:hover,.qmark:focus-visible{color:var(--accent)}
+.qmark svg{width:14px;height:14px;pointer-events:none}
+
+/* 搜索页把问号塞进已有的分面按钮里，位置由按钮决定 */
+.fopt .qmark{position:static;transform:none;flex:0 0 auto;margin-left:2px}
+
+/* ---- 说明浮层 ----
+   挂 body + position:fixed。不能留在筛选面板里：.panel-body 是 overflow-y:auto，
+   浮层超出面板范围就会被裁掉。位置由 license-tip.js 按锚点算。 */
+.qtip{position:fixed;width:244px;padding:11px 12px;background:var(--surface3);
+  border:1px solid var(--line2);border-radius:6px;box-shadow:0 12px 34px rgba(0,0,0,.34);
+  opacity:0;visibility:hidden;transform:translateY(4px);z-index:900;pointer-events:none;
+  white-space:normal;text-align:left;font-weight:400;line-height:1.6;font-size:12px;
+  transition:opacity .14s,transform .14s,visibility .14s}
+.qtip.on{opacity:1;visibility:visible;transform:translateY(0)}
+/* 指向锚点的小箭头 */
+.qtip::before{content:"";position:absolute;left:-5px;top:var(--arrow-y,50%);width:8px;height:8px;
+  background:var(--surface3);border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);
+  transform:translateY(-50%) rotate(45deg)}
+.qtip.flip::before{left:auto;right:-5px;border-left:none;border-bottom:none;
+  border-right:1px solid var(--line2);border-top:1px solid var(--line2)}
+
+.qtip .qt-h{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--text);
+  font-weight:600;letter-spacing:.01em}
+.qtip .qt-h em{font-style:normal;font-size:9.5px;color:var(--text3);font-weight:400;
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em}
+.qtip .qt-sub{margin-top:3px;font-size:11px;color:var(--text2);line-height:1.5}
+
+/* 轴标签：两类语义分开配色
+   - 许可轴（商用/二创/训练）：可 = 绿，禁 = 灰 + 删除线
+   - 义务轴（署名/相同方式共享）：须 = 橙，不要求 = 灰但不划掉 */
+.qtip .qt-axes{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.qtip .qt-ax{font-size:10px;padding:1px 5px;border-radius:3px;border:1px solid var(--line2);
+  color:var(--text3);line-height:1.5}
+.qtip .qt-ax.yes{color:var(--ok);border-color:var(--ok-soft);background:var(--ok-soft)}
+.qtip .qt-ax.no{color:var(--text3);text-decoration:line-through;text-decoration-color:var(--line2)}
+.qtip .qt-ax.req{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+
+.qtip .qt-terms{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);
+  font-size:10.5px;color:var(--text2);line-height:1.65;max-height:130px;overflow:auto}
+.qtip .qt-terms::-webkit-scrollbar{width:3px}
+.qtip .qt-terms::-webkit-scrollbar-thumb{background:var(--line2);border-radius:2px}
+.qtip .qt-terms p{margin:0 0 4px}
+.qtip .qt-more{margin-top:6px;font-size:10px;color:var(--text3)}
+
+/* ---- 卡片信息行里的授权角标 ----
+   放在图下的介绍行（跟标签同一行，靠右），不压在图片上 ——
+   压在图上会挡住画面本身，也容易被误读成图片水印。 */
+.lbadge{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;gap:3px;
+  font-size:9.5px;letter-spacing:.03em;padding:1px 5px;border-radius:3px;
+  border:1px solid var(--line2);color:var(--text3);background:transparent;
+  cursor:help;white-space:nowrap;line-height:1.6;transition:background .14s,border-color .14s}
+.lbadge:hover{background:var(--surface2)}
+.lbadge b{font-weight:600;font-variant-numeric:tabular-nums}
+.lbadge.lA{color:#5DCAA5;border-color:#5DCAA540;background:#5DCAA510}
+.lbadge.lB{color:#7FB2DE;border-color:#7FB2DE40;background:#7FB2DE10}
+.lbadge.lC{color:#C9A6E0;border-color:#C9A6E040;background:#C9A6E010}
+.lbadge.lD{color:#D6A96B;border-color:#D6A96B40;background:#D6A96B10}
+.lbadge.lE{color:#FF5C28;border-color:#FF5C2840;background:#FF5C2810}
+html[data-theme="light"] .lbadge.lA{color:#2F7A5F;border-color:#3E8E7233;background:#3E8E7210}
+html[data-theme="light"] .lbadge.lB{color:#3E6B91;border-color:#4A7CA633;background:#4A7CA610}
+html[data-theme="light"] .lbadge.lC{color:#74528F;border-color:#8A63A833;background:#8A63A810}
+html[data-theme="light"] .lbadge.lD{color:#8A6329;border-color:#A5783833;background:#A5783810}
+html[data-theme="light"] .lbadge.lE{color:#B03D14;border-color:#C9481C33;background:#C9481C10}
+
+/* ---- 筛选选项里的档位代码方块（图库 + 搜索页都用） ---- */
+.lcode{flex:0 0 auto;min-width:17px;height:17px;display:grid;place-items:center;
+  border:1px solid var(--line2);border-radius:3px;font-size:9.5px;font-weight:600;
+  letter-spacing:.02em;color:var(--text2);font-variant-numeric:tabular-nums}
+.lnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ============================================================
+   版权使用说明：标题旁入口 + 浮窗
+   ------------------------------------------------------------
+   入口做成细描边小胶囊，跟标题基线对齐 —— 标题是页面主角，
+   这个只是「有疑问点这里」，不能抢视线。
+   浮窗内容比档位 tooltip 长得多，所以给固定宽高 + 内部滚动。
+   ============================================================ */
+
+.lg-titlerow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lg-btn{display:inline-flex;align-items:center;gap:5px;
+  font-family:inherit;font-size:11.5px;letter-spacing:.01em;padding:3px 9px;border-radius:100px;
+  background:transparent;border:1px solid var(--line2);color:var(--text3);
+  cursor:pointer;transition:.15s;white-space:nowrap;flex:0 0 auto}
+.lg-btn:hover{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+.lg-btn .lg-ic{font-size:11px;line-height:1;opacity:.85}
+
+.lg-mask{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+.lg-mask.on{opacity:1;visibility:visible}
+.lg-modal{width:100%;max-width:640px;max-height:min(86vh,780px);display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--line2);border-radius:8px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.4);transform:translateY(6px);transition:transform .18s}
+.lg-mask.on .lg-modal{transform:none}
+
+.lg-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+  border-bottom:1px solid var(--line);font-size:13.5px;font-weight:500;letter-spacing:.01em;flex:0 0 auto}
+.lg-x{background:none;border:none;color:var(--text3);font-size:21px;line-height:1;padding:0 2px;
+  cursor:pointer;transition:.15s;font-family:inherit}
+.lg-x:hover{color:var(--text)}
+
+.lg-body{padding:16px 18px 18px;overflow-y:auto;flex:1 1 auto}
+.lg-body::-webkit-scrollbar{width:5px}
+.lg-body::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+
+/* 开门见山那句结论 */
+.lg-lead{font-size:12.5px;line-height:1.85;color:var(--text2);padding:11px 13px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:5px}
+.lg-lead b{color:var(--accent-text);font-weight:600}
+
+/* 署名解释块 */
+.lg-note{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:5px;
+  background:var(--surface2)}
+.lg-note-h{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text);font-weight:500}
+.lg-note-i{display:inline-flex;width:14px;height:14px;color:var(--accent-text)}
+.lg-note-i svg{width:14px;height:14px}
+.lg-note p{margin-top:7px;font-size:12px;line-height:1.8;color:var(--text2)}
+.lg-note p.dim{color:var(--text3);font-size:11.5px}
+.lg-note code{display:block;margin-top:6px;font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  font-size:11.5px;line-height:1.75;background:var(--surface3);border:1px solid var(--line2);
+  border-radius:4px;padding:7px 9px;color:var(--accent-text);
+  /* 署名模板整句比较长，必须允许折行，否则在窄屏会把弹窗顶宽 */
+  white-space:normal;word-break:break-word}
+
+/* 五档卡片 */
+.lg-grid{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.lg-card{border:1px solid var(--line);border-radius:5px;padding:11px 13px;background:var(--surface)}
+.lg-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lg-code{flex:0 0 auto;min-width:19px;height:19px;display:grid;place-items:center;
+  border:1px solid var(--line2);border-radius:3px;font-size:10px;font-weight:600;
+  color:var(--text2);font-variant-numeric:tabular-nums}
+.lg-nm{font-size:12.5px;color:var(--text);font-weight:500}
+.lg-ch em{font-style:normal;font-size:10px;color:var(--text3);
+  font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.lg-verdict{margin-left:auto;font-size:10px;padding:1px 7px;border-radius:100px;
+  border:1px solid var(--line2);color:var(--text3);white-space:nowrap}
+.lg-verdict.pos{color:var(--ok);border-color:var(--ok-soft);background:var(--ok-soft)}
+.lg-verdict.mid{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+.lg-verdict.neg{color:var(--text3)}
+
+.lg-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.lg-chip{font-size:10px;padding:1px 6px;border-radius:3px;border:1px solid var(--line2);
+  color:var(--text3);line-height:1.6}
+.lg-chip.yes{color:var(--ok);border-color:var(--ok-soft);background:var(--ok-soft)}
+.lg-chip.no{color:var(--text3);text-decoration:line-through;text-decoration-color:var(--line2)}
+.lg-chip.req{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+
+.lg-plain{margin-top:8px;font-size:12px;line-height:1.75;color:var(--text2)}
+
+.lg-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+  font-size:11.5px;line-height:1.8;color:var(--text3)}
+
+@media(max-width:640px){
+  .lg-mask{padding:12px}
+  .lg-modal{max-height:90vh}
+  .lg-body{padding:13px 14px 15px}
+  .lg-btn{font-size:11px;padding:2px 8px;margin-left:9px}
+}

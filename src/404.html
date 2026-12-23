@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<script src="./theme.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>页面不存在 · July LIB</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0A0A0C;--surface:#111114;--surface2:#17171C;
+--line:#26262E;--line2:#33333D;
+--text:#EDECEA;--text2:#8E8D8F;--text3:#5C5B5E;
+--accent:#FF5C28;--accent-hover:#FF7043;--accent-soft:#FF5C2822;--accent-line:#FF5C2844;
+--accent-text:#FF8A5F;--on-accent:#fff;
+--lift:0 20px 38px -12px rgba(255,92,40,.72),0 10px 22px -10px rgba(0,0,0,.85);
+--grid:rgba(255,255,255,.045);
+}
+html[data-theme="light"]{
+--bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F3F0EB;
+--line:#E5E1DA;--line2:#D3CDC4;
+--text:#302C28;--text2:#6F6862;--text3:#9C948B;
+--accent:#5F7A91;--accent-hover:#516B80;--accent-soft:#5F7A9114;--accent-line:#5F7A9133;
+--accent-text:#49657C;--on-accent:#fff;
+--lift:0 18px 30px -14px rgba(95,122,145,.45),0 8px 18px -10px rgba(48,44,40,.24);
+--grid:rgba(48,44,40,.055);
+}
+html{-webkit-font-smoothing:antialiased}
+body{
+  min-height:100vh;background:var(--bg);color:var(--text);
+  font-family:"Helvetica Neue","PingFang SC",-apple-system,system-ui,sans-serif;
+  font-size:13px;line-height:1.6;
+  display:flex;flex-direction:column;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:72px 72px;background-position:center;
+}
+a{color:inherit;text-decoration:none}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 32px;position:relative;z-index:2}
+.logo{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.logo b{color:var(--accent);font-weight:inherit}
+.top .back{font-size:12.5px;color:var(--accent-text);display:inline-flex;align-items:center;gap:5px;
+  transition:transform .2s cubic-bezier(.2,.8,.25,1),color .15s}
+.top .back:hover{color:var(--accent-hover);transform:translateX(-4px)}
+
+.mid{flex:1;display:flex;align-items:center;justify-content:center;padding:20px 24px;position:relative}
+.card{position:relative;width:100%;max-width:480px;text-align:center;padding:8px 0 0}
+.num{
+  font-size:120px;line-height:1;font-weight:700;letter-spacing:-.05em;
+  color:transparent;-webkit-text-stroke:1.5px var(--line2);
+  margin-bottom:-18px;user-select:none;
+}
+.pin{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--accent-line);
+  display:grid;place-items:center;margin:0 auto 22px;color:var(--accent);
+  box-shadow:0 0 0 8px var(--bg),0 0 0 9px var(--line)}
+h1{font-size:23px;font-weight:500;letter-spacing:-.015em;margin-bottom:12px}
+p{font-size:13px;color:var(--text2);line-height:1.85;max-width:360px;margin:0 auto 28px}
+
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:12.5px;
+  padding:10px 20px;border-radius:4px;border:1px solid transparent;
+  transition:transform .2s cubic-bezier(.2,.8,.25,1),box-shadow .2s,background .18s,border-color .18s,color .18s}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover);transform:translateY(-4px);box-shadow:var(--lift)}
+.btn.gh{background:transparent;border-color:var(--line2);color:var(--text2)}
+.btn.gh:hover{border-color:var(--accent-line);color:var(--text);background:var(--surface2);transform:translateY(-4px)}
+.btn:active{transform:translateY(0);box-shadow:none}
+
+.bot{font-size:11px;color:var(--text3);text-align:center;padding:26px 20px 30px;position:relative;z-index:2}
+.bot a{color:var(--text3);text-decoration:underline;text-underline-offset:2px}
+.bot a:hover{color:var(--accent-text)}
+
+@media(prefers-reduced-motion:reduce){
+  .btn,.top .back{transition:color .01s,background .01s,border-color .01s}
+  .btn:hover,.top .back:hover{transform:none}
+}
+@media(max-width:520px){
+  .num{font-size:88px}
+  .top{padding:18px 20px}
+  h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="logo" href="./index.html">July <b>LIB</b></a>
+  <a class="back" href="./index.html">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+    返回资源库
+  </a>
+</div>
+
+<div class="mid">
+  <div class="card">
+    <div class="num">404</div>
+    <div class="pin">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+      </svg>
+    </div>
+    <h1>这个位置没有东西</h1>
+    <p>链接可能打错了，或者这份物料已经不在库里。</p>
+    <div class="acts">
+      <a class="btn pri" href="./index.html">回到资源库</a>
+      <a class="btn gh" href="./search.html">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+        </svg>
+        去搜索
+      </a>
+      <a class="btn gh" href="./index.html">回资源库</a>
+    </div>
+  </div>
+</div>
+
+<div class="bot">
+  © 2026 July · 保留所有权利
+</div>
+
+<script>
+/* 主题已由 head 里的 theme.js 统一处理（含跨页实时同步），这里无需再读一次 */
+</script>
+</body>
+</html>
