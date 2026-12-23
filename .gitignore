@@ -1,0 +1,34 @@
+# 依赖与构建产物
+node_modules/
+
+# 本地环境与密钥（只保留 .example）
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+*.pem
+*.key
+
+# 数据与运行产物
+server/data/
+data/
+db.json
+*.log
+*.tar.gz
+dist/
+dist-api/
+build/
+
+# 运维与内部文档，不进公开仓库
+DEVLOG.md
+ops/
+deploy/README.md
+deploy/*.md
+!deploy/*.example
+*.local
+
+# 系统文件
+.DS_Store
+Thumbs.db

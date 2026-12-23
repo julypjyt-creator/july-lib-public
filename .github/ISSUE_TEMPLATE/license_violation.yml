@@ -1,0 +1,37 @@
+name: License violation
+description: 举报素材被未授权使用或违反授权条款
+title: "[License] "
+labels: ["license"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        发现站内素材被违规使用时请填写此表。条款见 docs/LICENSE-TIERS.md。
+  - type: input
+    id: work
+    attributes:
+      label: 涉及的素材
+      placeholder: 作品标题或 julycreator.com 页面链接
+    validations:
+      required: true
+  - type: input
+    id: infringing
+    attributes:
+      label: 违规使用的链接
+      placeholder: 页面地址或平台名称
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 违规情况
+      description: 哪一条授权被违反（商用 / 未署名 / AI 训练 / 二创未同协议等）
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据
+      description: 截图、存档链接或其他可核实的材料
+    validations:
+      required: false

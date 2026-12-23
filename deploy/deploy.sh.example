@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# deploy/deploy.sh.example — 带备份的最小发布脚本模板
+#
+# 用法：
+#   export DEPLOY_HOST=<你的服务器地址>
+#   export DEPLOY_USER=<部署用户，建议非 root>
+#   export APP_DIR=<站点目录，例如 /var/www/your-site>
+#   bash deploy/deploy.sh.example <要上传的压缩包>
+#
+# 不提供默认主机；未设置 DEPLOY_HOST 会立即退出。
+
+set -euo pipefail
+
+: "${DEPLOY_HOST:?必须设置 DEPLOY_HOST（服务器地址或域名）}"
+: "${DEPLOY_USER:=deploy}"
+: "${APP_DIR:=/var/www/your-site}"
+
+PKG="${1:?用法: $0 <压缩包路径>}"
+[ -f "$PKG" ] || { echo "找不到文件: $PKG" >&2; exit 1; }
+
+STAMP="$(date +%Y%m%d-%H%M%S)"
+REMOTE_PKG="/tmp/$(basename "$PKG")"
+BACKUP_DIR="${APP_DIR}.bak-${STAMP}"
+
+echo "→ 目标：${DEPLOY_USER}@${DEPLOY_HOST}:${APP_DIR}"
+
+# 先备份再覆盖
+ssh "${DEPLOY_USER}@${DEPLOY_HOST}" \
+  "if [ -d '${APP_DIR}' ]; then cp -a '${APP_DIR}' '${BACKUP_DIR}' && echo 已备份到 ${BACKUP_DIR}'; fi"
+
+scp "$PKG" "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_PKG}"
+
+ssh "${DEPLOY_USER}@${DEPLOY_HOST}" \
+  "mkdir -p '${APP_DIR}' && tar -xzf '${REMOTE_PKG}' -C '${APP_DIR}' && rm -f '${REMOTE_PKG}'"
+
+echo "✓ 发布完成"

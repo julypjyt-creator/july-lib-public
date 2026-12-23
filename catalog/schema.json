@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julycreator.com/catalog.schema.json",
+  "title": "July LIB license catalog item",
+  "type": "object",
+  "required": ["id", "slug", "title", "module", "license", "spdx", "sourceType", "downloadUrl"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string" },
+    "module": { "enum": ["outfit", "oc", "illust", "wall", "arch", "other"] },
+    "license": { "enum": ["A", "B", "C", "D"] },
+    "spdx": { "enum": ["CC0-1.0", "CC-BY-4.0", "CC-BY-NC-SA-4.0", "LicenseRef-ARR"] },
+    "sourceType": { "enum": ["ORIGINAL", "DERIVATIVE", "COMMISSION", "AI"] },
+    "sourceWork": { "type": ["string", "null"] },
+    "aiAssisted": { "type": "boolean" },
+    "attributionRequired": { "type": "boolean" },
+    "attributionText": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "width": { "type": ["number", "null"] },
+    "height": { "type": ["number", "null"] },
+    "thumbUrl": {
+      "type": "string",
+      "pattern": "^https://julycreator\\.com/"
+    },
+    "downloadUrl": {
+      "type": "string",
+      "pattern": "^https://julycreator\\.com/"
+    },
+    "publishedAt": { "type": "string" }
+  },
+  "additionalProperties": false
+}

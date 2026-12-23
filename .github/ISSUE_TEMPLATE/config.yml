@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 素材授权说明
+    url: https://julycreator.com/terms?utm_source=github&utm_medium=issue_template&utm_campaign=license
+    about: 查看 A–E 五档授权条款与使用范围
+  - name: 在线站点
+    url: https://julycreator.com/?utm_source=github&utm_medium=issue_template&utm_campaign=site
+    about: 访问 July LIB，下载素材与查看完整作品

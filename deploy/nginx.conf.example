@@ -1,0 +1,46 @@
+# deploy/nginx.conf.example — nginx 站点模板
+# 替换 <your-domain>、<SITE_DIR>、<cert-path> 后放到 /etc/nginx/conf.d/
+
+server {
+    listen 80;
+    server_name <your-domain>;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name <your-domain>;
+
+    ssl_certificate     <cert-path>/fullchain.pem;
+    ssl_certificate_key <cert-path>/privkey.pem;
+
+    root <SITE_DIR>;
+    index index.html;
+
+    # 后台接口：仅本机后端监听，由 nginx 转发
+    location /api/ {
+        proxy_pass http://127.0.0.1:8790;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    # 静态资源缓存
+    location ~* \.(css|js|webp|png|jpg|jpeg|gif|svg|ico|woff2?)$ {
+        expires 7d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri.html $uri/ =404;
+    }
+
+    # 禁止访问隐藏文件
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+}
